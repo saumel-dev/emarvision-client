@@ -218,16 +218,32 @@ export default function ContactForm({ className = "" }) {
   const t = useTranslations("Footer");
   const services = useTranslations("Services");
   const [interest, setInterest] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error
 
   const categoryOptions = serviceIds.map((id) => ({
     value: id,
     label: services(`items.${id}.title`),
   }));
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    // TODO: send the form data (email, database...) once we decide how.
-    // For now the form is design only and does not send anything.
+    setStatus("sending");
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, interest }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setStatus("success");
+      form.reset();
+      setInterest("");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -306,15 +322,28 @@ export default function ContactForm({ className = "" }) {
       <div className="mt-12">
         <button
           type="submit"
-          className="inline-flex h-12 items-center gap-3 rounded-full bg-white px-7 text-base font-normal leading-[26px] tracking-[-0.005em] text-black uppercase transition-colors hover:bg-white/90"
+          disabled={status === "sending"}
+          className="inline-flex h-12 items-center gap-3 rounded-full bg-white px-7 text-base font-normal leading-[26px] tracking-[-0.005em] text-black uppercase transition-colors hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {t("form.submit")}
-          <span
-            aria-hidden="true"
-            className="block size-5 bg-black rtl:-scale-x-100"
-            style={dotMask}
-          />
+          {status === "sending" ? "Sending…" : t("form.submit")}
+          {status !== "sending" && (
+            <span
+              aria-hidden="true"
+              className="block size-5 bg-black rtl:-scale-x-100"
+              style={dotMask}
+            />
+          )}
         </button>
+        {status === "success" && (
+          <p className="mt-4 text-sm text-white/80">
+            Message sent! We&apos;ll be in touch soon.
+          </p>
+        )}
+        {status === "error" && (
+          <p className="mt-4 text-sm text-red-300">
+            Something went wrong. Please try again.
+          </p>
+        )}
       </div>
 
       {/* Terms and Privacy Policy */}

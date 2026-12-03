@@ -1,0 +1,38 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Pencil, Trash2 } from "lucide-react";
+
+export default function ClientActions({ id }) {
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!confirm("Delete this client and all their projects? This cannot be undone.")) return;
+    setDeleting(true);
+    await fetch(`/api/admin/clients/${id}`, { method: "DELETE" });
+    router.refresh();
+  };
+
+  return (
+    <div className="inline-flex items-center gap-1">
+      <Link
+        href={`/admin/clients/${id}/edit`}
+        className="inline-flex size-8 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-white/5 hover:text-white"
+        title="Edit"
+      >
+        <Pencil size={14} />
+      </Link>
+      <button
+        onClick={handleDelete}
+        disabled={deleting}
+        className="inline-flex size-8 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
+        title="Delete"
+      >
+        <Trash2 size={14} />
+      </button>
+    </div>
+  );
+}

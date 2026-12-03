@@ -1,0 +1,38 @@
+import { connectDB } from "@/app/lib/db";
+import Product from "@/app/lib/models/Product";
+import { requireAdmin } from "@/app/lib/requireAdmin";
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  const { error } = await requireAdmin();
+  if (error) return error;
+
+  await connectDB();
+  const products = await Product.find({}).sort({ productId: 1 }).lean();
+  return NextResponse.json(products);
+}
+
+export async function POST(request) {
+  const { error } = await requireAdmin();
+  if (error) return error;
+
+  const body = await request.json();
+  const { productId, category, price, titleEn } = body;
+
+  if (!productId || !category || price == null || !titleEn) {
+    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  await connectDB();
+  const product = await Product.create({
+    productId,
+    category,
+    price: Number(price),
+    oldPrice: body.oldPrice ? Number(body.oldPrice) : null,
+    visible: body.visible !== false,
+    titleEn,
+    descriptionEn: body.descriptionEn ?? "",
+  });
+
+  return NextResponse.json(product, { status: 201 });
+}

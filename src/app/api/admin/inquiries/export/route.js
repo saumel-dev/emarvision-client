@@ -1,0 +1,32 @@
+import { connectDB } from "@/app/lib/db";
+import Inquiry from "@/app/lib/models/Inquiry";
+import { requireAdmin } from "@/app/lib/requireAdmin";
+
+export async function GET() {
+  const { error } = await requireAdmin();
+  if (error) return error;
+
+  await connectDB();
+  const inquiries = await Inquiry.find({}).sort({ createdAt: -1 }).lean();
+
+  const cols = ["Name", "Company", "Email", "Phone", "Interest", "Message", "Status", "Date"];
+  const escape = (v) => `"${(v ?? "").toString().replace(/"/g, '""').replace(/\n/g, " ")}"`;
+
+  const rows = inquiries.map((inq) =>
+    [
+      inq.name, inq.company, inq.email, inq.phone,
+      inq.interest, inq.message, inq.status,
+      new Date(inq.createdAt).toLocaleDateString("en-US"),
+    ].map(escape).join(",")
+  );
+
+  const csv = [cols.join(","), ...rows].join("\n");
+  const filename = `inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+    },
+  });
+}

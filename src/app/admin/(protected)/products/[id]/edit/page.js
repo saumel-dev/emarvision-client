@@ -1,0 +1,47 @@
+import { connectDB } from "@/app/lib/db";
+import Product from "@/app/lib/models/Product";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+import ProductForm from "../../ProductForm";
+
+export default async function EditProductPage({ params }) {
+  const { id } = await params;
+  await connectDB();
+  const product = await Product.findById(id).lean();
+  if (!product) notFound();
+
+  const initial = {
+    productId: product.productId,
+    titleEn: product.titleEn,
+    descriptionEn: product.descriptionEn ?? "",
+    category: product.category,
+    price: product.price,
+    oldPrice: product.oldPrice ?? "",
+    visible: product.visible,
+  };
+
+  return (
+    <div className="p-6 lg:p-8">
+      <div className="mb-6">
+        <Link
+          href="/admin/products"
+          className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white transition-colors"
+        >
+          <ChevronLeft size={15} />
+          Back to products
+        </Link>
+        <h1 className="mt-3 font-heading text-2xl font-normal text-white">
+          Edit product
+        </h1>
+        <p className="mt-1 text-sm text-white/50">
+          #{product.productId} · {product.titleEn}
+        </p>
+      </div>
+
+      <div className="max-w-[600px] rounded-2xl border border-white/10 bg-[#1D1929] p-6">
+        <ProductForm mode="edit" initial={initial} productId={id} />
+      </div>
+    </div>
+  );
+}
