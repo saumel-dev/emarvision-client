@@ -10,6 +10,7 @@ import {
   Users,
   LogOut,
   ChevronRight,
+  Settings,
 } from "lucide-react";
 import { signOut } from "@/app/lib/auth-client";
 
@@ -49,6 +50,7 @@ export default function Sidebar({ user, newInquiries = 0 }) {
     { href: "/admin/clients", label: "Clients", icon: Users },
     { href: "/admin/products", label: "Products", icon: Package },
     { href: "/admin/inquiries", label: "Inquiries", icon: MessageSquare, badge: newInquiries },
+    { href: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
   const handleLogout = async () => {
