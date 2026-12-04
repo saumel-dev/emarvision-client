@@ -6,7 +6,12 @@ import Inquiry from "@/app/lib/models/Inquiry";
 import Sidebar from "@/Components/admin/Sidebar";
 
 export default async function ProtectedAdminLayout({ children }) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  let session = null;
+  try {
+    session = await auth.api.getSession({ headers: await headers() });
+  } catch {
+    redirect("/admin/login");
+  }
 
   if (!session?.user) {
     redirect("/admin/login");
