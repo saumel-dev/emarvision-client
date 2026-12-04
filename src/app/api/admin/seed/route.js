@@ -3,6 +3,10 @@ import Product from "@/app/lib/models/Product";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { products } from "@/data/products";
 import enMessages from "../../../../../messages/en.json";
+import arMessages from "../../../../../messages/ar.json";
+import bnMessages from "../../../../../messages/bn.json";
+import hiMessages from "../../../../../messages/hi.json";
+import idMessages from "../../../../../messages/id.json";
 import { NextResponse } from "next/server";
 
 export async function POST() {
@@ -25,8 +29,17 @@ export async function POST() {
     price: p.price,
     oldPrice: p.oldPrice ?? null,
     visible: true,
+    coverImage: "",
     titleEn: enMessages.Products.items[p.id]?.title ?? `Product ${p.id}`,
+    titleAr: arMessages.Products.items[p.id]?.title ?? "",
+    titleBn: bnMessages.Products.items[p.id]?.title ?? "",
+    titleHi: hiMessages.Products.items[p.id]?.title ?? "",
+    titleId: idMessages.Products.items[p.id]?.title ?? "",
     descriptionEn: enMessages.Products.items[p.id]?.description ?? "",
+    descriptionAr: arMessages.Products.items[p.id]?.description ?? "",
+    descriptionBn: bnMessages.Products.items[p.id]?.description ?? "",
+    descriptionHi: hiMessages.Products.items[p.id]?.description ?? "",
+    descriptionId: idMessages.Products.items[p.id]?.description ?? "",
   }));
 
   await Product.insertMany(docs);

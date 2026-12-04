@@ -21,14 +21,20 @@ export async function PUT(request, { params }) {
   const { id } = await params;
   const body = await request.json();
 
+  const stringFields = [
+    "category", "coverImage", "discountType",
+    "titleEn", "titleAr", "titleBn", "titleHi", "titleId",
+    "descriptionEn", "descriptionAr", "descriptionBn", "descriptionHi", "descriptionId",
+  ];
+
   const update = {};
-  if (body.category !== undefined) update.category = body.category;
+  for (const f of stringFields) {
+    if (body[f] !== undefined) update[f] = body[f];
+  }
   if (body.price !== undefined) update.price = Number(body.price);
-  if (body.oldPrice !== undefined)
-    update.oldPrice = body.oldPrice ? Number(body.oldPrice) : null;
+  if (body.oldPrice !== undefined) update.oldPrice = body.oldPrice ? Number(body.oldPrice) : null;
+  if (body.discountValue !== undefined) update.discountValue = Number(body.discountValue) || 0;
   if (body.visible !== undefined) update.visible = Boolean(body.visible);
-  if (body.titleEn !== undefined) update.titleEn = body.titleEn;
-  if (body.descriptionEn !== undefined) update.descriptionEn = body.descriptionEn;
 
   await connectDB();
   const product = await Product.findByIdAndUpdate(id, update, { new: true }).lean();

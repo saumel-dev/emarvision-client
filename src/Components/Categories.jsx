@@ -5,17 +5,17 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
-import { categories, products } from "@/data/products";
+import { categories } from "@/data/products";
 
-// How many cards show at first, and how many each "Load More" adds
 const PAGE_SIZE = 6;
-
-// The same cover image is used on every card for now
-const COVER_SRC = "/assets/product-cover.svg";
+const FALLBACK_COVER = "/assets/product-cover.svg";
 
 const slugs = categories.map((c) => c.slug);
-// slug -> id used in the Services messages (e.g. "apps" -> "01"), for the category names
 const keyBySlug = Object.fromEntries(categories.map((c) => [c.slug, c.key]));
+
+// Map locale code → product title/description field name in MongoDB
+const TITLE_FIELD = { en: "titleEn", ar: "titleAr", bn: "titleBn", hi: "titleHi", id: "titleId" };
+const DESC_FIELD = { en: "descriptionEn", ar: "descriptionAr", bn: "descriptionBn", hi: "descriptionHi", id: "descriptionId" };
 
 function GlobeIcon() {
   return (
@@ -56,20 +56,30 @@ function SearchIcon() {
 
 function CategoriesSection() {
   const t = useTranslations("Categories");
-  const tp = useTranslations("Products");
   const ts = useTranslations("Services");
   const locale = useLocale();
 
-  // A link like /?category=fintech#categories (from the Services section)
-  // selects that category when it arrives here
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category");
 
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState(
     slugs.includes(urlCategory) ? urlCategory : slugs[0]
   );
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
+
+  // Fetch products from MongoDB on mount
+  useEffect(() => {
+    fetch("/api/products", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        setProducts(Array.isArray(data) ? data : []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
 
   useEffect(() => {
     if (urlCategory && slugs.includes(urlCategory)) {
@@ -79,26 +89,44 @@ function CategoriesSection() {
     }
   }, [urlCategory]);
 
-  // Numbers always use 0-9 digits with the language's own comma style
   const numberFormat = useMemo(
     () => new Intl.NumberFormat(`${locale}-u-nu-latn`),
     [locale]
   );
 
+  const titleField = TITLE_FIELD[locale] ?? "titleEn";
+  const descField = DESC_FIELD[locale] ?? "descriptionEn";
+
+  const getSaleInfo = (p) => {
+    const { discountType, discountValue, price } = p;
+    if (!discountType || discountType === "none" || !discountValue) return null;
+    const sale =
+      discountType === "percentage"
+        ? Math.round(price * (1 - discountValue / 100))
+        : price - discountValue;
+    const badge =
+      discountType === "percentage"
+        ? `${discountValue}% OFF`
+        : `${numberFormat.format(discountValue)} SAR OFF`;
+    return { salePrice: Math.max(0, sale), badge };
+  };
+
+  // Get localised title, fall back to English
+  const getTitle = (p) => p[titleField] || p.titleEn || "";
+  const getDesc = (p) => p[descField] || p.descriptionEn || "";
+
   const searching = query.trim() !== "";
 
-  // While searching, all products are searched. Otherwise only the chosen category.
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q) {
       return products.filter((p) =>
-        `${tp(`items.${p.id}.title`)} ${tp(`items.${p.id}.description`)}`
-          .toLowerCase()
-          .includes(q)
+        `${getTitle(p)} ${getDesc(p)}`.toLowerCase().includes(q)
       );
     }
     return products.filter((p) => p.category === category);
-  }, [query, category, tp]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, category, products, titleField, descField]);
 
   const shown = list.slice(0, visible);
   const hasMore = list.length > visible;
@@ -107,14 +135,9 @@ function CategoriesSection() {
     setCategory(slug);
     setQuery("");
     setVisible(PAGE_SIZE);
-    // Keep the address bar in sync so the link can be shared
     const url = new URL(window.location.href);
     url.searchParams.set("category", slug);
-    window.history.replaceState(
-      null,
-      "",
-      `${url.pathname}${url.search}${url.hash}`
-    );
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   };
 
   const onSearch = (value) => {
@@ -122,12 +145,10 @@ function CategoriesSection() {
     setVisible(PAGE_SIZE);
   };
 
-  // Tells the contact form which product the visitor asked about.
-  // The page still scrolls to #contact through the link itself.
   const askAbout = (p) => {
     window.dispatchEvent(
       new CustomEvent("product-inquiry", {
-        detail: { id: p.id, title: tp(`items.${p.id}.title`) },
+        detail: { id: p.productId, title: getTitle(p) },
       })
     );
   };
@@ -180,7 +201,7 @@ function CategoriesSection() {
         </header>
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-[280px_1fr]">
-          {/* Categories: a scrolling row on small screens, a list on the left on large ones */}
+          {/* Sidebar categories */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <ul
               aria-label={t("categoriesLabel")}
@@ -208,26 +229,32 @@ function CategoriesSection() {
             </ul>
           </aside>
 
-          {/* Products */}
+          {/* Products grid */}
           <div>
-            {list.length === 0 ? (
+            {loading ? (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-80 animate-pulse rounded-xl border border-white/10 bg-[#241A38]"
+                  />
+                ))}
+              </div>
+            ) : list.length === 0 ? (
               <div className="rounded-xl border border-white/10 bg-[#241A38] px-6 py-16 text-center">
-                <p className="font-heading text-xl text-white">
-                  {t("noResults")}
-                </p>
-                <p className="mt-2 text-base text-white/70">
-                  {t("noResultsHint")}
-                </p>
+                <p className="font-heading text-xl text-white">{t("noResults")}</p>
+                <p className="mt-2 text-base text-white/70">{t("noResultsHint")}</p>
               </div>
             ) : (
               <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {shown.map((p, i) => {
-                  const title = tp(`items.${p.id}.title`);
+                  const title = getTitle(p);
+                  const desc = getDesc(p);
+                  const cover = p.coverImage || FALLBACK_COVER;
+                  const sale = getSaleInfo(p);
                   return (
                     <motion.li
-                      key={p.id}
-                      // Fade up when the card appears. New cards from "Load More" start
-                      // from their own position, so they appear one after another.
+                      key={p._id ?? p.productId}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
@@ -237,21 +264,20 @@ function CategoriesSection() {
                       }}
                       className="product-card group relative isolate flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#241A38] transition-[translate,border-color,box-shadow] duration-300 ease-out focus-within:border-brand-light/30 hover:-translate-y-1 hover:border-brand-light/30 hover:shadow-[0_24px_60px_-24px_rgba(99,62,233,0.6)]"
                     >
-                      {/* Soft purple glow at the bottom, behind the button */}
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-[radial-gradient(70%_100%_at_50%_100%,rgba(99,62,233,0.45),transparent)] opacity-70 transition-opacity duration-500 group-focus-within:opacity-100 group-hover:opacity-100"
                       />
 
-                      {/* Cover with the icon box and the card number on top */}
                       <div className="relative">
                         <Image
-                          src={COVER_SRC}
+                          src={cover}
                           alt=""
                           width={0}
                           height={0}
                           sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
                           className="h-auto w-full"
+                          unoptimized={cover !== FALLBACK_COVER}
                         />
                         <span
                           aria-hidden="true"
@@ -265,6 +291,11 @@ function CategoriesSection() {
                         >
                           {String(i + 1).padStart(2, "0")}
                         </span>
+                        {sale && (
+                          <span className="absolute start-4 bottom-4 rounded-full bg-gradient-to-r from-brand to-brand-light px-3 py-0.5 text-xs font-semibold text-white shadow-[0_0_12px_rgba(99,62,233,0.6)]">
+                            {sale.badge}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex flex-1 flex-col p-5">
@@ -276,27 +307,27 @@ function CategoriesSection() {
                           {title}
                         </h3>
 
-                        <p className="mt-2 text-sm leading-5 text-white/70">
-                          {tp(`items.${p.id}.description`)}
-                        </p>
+                        <p className="mt-2 text-sm leading-5 text-white/70">{desc}</p>
 
                         <p className="mt-5 flex items-baseline gap-2 font-heading text-2xl text-white">
                           <span>
-                            {t("price", { amount: numberFormat.format(p.price) })}
+                            {t("price", {
+                              amount: numberFormat.format(sale ? sale.salePrice : p.price),
+                            })}
                           </span>
-                          {p.oldPrice && (
+                          {sale ? (
+                            <span className="text-base text-white/40 line-through">
+                              {numberFormat.format(p.price)}
+                            </span>
+                          ) : p.oldPrice ? (
                             <span className="text-base text-white/40 line-through">
                               {numberFormat.format(p.oldPrice)}
                             </span>
-                          )}
+                          ) : null}
                         </p>
 
-                        <p className="mt-1.5 text-sm text-white/60">
-                          {t("priceNote")}
-                        </p>
+                        <p className="mt-1.5 text-sm text-white/60">{t("priceNote")}</p>
 
-                        {/* mt-auto keeps the buttons on the same line across a row.
-                            The ::after layer stretches the link over the whole card. */}
                         <div className="mt-auto pt-6">
                           <a
                             href="#contact"
@@ -314,8 +345,7 @@ function CategoriesSection() {
               </ul>
             )}
 
-            {/* Count + Load more */}
-            {list.length > 0 && (
+            {!loading && list.length > 0 && (
               <div className="mt-10 flex flex-col items-center gap-4">
                 <p className="text-sm text-white/60" aria-live="polite">
                   {t("showing", { shown: shown.length, total: list.length })}
@@ -338,8 +368,6 @@ function CategoriesSection() {
   );
 }
 
-// useSearchParams needs a Suspense wrapper in the App Router.
-// The fallback keeps the section's id so the navbar link still works.
 export default function Categories() {
   return (
     <Suspense

@@ -30,8 +30,19 @@ export async function POST(request) {
     price: Number(price),
     oldPrice: body.oldPrice ? Number(body.oldPrice) : null,
     visible: body.visible !== false,
+    coverImage: body.coverImage ?? "",
+    discountType: body.discountType ?? "none",
+    discountValue: body.discountValue ? Number(body.discountValue) : 0,
     titleEn,
+    titleAr: body.titleAr ?? "",
+    titleBn: body.titleBn ?? "",
+    titleHi: body.titleHi ?? "",
+    titleId: body.titleId ?? "",
     descriptionEn: body.descriptionEn ?? "",
+    descriptionAr: body.descriptionAr ?? "",
+    descriptionBn: body.descriptionBn ?? "",
+    descriptionHi: body.descriptionHi ?? "",
+    descriptionId: body.descriptionId ?? "",
   });
 
   return NextResponse.json(product, { status: 201 });

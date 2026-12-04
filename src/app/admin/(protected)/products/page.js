@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import ProductActions from "./ProductActions";
 import VisibilityToggle from "./VisibilityToggle";
+import OfferButton from "./OfferButton";
 import SearchInput from "@/Components/admin/SearchInput";
 
 const catLabelMap = Object.fromEntries(
@@ -71,6 +72,7 @@ export default async function ProductsPage({ searchParams }) {
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">Category</th>
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40 text-right">Price (SAR)</th>
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40 text-center">Visible</th>
+                  <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">Offer</th>
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40 text-right">Actions</th>
                 </tr>
               </thead>
@@ -96,6 +98,13 @@ export default async function ProductsPage({ searchParams }) {
                       <div className="flex justify-center">
                         <VisibilityToggle id={String(p._id)} visible={p.visible} />
                       </div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <OfferButton
+                        id={String(p._id)}
+                        discountType={p.discountType ?? "none"}
+                        discountValue={p.discountValue ?? 0}
+                      />
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <ProductActions id={String(p._id)} />

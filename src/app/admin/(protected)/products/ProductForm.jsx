@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const categoryOptions = [
   { value: "apps", label: "Web, Mobile & Desktop Apps" },
@@ -15,6 +16,14 @@ const categoryOptions = [
   { value: "integrations", label: "Integrations & Compliance" },
 ];
 
+const LANGS = [
+  { code: "en", label: "English" },
+  { code: "ar", label: "Arabic (عربي)" },
+  { code: "bn", label: "Bengali (বাংলা)" },
+  { code: "hi", label: "Hindi (हिंदी)" },
+  { code: "id", label: "Indonesian" },
+];
+
 const inputClass =
   "h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors";
 
@@ -22,22 +31,52 @@ const labelClass = "mb-2 block text-sm text-white/70 uppercase tracking-wide";
 
 export default function ProductForm({ initial = {}, mode = "create", productId: pid }) {
   const router = useRouter();
+  const fileRef = useRef(null);
+
+  const [activeLang, setActiveLang] = useState("en");
   const [form, setForm] = useState({
     productId: initial.productId ?? "",
-    titleEn: initial.titleEn ?? "",
-    descriptionEn: initial.descriptionEn ?? "",
     category: initial.category ?? "apps",
     price: initial.price ?? "",
     oldPrice: initial.oldPrice ?? "",
     visible: initial.visible !== false,
+    coverImage: initial.coverImage ?? "",
+    discountType: initial.discountType ?? "none",
+    discountValue: initial.discountValue ?? "",
+    titleEn: initial.titleEn ?? "",
+    titleAr: initial.titleAr ?? "",
+    titleBn: initial.titleBn ?? "",
+    titleHi: initial.titleHi ?? "",
+    titleId: initial.titleId ?? "",
+    descriptionEn: initial.descriptionEn ?? "",
+    descriptionAr: initial.descriptionAr ?? "",
+    descriptionBn: initial.descriptionBn ?? "",
+    descriptionHi: initial.descriptionHi ?? "",
+    descriptionId: initial.descriptionId ?? "",
   });
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
   const set = (key) => (e) => {
-    const val =
-      e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    const val = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [key]: val }));
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+    if (res.ok) {
+      const data = await res.json();
+      setForm((f) => ({ ...f, coverImage: data.url }));
+    } else {
+      setError("Image upload failed");
+    }
+    setUploading(false);
   };
 
   const handleSubmit = async (e) => {
@@ -49,12 +88,10 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
       ...form,
       price: Number(form.price),
       oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
+      discountValue: form.discountType !== "none" && form.discountValue ? Number(form.discountValue) : 0,
     };
 
-    const url =
-      mode === "edit"
-        ? `/api/admin/products/${pid}`
-        : "/api/admin/products";
+    const url = mode === "edit" ? `/api/admin/products/${pid}` : "/api/admin/products";
     const method = mode === "edit" ? "PUT" : "POST";
 
     const res = await fetch(url, {
@@ -73,8 +110,12 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
     }
   };
 
+  const titleKey = `title${activeLang.charAt(0).toUpperCase() + activeLang.slice(1)}`;
+  const descKey = `description${activeLang.charAt(0).toUpperCase() + activeLang.slice(1)}`;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Product ID (create only) */}
       {mode === "create" && (
         <div>
           <label htmlFor="productId" className={labelClass}>Product ID</label>
@@ -90,30 +131,103 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
         </div>
       )}
 
+      {/* Cover image */}
       <div>
-        <label htmlFor="titleEn" className={labelClass}>Title (English)</label>
-        <input
-          id="titleEn"
-          value={form.titleEn}
-          onChange={set("titleEn")}
-          required
-          placeholder="Product title"
-          className={inputClass}
-        />
+        <label className={labelClass}>Cover Image</label>
+        <div className="flex items-center gap-4">
+          {form.coverImage ? (
+            <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-white/10">
+              <Image
+                src={form.coverImage}
+                alt="Cover"
+                fill
+                className="object-cover"
+                unoptimized
+              />
+            </div>
+          ) : (
+            <div className="flex size-20 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-xs text-white/30">
+              No image
+            </div>
+          )}
+          <div className="flex-1 space-y-2">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 text-sm text-white/70 transition-colors hover:border-white/20 hover:text-white disabled:opacity-50"
+            >
+              {uploading ? "Uploading…" : "Upload image"}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleImageUpload}
+            />
+            <input
+              type="text"
+              value={form.coverImage}
+              onChange={set("coverImage")}
+              placeholder="Or paste image URL…"
+              className={inputClass}
+            />
+          </div>
+        </div>
       </div>
 
+      {/* Language tabs */}
       <div>
-        <label htmlFor="descriptionEn" className={labelClass}>Description (English)</label>
-        <textarea
-          id="descriptionEn"
-          value={form.descriptionEn}
-          onChange={set("descriptionEn")}
-          rows={3}
-          placeholder="Short description…"
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors resize-none"
-        />
+        <div className="mb-3 flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          {LANGS.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              onClick={() => setActiveLang(l.code)}
+              className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                activeLang === l.code
+                  ? "bg-brand text-white"
+                  : "text-white/50 hover:text-white"
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className={labelClass}>
+              Title ({LANGS.find((l) => l.code === activeLang)?.label})
+              {activeLang === "en" && <span className="ml-1 text-red-400">*</span>}
+            </label>
+            <input
+              value={form[titleKey]}
+              onChange={set(titleKey)}
+              required={activeLang === "en"}
+              placeholder={activeLang === "ar" ? "العنوان بالعربية" : "Product title"}
+              dir={activeLang === "ar" ? "rtl" : "ltr"}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>
+              Description ({LANGS.find((l) => l.code === activeLang)?.label})
+            </label>
+            <textarea
+              value={form[descKey]}
+              onChange={set(descKey)}
+              rows={3}
+              placeholder={activeLang === "ar" ? "وصف مختصر…" : "Short description…"}
+              dir={activeLang === "ar" ? "rtl" : "ltr"}
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors resize-none"
+            />
+          </div>
+        </div>
       </div>
 
+      {/* Category */}
       <div>
         <label htmlFor="category" className={labelClass}>Category</label>
         <select
@@ -130,6 +244,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
         </select>
       </div>
 
+      {/* Price */}
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="price" className={labelClass}>Price (SAR)</label>
@@ -158,6 +273,46 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
         </div>
       </div>
 
+      {/* Discount / Offer */}
+      <div>
+        <label className={labelClass}>Offer / Discount</label>
+        <div className="flex rounded-xl border border-white/10 bg-white/5 p-1 mb-3">
+          {[
+            { v: "none", label: "No offer" },
+            { v: "percentage", label: "% Discount" },
+            { v: "fixed", label: "SAR Off" },
+          ].map(({ v, label }) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setForm((f) => ({ ...f, discountType: v, discountValue: "" }))}
+              className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                form.discountType === v ? "bg-brand text-white" : "text-white/50 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {form.discountType !== "none" && (
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              value={form.discountValue}
+              onChange={set("discountValue")}
+              min={1}
+              max={form.discountType === "percentage" ? 100 : undefined}
+              placeholder={form.discountType === "percentage" ? "e.g. 20" : "e.g. 500"}
+              className={inputClass}
+            />
+            <span className="shrink-0 text-sm text-white/50">
+              {form.discountType === "percentage" ? "%" : "SAR"}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Visible */}
       <div className="flex items-center gap-3">
         <input
           id="visible"

@@ -13,12 +13,23 @@ export default async function EditProductPage({ params }) {
 
   const initial = {
     productId: product.productId,
-    titleEn: product.titleEn,
-    descriptionEn: product.descriptionEn ?? "",
     category: product.category,
     price: product.price,
     oldPrice: product.oldPrice ?? "",
     visible: product.visible,
+    coverImage: product.coverImage ?? "",
+    discountType: product.discountType ?? "none",
+    discountValue: product.discountValue ?? "",
+    titleEn: product.titleEn ?? "",
+    titleAr: product.titleAr ?? "",
+    titleBn: product.titleBn ?? "",
+    titleHi: product.titleHi ?? "",
+    titleId: product.titleId ?? "",
+    descriptionEn: product.descriptionEn ?? "",
+    descriptionAr: product.descriptionAr ?? "",
+    descriptionBn: product.descriptionBn ?? "",
+    descriptionHi: product.descriptionHi ?? "",
+    descriptionId: product.descriptionId ?? "",
   };
 
   return (

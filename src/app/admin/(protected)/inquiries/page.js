@@ -4,6 +4,11 @@ import Link from "next/link";
 import InquiryStatusPicker from "./InquiryStatusPicker";
 import SearchInput from "@/Components/admin/SearchInput";
 import { Download } from "lucide-react";
+import enMessages from "../../../../../messages/en.json";
+
+const SERVICE_LABELS = Object.fromEntries(
+  Object.entries(enMessages.Services.items).map(([k, v]) => [k, v.title])
+);
 
 function StatusBadge({ status }) {
   const map = {
@@ -109,6 +114,7 @@ export default async function InquiriesPage({ searchParams }) {
               <thead>
                 <tr className="border-b border-white/10 text-left">
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">From</th>
+                  <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">Phone</th>
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">Company</th>
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">Interest</th>
                   <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-white/40">Status</th>
@@ -123,8 +129,13 @@ export default async function InquiriesPage({ searchParams }) {
                       <p className="text-white">{inq.name}</p>
                       <p className="text-xs text-white/40">{inq.email}</p>
                     </td>
+                    <td className="px-5 py-3.5 text-white/60">{inq.phone || "—"}</td>
                     <td className="px-5 py-3.5 text-white/60">{inq.company || "—"}</td>
-                    <td className="px-5 py-3.5 text-white/60">{inq.interest || "—"}</td>
+                    <td className="px-5 py-3.5 text-white/60">
+                      {inq.interest
+                        ? SERVICE_LABELS[inq.interest] ?? inq.interest
+                        : "—"}
+                    </td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={inq.status} />
                     </td>
