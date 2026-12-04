@@ -6,10 +6,18 @@ import { MongoClient } from "mongodb";
 const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("emarvision");
 
+const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   emailAndPassword: { enabled: true },
   plugins: [admin()],
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
+  baseURL: base,
+  trustedOrigins: [
+    base,
+    "https://emarvision.com",
+    "https://www.emarvision.com",
+    "http://localhost:3000",
+  ],
 });
