@@ -22,8 +22,7 @@ export default function AdminLoginPage() {
       if (result.error) {
         setError(result.error.message || "Invalid credentials");
       } else {
-        router.push("/admin");
-        router.refresh();
+        window.location.href = "/admin";
       }
     } catch {
       setError("Something went wrong. Please try again.");
