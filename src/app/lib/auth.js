@@ -15,9 +15,15 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: base,
   trustedOrigins: [
-    base,
     "https://emarvision.com",
     "https://www.emarvision.com",
     "http://localhost:3000",
   ],
+  advanced: {
+    defaultCookieAttributes: {
+      domain: ".emarvision.com",
+      sameSite: "lax",
+      secure: true,
+    },
+  },
 });
