@@ -3,7 +3,10 @@ import { betterAuth } from "better-auth";
 import { admin } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URI);
+if (!global._authMongoClient) {
+  global._authMongoClient = new MongoClient(process.env.MONGODB_URI);
+}
+const client = global._authMongoClient;
 const db = client.db("emarvision");
 
 const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
