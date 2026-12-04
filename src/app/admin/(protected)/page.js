@@ -98,7 +98,7 @@ export default async function DashboardPage() {
   return (
     <div className="p-6 lg:p-8">
       {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl font-normal text-white">Dashboard</h1>
           <p className="mt-1 text-sm text-white/50">Welcome back — here&apos;s an overview.</p>
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* KPI strip — inquiries */}
-      <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <KpiCard label="Total products" value={totalProducts} sub="in catalog" color="brand" />
         <KpiCard label="Total inquiries" value={totalInquiries} sub="all time" color="blue" />
         <KpiCard label="New inquiries" value={newInquiries} sub="awaiting response" color="amber" />
@@ -115,7 +115,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* KPI strip — clients */}
-      <div className="mb-8 grid grid-cols-3 gap-4">
+      <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <KpiCard label="Total clients" value={totalClients} sub="in CRM" color="brand" />
         <KpiCard label="Ongoing projects" value={ongoingProjects} sub="in progress" color="amber" />
         <KpiCard label="Delivered projects" value={deliveredProjects} sub="completed" color="green" />
@@ -155,7 +155,7 @@ export default async function DashboardPage() {
       )}
 
       {/* Bottom: recent inquiries + products by category */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         {/* Recent inquiries */}
         <div className="rounded-2xl border border-white/10 bg-[#1D1929] overflow-hidden">
           <div className="border-b border-white/10 px-5 py-4">

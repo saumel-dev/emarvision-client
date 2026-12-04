@@ -35,7 +35,7 @@ export default function DashboardCharts({ trendData, statusData }) {
   const hasInquiries = statusData.some((s) => s.value > 0);
 
   return (
-    <div className="mb-8 grid gap-6 lg:grid-cols-[1fr_280px]">
+    <div className="mb-8 grid gap-6 xl:grid-cols-[1fr_280px]">
       {/* Inquiry Trend */}
       <div className="rounded-2xl border border-white/10 bg-[#1D1929] overflow-hidden">
         <div className="border-b border-white/10 px-5 py-4">

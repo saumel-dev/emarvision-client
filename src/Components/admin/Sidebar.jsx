@@ -11,16 +11,18 @@ import {
   LogOut,
   ChevronRight,
   Settings,
+  X,
 } from "lucide-react";
 import { signOut } from "@/app/lib/auth-client";
 
-function NavItem({ href, label, Icon, exact, badge }) {
+function NavItem({ href, label, Icon, exact, badge, onClose }) {
   const pathname = usePathname();
   const active = exact ? pathname === href : pathname.startsWith(href);
 
   return (
     <Link
       href={href}
+      onClick={onClose}
       className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
         active
           ? "bg-brand/20 text-brand-light border border-brand/25"
@@ -42,7 +44,7 @@ function NavItem({ href, label, Icon, exact, badge }) {
   );
 }
 
-export default function Sidebar({ user, newInquiries = 0 }) {
+export default function Sidebar({ user, newInquiries = 0, onClose }) {
   const router = useRouter();
 
   const navItems = [
@@ -62,8 +64,8 @@ export default function Sidebar({ user, newInquiries = 0 }) {
   return (
     <aside className="flex h-screen w-[220px] shrink-0 flex-col border-r border-white/10 bg-[#1D1929]">
       {/* Logo */}
-      <div className="flex h-16 items-center border-b border-white/10 px-5">
-        <Link href="/admin">
+      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        <Link href="/admin" onClick={onClose}>
           <Image
             src="/assets/logo.svg"
             alt="Emarvision"
@@ -72,6 +74,15 @@ export default function Sidebar({ user, newInquiries = 0 }) {
             className="h-5 w-auto"
           />
         </Link>
+        {onClose && (
+          <button
+            onClick={onClose}
+            aria-label="Close menu"
+            className="lg:hidden text-white/50 hover:text-white"
+          >
+            <X size={18} />
+          </button>
+        )}
       </div>
 
       {/* Nav */}
@@ -88,6 +99,7 @@ export default function Sidebar({ user, newInquiries = 0 }) {
                 Icon={item.icon}
                 exact={item.exact}
                 badge={item.badge}
+                onClose={onClose}
               />
             </li>
           ))}
