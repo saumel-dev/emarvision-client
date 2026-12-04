@@ -19,11 +19,4 @@ export const auth = betterAuth({
     "https://www.emarvision.com",
     "http://localhost:3000",
   ],
-  advanced: {
-    defaultCookieAttributes: {
-      domain: ".emarvision.com",
-      sameSite: "lax",
-      secure: true,
-    },
-  },
 });
