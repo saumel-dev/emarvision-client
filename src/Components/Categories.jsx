@@ -17,25 +17,6 @@ const keyBySlug = Object.fromEntries(categories.map((c) => [c.slug, c.key]));
 const TITLE_FIELD = { en: "titleEn", ar: "titleAr", bn: "titleBn", hi: "titleHi", id: "titleId" };
 const DESC_FIELD = { en: "descriptionEn", ar: "descriptionAr", bn: "descriptionBn", hi: "descriptionHi", id: "descriptionId" };
 
-function GlobeIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18" />
-      <path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
-    </svg>
-  );
-}
-
 function SearchIcon() {
   return (
     <svg
@@ -51,6 +32,37 @@ function SearchIcon() {
       <circle cx="11" cy="11" r="7" />
       <path d="M20 20l-3.5-3.5" />
     </svg>
+  );
+}
+
+function ProductCover({ src, index }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div className="relative aspect-[4/3] overflow-hidden bg-[#171124]">
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 animate-pulse bg-[linear-gradient(110deg,#171124_8%,#2a2040_18%,#171124_33%)] bg-[length:200%_100%]"
+        />
+      )}
+      <Image
+        src={src}
+        alt=""
+        fill
+        sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
+        className={`object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        unoptimized={src !== FALLBACK_COVER}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute end-4 top-4 rounded-md bg-black/30 px-2 py-1 text-xs text-white/80 backdrop-blur-sm"
+      >
+        {String(index + 1).padStart(2, "0")}
+      </span>
+    </div>
   );
 }
 
@@ -270,27 +282,7 @@ function CategoriesSection() {
                       />
 
                       <div className="relative">
-                        <Image
-                          src={cover}
-                          alt=""
-                          width={0}
-                          height={0}
-                          sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
-                          className="h-auto w-full"
-                          unoptimized={cover !== FALLBACK_COVER}
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="absolute start-4 top-4 flex size-9 items-center justify-center rounded-lg bg-brand text-white"
-                        >
-                          <GlobeIcon />
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="absolute end-4 top-4 rounded-md bg-black/30 px-2 py-1 text-xs text-white/80 backdrop-blur-sm"
-                        >
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
+                        <ProductCover src={cover} index={i} />
                         {sale && (
                           <span className="absolute start-4 bottom-4 rounded-full bg-gradient-to-r from-brand to-brand-light px-3 py-0.5 text-xs font-semibold text-white shadow-[0_0_12px_rgba(99,62,233,0.6)]">
                             {sale.badge}

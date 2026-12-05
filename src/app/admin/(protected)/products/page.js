@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import ProductActions from "./ProductActions";
 import VisibilityToggle from "./VisibilityToggle";
 import OfferButton from "./OfferButton";
+import BulkCoverUpload from "./BulkCoverUpload";
 import SearchInput from "@/Components/admin/SearchInput";
 
 const catLabelMap = Object.fromEntries(
@@ -48,6 +49,14 @@ export default async function ProductsPage({ searchParams }) {
           Add product
         </Link>
       </div>
+
+      <BulkCoverUpload
+        products={products.map(({ productId, titleEn, coverImage }) => ({
+          productId,
+          titleEn,
+          coverImage,
+        }))}
+      />
 
       {/* Table */}
       {products.length === 0 ? (

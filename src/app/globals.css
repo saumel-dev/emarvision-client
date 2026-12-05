@@ -41,6 +41,21 @@ body {
   font-family: var(--app-body-font);
 }
 
+/* Keep native admin dropdown menus consistent with the dark admin UI. */
+.admin-content select {
+  color-scheme: dark;
+}
+
+.admin-content select option {
+  background-color: #1d1929;
+  color: #fff;
+}
+
+.admin-content select option:checked {
+  background-color: #633ee9;
+  color: #fff;
+}
+
 /* Heading letter spacing (-4% in Figma). */
 .heading-tracking {
   letter-spacing: -0.04em;
@@ -83,6 +98,10 @@ html[dir="rtl"] .text-gradient-brand {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
+
   .stats-card,
   .service-card,
   .solution-card,

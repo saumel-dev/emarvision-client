@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import Link from "next/link";
 import Product from "@/app/lib/models/Product";
 import Inquiry from "@/app/lib/models/Inquiry";
 import Client from "@/app/lib/models/Client";
@@ -129,11 +130,11 @@ export default async function DashboardPage() {
         <div className="mb-6 rounded-2xl border border-white/10 bg-[#1D1929] overflow-hidden">
           <div className="border-b border-white/10 px-5 py-4 flex items-center justify-between">
             <h2 className="text-sm font-medium text-white">Recent clients</h2>
-            <a href="/admin/clients" className="text-xs text-brand-light/80 hover:text-brand-light">View all →</a>
+            <Link href="/admin/clients" className="text-xs text-brand-light/80 hover:text-brand-light">View all →</Link>
           </div>
           <div className="divide-y divide-white/5">
             {recentClients.map((c) => (
-              <a key={String(c._id)} href={`/admin/clients/${c._id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-white/[0.02] transition-colors">
+              <Link key={String(c._id)} href={`/admin/clients/${c._id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-white/[0.02] transition-colors">
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-semibold text-brand-light">
                   {c.name[0]?.toUpperCase()}
                 </div>
@@ -148,7 +149,7 @@ export default async function DashboardPage() {
                 }`}>
                   {c.status === "vip" ? "VIP" : c.status.charAt(0).toUpperCase() + c.status.slice(1)}
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -187,9 +188,9 @@ export default async function DashboardPage() {
             </div>
           )}
           <div className="border-t border-white/10 px-5 py-3">
-            <a href="/admin/inquiries" className="text-xs text-brand-light/80 hover:text-brand-light">
+            <Link href="/admin/inquiries" className="text-xs text-brand-light/80 hover:text-brand-light">
               View all inquiries →
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -223,9 +224,9 @@ export default async function DashboardPage() {
             </div>
           )}
           <div className="border-t border-white/10 px-5 py-3">
-            <a href="/admin/products" className="text-xs text-brand-light/80 hover:text-brand-light">
+            <Link href="/admin/products" className="text-xs text-brand-light/80 hover:text-brand-light">
               Manage products →
-            </a>
+            </Link>
           </div>
         </div>
       </div>

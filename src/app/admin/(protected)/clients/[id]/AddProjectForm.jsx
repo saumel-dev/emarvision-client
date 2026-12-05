@@ -84,17 +84,17 @@ export default function AddProjectForm({ clientId }) {
           <div>
             <label className="mb-1 block text-xs text-white/50">Service type</label>
             <select value={form.serviceType} onChange={set("serviceType")} className={inputCls}>
-              <option value="">Select…</option>
-              {catOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              <option value="" className="bg-[#1D1929] text-white">Select…</option>
+              {catOptions.map((o) => <option key={o.value} value={o.value} className="bg-[#1D1929] text-white">{o.label}</option>)}
             </select>
           </div>
           <div>
             <label className="mb-1 block text-xs text-white/50">Status</label>
             <select value={form.status} onChange={set("status")} className={inputCls}>
-              <option value="pending">Pending</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="pending" className="bg-[#1D1929] text-white">Pending</option>
+              <option value="ongoing" className="bg-[#1D1929] text-white">Ongoing</option>
+              <option value="delivered" className="bg-[#1D1929] text-white">Delivered</option>
+              <option value="cancelled" className="bg-[#1D1929] text-white">Cancelled</option>
             </select>
           </div>
           <div>

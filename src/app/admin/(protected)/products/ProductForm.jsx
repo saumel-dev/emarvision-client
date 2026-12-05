@@ -237,7 +237,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
           className={`${inputClass} cursor-pointer`}
         >
           {categoryOptions.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-[#1D1929]">
+            <option key={opt.value} value={opt.value} className="bg-[#1D1929] text-white">
               {opt.label}
             </option>
           ))}

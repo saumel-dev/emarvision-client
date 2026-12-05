@@ -32,6 +32,9 @@ const inputCls =
 export default function ClientForm({ initial = null }) {
   const router = useRouter();
   const isEdit = !!initial;
+  const initialRegion = initial?.region ?? "";
+  const initialRegionIsCustom =
+    initialRegion !== "" && !REGIONS.includes(initialRegion);
 
   const [form, setForm] = useState({
     name: initial?.name ?? "",
@@ -42,6 +45,12 @@ export default function ClientForm({ initial = null }) {
     status: initial?.status ?? "active",
     notes: initial?.notes ?? "",
   });
+  const [regionChoice, setRegionChoice] = useState(
+    initialRegionIsCustom ? "Other" : initialRegion
+  );
+  const [otherRegion, setOtherRegion] = useState(
+    initialRegionIsCustom ? initialRegion : ""
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -58,7 +67,13 @@ export default function ClientForm({ initial = null }) {
         {
           method: isEdit ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(form),
+          body: JSON.stringify({
+            ...form,
+            region:
+              regionChoice === "Other"
+                ? otherRegion.trim() || (form.region === "Other" ? "Other" : "")
+                : regionChoice,
+          }),
         }
       );
       if (!res.ok) {
@@ -96,17 +111,31 @@ export default function ClientForm({ initial = null }) {
           <input type="tel" value={form.phone} onChange={set("phone")} placeholder="+966 5X XXX XXXX" className={inputCls} />
         </Field>
         <Field label="Region">
-          <select value={form.region} onChange={set("region")} className={inputCls}>
-            <option value="">Select region…</option>
+          <select
+            value={regionChoice}
+            onChange={(event) => setRegionChoice(event.target.value)}
+            className={inputCls}
+          >
+            <option value="" className="bg-[#1D1929] text-white">Select region…</option>
             {REGIONS.map((r) => (
-              <option key={r} value={r}>{r}</option>
+              <option key={r} value={r} className="bg-[#1D1929] text-white">{r}</option>
             ))}
           </select>
+          {regionChoice === "Other" && (
+            <input
+              type="text"
+              value={otherRegion}
+              onChange={(event) => setOtherRegion(event.target.value)}
+              placeholder="Type region name"
+              aria-label="Other region name"
+              className={`${inputCls} mt-2`}
+            />
+          )}
         </Field>
         <Field label="Status">
           <select value={form.status} onChange={set("status")} className={inputCls}>
             {STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+              <option key={s.value} value={s.value} className="bg-[#1D1929] text-white">{s.label}</option>
             ))}
           </select>
         </Field>
