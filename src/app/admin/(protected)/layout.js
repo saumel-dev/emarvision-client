@@ -8,8 +8,10 @@ import AdminShell from "@/Components/admin/AdminShell";
 export default async function ProtectedAdminLayout({ children }) {
   let session = null;
   try {
-    session = await auth.api.getSession({ headers: await headers() });
-  } catch {
+    const requestHeaders = new Headers(await headers());
+    session = await auth.api.getSession({ headers: requestHeaders });
+  } catch (error) {
+    console.error("Admin session lookup failed:", error);
     redirect("/admin/login");
   }
 
