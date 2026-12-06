@@ -27,7 +27,11 @@ export async function PATCH(request, { params }) {
   }
 
   await connectDB();
-  const inquiry = await Inquiry.findByIdAndUpdate(id, { status }, { new: true }).lean();
+  const inquiry = await Inquiry.findByIdAndUpdate(
+    id,
+    { status },
+    { returnDocument: "after" },
+  ).lean();
   if (!inquiry) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(inquiry);
 }

@@ -20,7 +20,9 @@ export async function PUT(request, { params }) {
   if (update.dueDate) update.dueDate = new Date(update.dueDate);
 
   await connectDB();
-  const project = await Project.findByIdAndUpdate(id, update, { new: true }).lean();
+  const project = await Project.findByIdAndUpdate(id, update, {
+    returnDocument: "after",
+  }).lean();
   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(project);
 }

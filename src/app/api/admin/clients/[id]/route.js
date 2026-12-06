@@ -32,7 +32,9 @@ export async function PUT(request, { params }) {
   }
 
   await connectDB();
-  const client = await Client.findByIdAndUpdate(id, update, { new: true }).lean();
+  const client = await Client.findByIdAndUpdate(id, update, {
+    returnDocument: "after",
+  }).lean();
   if (!client) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(client);
 }

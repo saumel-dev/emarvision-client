@@ -37,7 +37,9 @@ export async function PUT(request, { params }) {
   if (body.visible !== undefined) update.visible = Boolean(body.visible);
 
   await connectDB();
-  const product = await Product.findByIdAndUpdate(id, update, { new: true }).lean();
+  const product = await Product.findByIdAndUpdate(id, update, {
+    returnDocument: "after",
+  }).lean();
   if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(product);
 }
