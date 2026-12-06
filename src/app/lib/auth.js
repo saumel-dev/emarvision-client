@@ -16,11 +16,9 @@ const base =
   (process.env.NODE_ENV !== "production" ||
     !process.env.NEXT_PUBLIC_BASE_URL.includes("localhost"))
     ? process.env.NEXT_PUBLIC_BASE_URL
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : process.env.NODE_ENV === "production"
-        ? "https://www.emarvision.com"
-        : "http://localhost:3000";
+    : process.env.NODE_ENV === "production"
+      ? "https://www.emarvision.com"
+      : "http://localhost:3000";
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
