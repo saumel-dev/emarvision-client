@@ -98,11 +98,13 @@ export default function Hero() {
           variants={itemVariants}
           className="mt-6 font-heading text-[44px] leading-[48px] text-white sm:text-[60px] sm:leading-[64px] lg:text-[76px] lg:leading-[80px] max-w-3xl"
         >
-          Every{" "}
-          <span className="text-gradient-brand box-decoration-clone">
-            digital service
-          </span>{" "}
-          your business needs, in one place.
+          {t.rich("title", {
+            highlight: (chunks) => (
+              <span className="text-gradient-brand box-decoration-clone">
+                {chunks}
+              </span>
+            ),
+          })}
         </motion.h1>
 
         {/* Description */}
