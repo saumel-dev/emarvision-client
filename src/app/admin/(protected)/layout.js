@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/app/lib/auth";
+import { auth, connectAuthDB } from "@/app/lib/auth";
 import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import AdminShell from "@/Components/admin/AdminShell";
@@ -8,6 +8,7 @@ import AdminShell from "@/Components/admin/AdminShell";
 export default async function ProtectedAdminLayout({ children }) {
   let session = null;
   try {
+    await connectAuthDB();
     const requestHeaders = new Headers(await headers());
     session = await auth.api.getSession({ headers: requestHeaders });
   } catch (error) {

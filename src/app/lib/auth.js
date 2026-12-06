@@ -9,6 +9,13 @@ if (!global._authMongoClient) {
 const client = global._authMongoClient;
 const db = client.db("emarvision");
 
+// Reuse one connection per serverless instance and make every auth entry point
+// await it before touching the adapter. MongoClient.connect() is idempotent
+// while connected and can restore a client after a transiently closed topology.
+export async function connectAuthDB() {
+  await client.connect();
+}
+
 // Better Auth uses baseURL when resolving request URLs and issuing/reading
 // cookies. Never let the local .env fallback leak into a production deployment.
 const base =
