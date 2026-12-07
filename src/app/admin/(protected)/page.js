@@ -44,7 +44,8 @@ function KpiCard({ label, value, sub, color = "brand" }) {
 export default async function DashboardPage() {
   await connectDB();
 
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
   const [
     totalProducts, totalInquiries, newInquiries, closedInquiries,

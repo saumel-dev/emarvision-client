@@ -628,6 +628,11 @@
     }
   },
   "Categories": {
+    "itemTypesLabel": "نوع المحتوى",
+    "tabs": {
+      "products": "المنتجات",
+      "services": "الخدمات"
+    },
     "heading": "اكتشف مجموعة متنوعة من الحلول المبتكرة",
     "searchPlaceholder": "ابحث عن منتج أو خدمة...",
     "searchLabel": "البحث في المنتجات والخدمات",

@@ -628,6 +628,11 @@
     }
   },
   "Categories": {
+    "itemTypesLabel": "Catalog type",
+    "tabs": {
+      "products": "Products",
+      "services": "Services"
+    },
     "heading": "Discover a variety of innovative solutions",
     "searchPlaceholder": "Search products...",
     "searchLabel": "Search products",

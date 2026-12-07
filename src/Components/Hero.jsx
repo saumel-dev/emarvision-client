@@ -44,6 +44,8 @@ export default function Hero() {
 
   return (
     <section
+      id="hero"
+      data-surface="brand"
       style={{ backgroundImage: "url('/assets/hero-bg.png')" }}
       className="relative isolate flex flex-col items-center overflow-hidden bg-[#100b22] bg-cover bg-bottom bg-no-repeat px-5 pt-36 pb-40 text-center lg:min-h-svh lg:pt-44 lg:pb-72"
     >

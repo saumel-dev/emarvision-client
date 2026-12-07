@@ -5,6 +5,7 @@ import { Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import Sidebar from "./Sidebar";
+import ThemeToggle from "@/Components/ThemeToggle";
 
 export default function AdminShell({ user, newInquiries, children }) {
   const [open, setOpen] = useState(false);
@@ -53,7 +54,10 @@ export default function AdminShell({ user, newInquiries, children }) {
       </div>
 
       {/* Page content */}
-      <main className="admin-content flex-1 overflow-y-auto pt-14 lg:pt-0">
+      <main className="admin-content relative flex-1 overflow-y-auto pt-14 lg:pt-0">
+        <header className="admin-topbar flex h-14 items-center justify-end border-b border-white/10 bg-[#1D1929] px-5 lg:px-8">
+          <ThemeToggle />
+        </header>
         {children}
       </main>
     </div>

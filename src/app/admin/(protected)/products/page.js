@@ -14,19 +14,30 @@ const catLabelMap = Object.fromEntries(
   categories.map((c) => [c.slug, enMessages.Services.items[c.key].title])
 );
 
+const ITEM_TYPES = [
+  { value: "product", label: "Products" },
+  { value: "service", label: "Services" },
+];
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export default async function ProductsPage({ searchParams }) {
   const sp = await searchParams;
   const q = sp?.q?.trim() ?? "";
+  const itemType = sp?.type === "service" ? "service" : "product";
 
   await connectDB();
 
-  const filter = q
+  const safeQuery = escapeRegex(q);
+  const filter = { itemType, ...(q
     ? { $or: [
-        { titleEn: { $regex: q, $options: "i" } },
-        { productId: { $regex: q, $options: "i" } },
-        { category: { $regex: q, $options: "i" } },
+        { titleEn: { $regex: safeQuery, $options: "i" } },
+        { productId: { $regex: safeQuery, $options: "i" } },
+        { category: { $regex: safeQuery, $options: "i" } },
       ]}
-    : {};
+    : {}) };
 
   const products = await Product.find(filter).sort({ productId: 1 }).lean();
 
@@ -35,20 +46,33 @@ export default async function ProductsPage({ searchParams }) {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <h1 className="font-heading text-2xl font-normal text-white">Products</h1>
+            <h1 className="font-heading text-2xl font-normal text-white">{itemType === "service" ? "Services" : "Products"}</h1>
           <p className="mt-1 text-sm text-white/50">
-            {q ? `${products.length} results for "${q}"` : `${products.length} products in catalog`}
+            {q ? `${products.length} results for "${q}"` : `${products.length} ${itemType}s in catalog`}
           </p>
         </div>
         <SearchInput placeholder="Search products…" className="w-56" />
         <Link
-          href="/admin/products/new"
+          href={`/admin/products/new?type=${itemType}`}
           className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
         >
           <Plus size={16} />
-          Add product
+          Add item
         </Link>
       </div>
+
+      <nav className="mb-5 flex gap-2" aria-label="Catalog type">
+        {ITEM_TYPES.map((tab) => (
+          <Link
+            key={tab.value}
+            href={`/admin/products?type=${tab.value}`}
+            aria-current={itemType === tab.value ? "page" : undefined}
+            className={`rounded-full px-4 py-2 text-sm ${itemType === tab.value ? "bg-brand text-white" : "bg-white/5 text-white/60"}`}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
 
       <BulkCoverUpload
         products={products.map(({ productId, titleEn, coverImage }) => ({
@@ -62,12 +86,12 @@ export default async function ProductsPage({ searchParams }) {
       {products.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-[#1D1929] px-6 py-16 text-center">
           <p className="font-heading text-lg text-white">
-            {q ? "No products match your search" : "No products yet"}
+            {q ? `No ${itemType}s match your search` : `No ${itemType}s yet`}
           </p>
           <p className="mt-2 text-sm text-white/50">
             {q
               ? "Try a different keyword."
-              : "Go to the Dashboard and seed the 88 default products, or add one manually."}
+              : `Add a ${itemType}, or seed the 88 default catalog items from the Dashboard.`}
           </p>
         </div>
       ) : (

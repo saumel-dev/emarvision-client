@@ -2,9 +2,11 @@
 
 import { Fragment, useEffect, useState } from "react";
 import Image from "next/image";
+import BrandLogo from "./BrandLogo";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeToggle from "./ThemeToggle";
 
 // Each link jumps to the section that has this id, e.g. <section id="solutions">
 const links = [
@@ -18,14 +20,24 @@ const links = [
 // The little dotted arrow. It mirrors itself in right-to-left languages.
 function DotIcon() {
   return (
-    <Image
-      src="/assets/dot-btn.svg"
-      alt=""
-      width={20}
-      height={20}
-      aria-hidden="true"
-      className="rtl:-scale-x-100"
-    />
+    <>
+      <Image
+        src="/assets/dot-btn.svg"
+        alt=""
+        width={20}
+        height={20}
+        aria-hidden="true"
+        className="navbar-dot-icon navbar-dot-dark rtl:-scale-x-100"
+      />
+      <Image
+        src="/assets/dot-black.svg"
+        alt=""
+        width={20}
+        height={20}
+        aria-hidden="true"
+        className="navbar-dot-icon navbar-dot-light rtl:-scale-x-100"
+      />
+    </>
   );
 }
 
@@ -99,14 +111,7 @@ export default function Navbar() {
           className="justify-self-start"
           onClick={() => setMenuOpen(false)}
         >
-          <Image
-            src="/assets/logo.svg"
-            alt="Emarvision"
-            width={138}
-            height={24}
-            priority
-            className="h-6 w-auto"
-          />
+          <BrandLogo priority />
         </Link>
 
         {/* Links (desktop only) */}
@@ -134,6 +139,7 @@ export default function Navbar() {
         {/* Right side: language dropdown, Request button (desktop), burger (mobile) */}
         <div className="flex items-center gap-3 justify-self-end">
           <LanguageSwitcher />
+          <ThemeToggle className="hidden lg:inline-flex" />
 
           <a
             href="#contact"

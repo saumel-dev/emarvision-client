@@ -628,6 +628,11 @@
     }
   },
   "Categories": {
+    "itemTypesLabel": "कैटलॉग का प्रकार",
+    "tabs": {
+      "products": "उत्पाद",
+      "services": "सेवाएँ"
+    },
     "heading": "नवोन्मेषी समाधानों की विविध श्रृंखला खोजें",
     "searchPlaceholder": "किसी उत्पाद या सेवा को खोजें...",
     "searchLabel": "उत्पाद और सेवाएँ खोजें",

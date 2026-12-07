@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { categories } from "@/data/products";
@@ -72,34 +72,26 @@ function CategoriesSection() {
   const locale = useLocale();
 
   const searchParams = useSearchParams();
+  const router = useRouter();
   const urlCategory = searchParams.get("category");
+  const itemType = searchParams.get("type") === "service" ? "service" : "product";
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState(
-    slugs.includes(urlCategory) ? urlCategory : slugs[0]
-  );
+  const category = slugs.includes(urlCategory) ? urlCategory : slugs[0];
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  // Fetch products from MongoDB on mount
+  // Fetch only the selected item type; category and text filtering stay local.
   useEffect(() => {
-    fetch("/api/products", { cache: "no-store" })
+    fetch(`/api/products?itemType=${itemType}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         setProducts(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    if (urlCategory && slugs.includes(urlCategory)) {
-      setCategory(urlCategory);
-      setQuery("");
-      setVisible(PAGE_SIZE);
-    }
-  }, [urlCategory]);
+  }, [itemType]);
 
   const numberFormat = useMemo(
     () => new Intl.NumberFormat(`${locale}-u-nu-latn`),
@@ -144,12 +136,19 @@ function CategoriesSection() {
   const hasMore = list.length > visible;
 
   const selectCategory = (slug) => {
-    setCategory(slug);
     setQuery("");
     setVisible(PAGE_SIZE);
     const url = new URL(window.location.href);
     url.searchParams.set("category", slug);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  };
+
+  const selectItemType = (nextType) => {
+    setQuery("");
+    setVisible(PAGE_SIZE);
+    const url = new URL(window.location.href);
+    url.searchParams.set("type", nextType);
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
   };
 
   const onSearch = (value) => {
@@ -167,7 +166,6 @@ function CategoriesSection() {
 
   return (
     <section
-      id="categories"
       className="bg-[#090710] px-5 pt-16 pb-20 lg:px-10 lg:pt-20 lg:pb-24 xl:px-20"
     >
       <div className="mx-auto max-w-[1284px]">
@@ -211,6 +209,28 @@ function CategoriesSection() {
             )}
           </div>
         </header>
+
+        <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label={t("itemTypesLabel")}>
+          {[
+            { value: "product", label: t("tabs.products") },
+            { value: "service", label: t("tabs.services") },
+          ].map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={itemType === tab.value}
+              onClick={() => selectItemType(tab.value)}
+              className={`rounded-full px-5 py-2.5 text-sm transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light ${
+                itemType === tab.value
+                  ? "bg-brand text-white"
+                  : "bg-[#1D1929] text-white/70 hover:bg-[#241A38] hover:text-white"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-[280px_1fr]">
           {/* Sidebar categories */}
@@ -362,10 +382,12 @@ function CategoriesSection() {
 
 export default function Categories() {
   return (
-    <Suspense
-      fallback={<section id="categories" className="min-h-[600px] bg-[#090710]" />}
-    >
-      <CategoriesSection />
-    </Suspense>
+    <div id="categories">
+      <Suspense
+        fallback={<section className="min-h-[600px] bg-[#090710]" />}
+      >
+        <CategoriesSection />
+      </Suspense>
+    </div>
   );
 }

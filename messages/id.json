@@ -628,6 +628,11 @@
     }
   },
   "Categories": {
+    "itemTypesLabel": "Jenis katalog",
+    "tabs": {
+      "products": "Produk",
+      "services": "Layanan"
+    },
     "heading": "Temukan beragam solusi inovatif",
     "searchPlaceholder": "Cari produk atau layanan...",
     "searchLabel": "Cari produk dan layanan",

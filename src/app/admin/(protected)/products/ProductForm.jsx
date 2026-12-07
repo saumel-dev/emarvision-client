@@ -36,6 +36,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
   const [activeLang, setActiveLang] = useState("en");
   const [form, setForm] = useState({
     productId: initial.productId ?? "",
+    itemType: initial.itemType ?? "product",
     category: initial.category ?? "apps",
     price: initial.price ?? "",
     oldPrice: initial.oldPrice ?? "",
@@ -101,7 +102,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
     });
 
     if (res.ok) {
-      router.push("/admin/products");
+      router.push(`/admin/products?type=${form.itemType}`);
       router.refresh();
     } else {
       const data = await res.json();
@@ -225,6 +226,20 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
             />
           </div>
         </div>
+      </div>
+
+      {/* Item type */}
+      <div>
+        <label htmlFor="itemType" className={labelClass}>Item type</label>
+        <select
+          id="itemType"
+          value={form.itemType}
+          onChange={set("itemType")}
+          className={`${inputClass} cursor-pointer`}
+        >
+          <option value="product" className="bg-[#1D1929] text-white">Product</option>
+          <option value="service" className="bg-[#1D1929] text-white">Service</option>
+        </select>
       </div>
 
       {/* Category */}

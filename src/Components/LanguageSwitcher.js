@@ -95,7 +95,7 @@ export default function LanguageSwitcher() {
       </button>
 
       {open && (
-        <ul className="absolute end-0 top-full z-50 mt-3 w-48 rounded-2xl border border-brand/30 bg-[#16102B] p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]">
+        <ul className="language-menu absolute end-0 top-full z-50 mt-3 w-48 rounded-2xl border border-brand/30 bg-[#16102B] p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]">
           {languages.map((l) => {
             const isActive = l.code === locale;
             return (
@@ -105,7 +105,7 @@ export default function LanguageSwitcher() {
                   lang={l.code}
                   onClick={() => choose(l.code)}
                   aria-current={isActive ? "true" : undefined}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors ${
+                  className={`language-menu-item flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors ${
                     isActive
                       ? "bg-brand/20 text-brand-light"
                       : "text-white hover:bg-white/5"

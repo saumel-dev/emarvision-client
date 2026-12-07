@@ -18,6 +18,8 @@ export async function POST(request) {
 
   const body = await request.json();
   const { productId, category, price, titleEn } = body;
+  const itemType = body.itemType;
+  if (!["product", "service"].includes(itemType)) return NextResponse.json({ error: "Invalid item type" }, { status: 400 });
 
   if (!productId || !category || price == null || !titleEn) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -26,6 +28,7 @@ export async function POST(request) {
   await connectDB();
   const product = await Product.create({
     productId,
+    itemType,
     category,
     price: Number(price),
     oldPrice: body.oldPrice ? Number(body.oldPrice) : null,

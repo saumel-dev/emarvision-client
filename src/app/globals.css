@@ -112,3 +112,249 @@ html[dir="rtl"] .text-gradient-brand {
     transition: none !important;
   }
 }
+
+/* Light theme is opt-in; the original dark declarations above remain the default. */
+.theme-toggle {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 9999px;
+  color: white;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 240ms ease;
+}
+.theme-toggle:hover { transform: rotate(12deg); }
+
+.brand-logo { position: relative; display: inline-flex; flex: none; }
+.brand-logo-light { display: none !important; }
+html[data-theme="light"] .brand-logo-dark { display: none !important; }
+html[data-theme="light"] .brand-logo-light { display: block !important; }
+
+/* =====================================================================
+   LIGHT THEME
+   Everything below starts with html[data-theme="light"], so Dark Mode
+   (everything above this line) is never touched.
+
+   Two kinds of surfaces:
+   1) Theme surfaces (page, cards, inputs, navbar) -> change with the theme.
+   2) Brand surfaces (purple/dark blocks, hero, contact, footer, purple
+      buttons) -> look exactly like Dark Mode in both themes, so their
+      white text stays white.
+
+   A brand surface is detected when an element (or a parent) has:
+   data-surface="brand", the class bg-brand, bg-[#633EE9], or is a
+   <footer>, #hero or #contact. Add data-surface="brand" to any other
+   block that should stay purple/dark.
+   ===================================================================== */
+html[data-theme="light"] {
+  --lm-page: #f4f1ff;
+  --lm-surface: #ffffff;
+  --lm-surface-soft: #faf8ff;
+  --lm-border: #e0daf7;
+  --lm-text: #100b22;
+  --lm-muted: #4a4466;
+  --lm-placeholder: #777187;
+  --lm-tint: rgb(99 62 233 / 7%);
+  --lm-shadow: 0 8px 28px rgb(37 24 73 / 6%);
+}
+
+/* Theme toggle button */
+html[data-theme="light"] .theme-toggle {
+  border-color: rgb(35 24 58 / 16%);
+  background: rgb(255 255 255 / 80%);
+  color: #633ee9;
+}
+
+/* Page background and default text */
+html[data-theme="light"] body {
+  background-color: var(--lm-page);
+  color: var(--lm-text);
+}
+
+/* The gradient behind the Consultation + Solutions sections */
+html[data-theme="light"] .purple-fade {
+  background-color: var(--lm-page);
+  background-image: linear-gradient(to bottom, rgb(99 62 233 / 18%), transparent);
+}
+
+/* ---------------------------------------------------------------------
+   PUBLIC SITE
+   :where() keeps these rules low-priority, so Tailwind classes that are
+   meant to win (and Dark Mode) are never fought.
+   --------------------------------------------------------------------- */
+html[data-theme="light"] :where(body:not(:has(.admin-content))) {
+
+  /* Navbar */
+  & header.fixed {
+    background-color: rgb(250 248 255 / 84%);
+    border-color: var(--lm-border);
+    color: var(--lm-text);
+    backdrop-filter: blur(14px);
+  }
+  & header.fixed a,
+  & header.fixed button:not(.theme-toggle) {
+    color: var(--lm-text);
+  }
+  & header.fixed nav a[aria-current="true"] {
+    color: #633ee9;
+  }
+  & header.fixed nav a:not([aria-current="true"]) {
+    color: var(--lm-muted);
+  }
+
+  /* Page-level dark backgrounds -> page color.
+     (Heading wrappers that mask the grid lines use these, so they now
+     match the section instead of showing as a white box.) */
+  & :is([class*="bg-[#090710]" i], [class*="bg-[#100B22]" i], [class*="bg-ink"]):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    background-color: var(--lm-page);
+  }
+
+  /* Card-level dark backgrounds -> white surface */
+  & :is([class*="bg-[#171124]" i], [class*="bg-[#1D1929]" i], [class*="bg-[#241A38]" i], [class*="bg-[#1A1230]" i]):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    background-color: var(--lm-surface);
+  }
+
+  /* Translucent white overlays (bg-white/5, bg-white/10 ...) -> soft purple tint */
+  & [class*="bg-white/"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    background-color: var(--lm-tint);
+  }
+
+  /* Plain bg-black (not overlays like bg-black/60) */
+  & [class~="bg-black"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    background-color: var(--lm-tint);
+  }
+
+  /* Text */
+  & [class~="text-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    color: var(--lm-text);
+  }
+  & [class*="text-white/"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    color: var(--lm-muted);
+  }
+  & [class*="hover:text-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *):hover {
+    color: var(--lm-text);
+  }
+  & [class*="text-brand-light"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    color: #5a35dd;
+  }
+
+  /* Borders */
+  & [class*="border-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *),
+  & [class*="divide-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    border-color: var(--lm-border);
+  }
+
+  /* Named cards */
+  & :is(.product-card, .stats-card, .service-card, .solution-card, .trust-card, .faq-item):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    border-color: var(--lm-border);
+    background-color: var(--lm-surface);
+    box-shadow: var(--lm-shadow);
+  }
+
+  /* Forms (not inside purple surfaces) */
+  & :is(input, textarea, select):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    color: var(--lm-text);
+  }
+  & :is(input, textarea):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *)::placeholder {
+    color: var(--lm-placeholder);
+  }
+
+  /* Gradient text */
+  & .text-gradient-brand:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+    background-image: linear-gradient(90deg, #633ee9 0%, #7658df 45%, #4d2acb 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+html[data-theme="light"] .purple-fade { background-image: none; }
+html[data-theme="light"] .language-menu {
+  background: #fff;
+  border-color: #e0daf7;
+  border-radius: 14px;
+  box-shadow: 0 18px 42px rgb(38 24 78 / 18%);
+}
+html[data-theme="light"] .language-menu-item { color: #100b22; }
+html[data-theme="light"] .language-menu-item:hover { background: #f1edff; }
+html[data-theme="light"] .language-menu-item[aria-current="true"] { background: #eee8ff; color: #633ee9; }
+html[data-theme="light"] .language-menu-item > :last-child { color: #77708f; }
+html[data-theme="light"] .language-menu-item[aria-current="true"] > :last-child { color: #633ee9; }
+html[data-theme="light"] .navbar-dot-dark { display: none; }
+html:not([data-theme="light"]) .navbar-dot-light { display: none; }
+html[data-theme="light"] .service-card,
+html[data-theme="light"] .product-card,
+html[data-theme="light"] .faq-item { box-shadow: 0 2px 6px rgb(59 38 117 / 4%), 0 12px 28px rgb(59 38 117 / 7%); }
+html[data-theme="light"] .service-card:hover,
+html[data-theme="light"] .product-card:hover,
+html[data-theme="light"] .faq-item:hover { border-color: #c7baf3; box-shadow: 0 4px 10px rgb(59 38 117 / 6%), 0 16px 34px rgb(59 38 117 / 10%); }
+
+html[dir="rtl"][data-theme="light"] :where(body:not(:has(.admin-content))) .text-gradient-brand:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *, footer, footer *, #hero, #hero *, #contact, #contact *) {
+  background-image: linear-gradient(270deg, #633ee9 0%, #7658df 45%, #4d2acb 100%);
+}
+
+/* ---------------------------------------------------------------------
+   ADMIN PANEL
+   --------------------------------------------------------------------- */
+html[data-theme="light"] .admin-content select {
+  color-scheme: light;
+}
+html[data-theme="light"] .admin-content select option {
+  background: #fff;
+  color: var(--lm-text);
+}
+
+html[data-theme="light"] :where(body:has(.admin-content)) {
+
+  &,
+  & > div,
+  & .admin-content {
+    background-color: var(--lm-page);
+    color: var(--lm-text);
+  }
+
+  & :is([class*="bg-[#090710]" i], [class*="bg-ink"]):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    background-color: var(--lm-page);
+  }
+  & :is([class*="bg-[#171124]" i], [class*="bg-[#1D1929]" i], [class*="bg-[#241A38]" i], [class*="bg-[#1A1230]" i]):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    background-color: var(--lm-surface);
+  }
+  & [class*="bg-white/"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    background-color: var(--lm-tint);
+  }
+
+  & [class~="text-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    color: var(--lm-text);
+  }
+  & [class*="text-white/"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    color: var(--lm-muted);
+  }
+  & [class*="hover:text-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *):hover {
+    color: var(--lm-text);
+  }
+  & [class*="text-brand-light"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    color: #5a35dd;
+  }
+
+  & [class*="border-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *),
+  & [class*="divide-white"]:not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    border-color: var(--lm-border);
+  }
+
+  & :is(input, textarea, select):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *) {
+    color: var(--lm-text);
+  }
+  & :is(input, textarea):not([data-surface="brand"], [data-surface="brand"] *, [class~="bg-brand" i], [class~="bg-brand" i] *, [class~="bg-[#633EE9]" i], [class~="bg-[#633EE9]" i] *)::placeholder {
+    color: var(--lm-placeholder);
+  }
+
+  & table tr:hover {
+    background-color: #f5f2fc;
+  }
+  & .admin-topbar,
+  & aside {
+    background-color: var(--lm-surface);
+    border-color: var(--lm-border);
+  }
+}

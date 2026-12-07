@@ -89,14 +89,14 @@ export default async function InquiriesPage({ searchParams }) {
         </div>
 
         {/* Export CSV */}
-        <a
+        <Link
           href="/api/admin/inquiries/export"
           className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-sm text-white/60 transition-colors hover:border-white/20 hover:text-white"
           title="Export all inquiries as CSV"
         >
           <Download size={14} />
           Export CSV
-        </a>
+        </Link>
       </div>
 
       {/* Table */}

@@ -66,14 +66,12 @@ export default function Consultation() {
           </div>
         </div>
 
-        {/* Steps.
-            Phones: three boxes with a thin border, stacked.
-            Large screens: one rounded solid band (#633EE9, 12px radius) with three columns. */}
-        <ul className="mt-10 flex flex-col gap-8 lg:mt-[60px] lg:grid lg:grid-cols-3 lg:gap-8 lg:rounded-xl lg:bg-brand lg:px-10 lg:pt-16 lg:pb-22 xl:gap-x-[14.1%] xl:px-[10.3%]">
+        {/* Steps stay on the purple brand surface at every breakpoint; desktop switches to columns. */}
+        <ul data-surface="brand" className="mt-10 flex flex-col gap-8 rounded-xl bg-brand px-5 py-8 lg:mt-[60px] lg:grid lg:grid-cols-3 lg:gap-8 lg:px-10 lg:pt-16 lg:pb-22 xl:gap-x-[14.1%] xl:px-[10.3%]">
           {steps.map((step) => (
             <li
               key={step.key}
-              className="border border-white/10 p-5 lg:border-0 lg:p-0"
+              className="border-0 p-5 lg:p-0"
             >
               <Image
                 src={step.icon}

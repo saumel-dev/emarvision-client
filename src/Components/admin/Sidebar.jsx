@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import Image from "next/image";
+import BrandLogo from "@/Components/BrandLogo";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -66,13 +66,7 @@ export default function Sidebar({ user, newInquiries = 0, onClose }) {
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <Link href="/admin" onClick={onClose}>
-          <Image
-            src="/assets/logo.svg"
-            alt="Emarvision"
-            width={110}
-            height={20}
-            className="h-5 w-auto"
-          />
+          <BrandLogo className="h-8 w-auto" />
         </Link>
         {onClose && (
           <button

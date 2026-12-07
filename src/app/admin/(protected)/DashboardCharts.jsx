@@ -4,6 +4,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from "recharts";
+import { useEffect, useState } from "react";
 
 const DONUT_COLORS = {
   New: "#3b82f6",
@@ -32,6 +33,16 @@ function CustomTooltipDonut({ active, payload }) {
 }
 
 export default function DashboardCharts({ trendData, statusData }) {
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    const update = () => setLight(document.documentElement.dataset.theme === "light");
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+  const axisColor = light ? "#777187" : "rgba(255,255,255,0.3)";
+  const gridColor = light ? "#e4e1f0" : "rgba(255,255,255,0.05)";
   const hasInquiries = statusData.some((s) => s.value > 0);
 
   return (
@@ -51,21 +62,21 @@ export default function DashboardCharts({ trendData, statusData }) {
                   <stop offset="95%" stopColor="#633ee9" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
               <XAxis
                 dataKey="date"
-                tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }}
+                tick={{ fill: axisColor, fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}
                 interval={4}
               />
               <YAxis
-                tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }}
+                tick={{ fill: axisColor, fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}
                 allowDecimals={false}
               />
-              <Tooltip content={<CustomTooltipTrend />} cursor={{ stroke: "rgba(255,255,255,0.1)" }} />
+              <Tooltip content={<CustomTooltipTrend />} cursor={{ stroke: light ? "#cbc5dd" : "rgba(255,255,255,0.1)" }} />
               <Area
                 type="monotone"
                 dataKey="count"
@@ -108,7 +119,7 @@ export default function DashboardCharts({ trendData, statusData }) {
                 <Legend
                   iconType="circle"
                   iconSize={8}
-                  formatter={(v) => <span style={{ color: "rgba(255,255,255,0.6)", fontSize: 11 }}>{v}</span>}
+                  formatter={(v) => <span style={{ color: light ? "#4b465c" : "rgba(255,255,255,0.6)", fontSize: 11 }}>{v}</span>}
                 />
               </PieChart>
             </ResponsiveContainer>

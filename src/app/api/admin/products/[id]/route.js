@@ -28,6 +28,10 @@ export async function PUT(request, { params }) {
   ];
 
   const update = {};
+  if (body.itemType !== undefined) {
+    if (!["product", "service"].includes(body.itemType)) return NextResponse.json({ error: "Invalid item type" }, { status: 400 });
+    update.itemType = body.itemType;
+  }
   for (const f of stringFields) {
     if (body[f] !== undefined) update[f] = body[f];
   }

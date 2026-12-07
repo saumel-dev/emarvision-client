@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const ProductSchema = new mongoose.Schema(
   {
     productId: { type: String, required: true, unique: true },
+    itemType: { type: String, enum: ["product", "service"], required: true, index: true },
     category: { type: String, required: true },
     price: { type: Number, required: true },
     oldPrice: { type: Number, default: null },

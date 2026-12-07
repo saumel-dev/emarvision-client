@@ -628,6 +628,11 @@
     }
   },
   "Categories": {
+    "itemTypesLabel": "ক্যাটালগের ধরন",
+    "tabs": {
+      "products": "পণ্য",
+      "services": "সেবা"
+    },
     "heading": "বিভিন্ন উদ্ভাবনী সমাধান আবিষ্কার করুন",
     "searchPlaceholder": "পণ্য বা সেবা খুঁজুন...",
     "searchLabel": "পণ্য ও সেবা অনুসন্ধান করুন",

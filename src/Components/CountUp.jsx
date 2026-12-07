@@ -17,7 +17,6 @@ export default function CountUp({ value, delay = 0, duration = 1.8 }) {
 
     // People who turned animations off just see the final numbers
     if (reduceMotion) {
-      setProgress(1);
       return;
     }
 
@@ -35,7 +34,7 @@ export default function CountUp({ value, delay = 0, duration = 1.8 }) {
     .split(/(\d+)/)
     .map((part, i) =>
       i % 2 === 1
-        ? String(Math.round(Number(part) * progress)).padStart(part.length, "0")
+        ? String(Math.round(Number(part) * (reduceMotion ? 1 : progress))).padStart(part.length, "0")
         : part
     )
     .join("");

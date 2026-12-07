@@ -7,6 +7,7 @@ import arMessages from "../../../../../messages/ar.json";
 import bnMessages from "../../../../../messages/bn.json";
 import hiMessages from "../../../../../messages/hi.json";
 import idMessages from "../../../../../messages/id.json";
+import { getItemType } from "@/data/productTypes";
 import { NextResponse } from "next/server";
 
 export async function POST() {
@@ -25,6 +26,7 @@ export async function POST() {
 
   const docs = products.map((p) => ({
     productId: p.id,
+    itemType: getItemType(p.id),
     category: p.category,
     price: p.price,
     oldPrice: p.oldPrice ?? null,

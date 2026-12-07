@@ -27,6 +27,7 @@ export default function Footer() {
       {/* Orange part. This is the real "contact" area, so the Request consultation buttons scroll here. */}
       <div
         id="contact"
+        data-surface="brand"
         className="bg-brand px-5 pt-16 pb-10 lg:px-10 lg:pt-[72px] lg:pb-20 xl:px-20"
       >
         <div className="mx-auto grid max-w-[1284px] grid-cols-1 lg:grid-cols-4 lg:gap-y-20">
