@@ -1,0 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+
+const input = "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none";
+export default function PolicyEditor() {
+  const [policies, setPolicies] = useState([]);
+  const [slug, setSlug] = useState("");
+  const [draft, setDraft] = useState(null);
+  const [status, setStatus] = useState("Loading policies…");
+
+  const load = async () => {
+    const response = await fetch("/api/admin/policies", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error ?? "Unable to load policies");
+    setPolicies(data);
+    if (!slug && data[0]) { setSlug(data[0].slug); setDraft(data[0]); }
+    else if (slug) setDraft(data.find((item) => item.slug === slug) ?? data[0]);
+    setStatus("");
+  };
+  useEffect(() => { load().catch((error) => setStatus(error.message)); }, []);
+  const select = (value) => { setSlug(value); setDraft(policies.find((item) => item.slug === value)); };
+  const updateSection = (index, changes) => setDraft((current) => ({ ...current, sections: current.sections.map((section, i) => i === index ? { ...section, ...changes } : section) }));
+  const save = async () => {
+    setStatus("Saving…");
+    try {
+      const response = await fetch("/api/admin/policies", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+      const data = await response.json();
+      if (!response.ok) { setStatus(data.error ?? "Could not save policy"); return; }
+      setDraft(data); setPolicies((items) => items.map((item) => item.slug === data.slug ? data : item)); setStatus(`Saved · ${new Date(data.lastUpdated).toLocaleString()}`);
+    } catch {
+      setStatus("Could not save policy. Check your connection and try again.");
+    }
+  };
+  if (!draft) return <p className="text-sm text-white/50">{status || "Loading…"}</p>;
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-4">
+      <select value={slug} onChange={(event) => select(event.target.value)} className={`${input} max-w-sm`} aria-label="Select policy">{policies.map((policy) => <option key={policy.slug} value={policy.slug}>{policy.title}</option>)}</select>
+      <span className="text-xs text-white/40">Last updated: {draft.lastUpdated ? new Date(draft.lastUpdated).toLocaleString() : "—"} · v{draft.version}</span>
+      <button onClick={save} className="ms-auto rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white hover:opacity-90">Save policy</button>
+    </div>
+    {status && <p role="status" className="text-sm text-brand-light">{status}</p>}
+    <label className="block space-y-2 text-sm text-white/60">Policy title<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className={input} /></label>
+    {draft.sections.map((section, index) => <section key={`${index}-${section.title}`} className="space-y-3 rounded-2xl border border-white/10 bg-[#1D1929] p-5">
+      <div className="flex gap-3"><span className="pt-3 font-mono text-xs text-brand-light">{String(index + 1).padStart(2, "0")}</span><input aria-label="Section title" value={section.title} onChange={(event) => updateSection(index, { title: event.target.value })} className={input} /><button aria-label="Move section up" disabled={index === 0} onClick={() => { const sections = [...draft.sections]; [sections[index - 1], sections[index]] = [sections[index], sections[index - 1]]; setDraft({ ...draft, sections }); }} className="px-2 text-white/50 disabled:opacity-25">↑</button><button aria-label="Move section down" disabled={index === draft.sections.length - 1} onClick={() => { const sections = [...draft.sections]; [sections[index + 1], sections[index]] = [sections[index], sections[index + 1]]; setDraft({ ...draft, sections }); }} className="px-2 text-white/50 disabled:opacity-25">↓</button><button aria-label="Remove section" onClick={() => setDraft({ ...draft, sections: draft.sections.filter((_, i) => i !== index) })} className="px-2 text-white/40 hover:text-red-400"><Trash2 size={17} /></button></div>
+      {section.clauses.map((clause, clauseIndex) => <div key={clauseIndex} className="flex items-start gap-2"><textarea aria-label={`Clause ${clauseIndex + 1}`} rows={Math.min(8, Math.max(2, Math.ceil(clause.length / 110)))} value={clause} onChange={(event) => updateSection(index, { clauses: section.clauses.map((item, i) => i === clauseIndex ? event.target.value : item) })} className={`${input} resize-y`} /><button aria-label="Move clause up" disabled={clauseIndex === 0} onClick={() => { const clauses = [...section.clauses]; [clauses[clauseIndex - 1], clauses[clauseIndex]] = [clauses[clauseIndex], clauses[clauseIndex - 1]]; updateSection(index, { clauses }); }} className="pt-3 text-white/50 disabled:opacity-25">↑</button><button aria-label="Move clause down" disabled={clauseIndex === section.clauses.length - 1} onClick={() => { const clauses = [...section.clauses]; [clauses[clauseIndex + 1], clauses[clauseIndex]] = [clauses[clauseIndex], clauses[clauseIndex + 1]]; updateSection(index, { clauses }); }} className="pt-3 text-white/50 disabled:opacity-25">↓</button><button aria-label="Remove clause" onClick={() => updateSection(index, { clauses: section.clauses.filter((_, i) => i !== clauseIndex) })} className="pt-3 text-white/40 hover:text-red-400"><Trash2 size={16} /></button></div>)}
+      <button onClick={() => updateSection(index, { clauses: [...section.clauses, ""] })} className="inline-flex items-center gap-2 text-xs text-brand-light"><Plus size={15} />Add clause</button>
+    </section>)}
+    <button onClick={() => setDraft({ ...draft, sections: [...draft.sections, { title: "New section", clauses: [""] }] })} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:bg-white/5"><Plus size={16} />Add section</button>
+  </div>;
+}

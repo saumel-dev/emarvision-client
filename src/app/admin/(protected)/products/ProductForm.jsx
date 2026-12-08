@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -15,6 +15,7 @@ const categoryOptions = [
   { value: "security", label: "Cybersecurity" },
   { value: "integrations", label: "Integrations & Compliance" },
 ];
+const initialCategories = categoryOptions.map(({ value, label }) => ({ slug: value, name: label }));
 
 const LANGS = [
   { code: "en", label: "English" },
@@ -58,6 +59,38 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [categories, setCategories] = useState(initialCategories);
+  const [newCategory, setNewCategory] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/admin/categories?type=${form.itemType}`, { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : [])
+      .then((saved) => setCategories([...initialCategories, ...saved.filter((item) => !initialCategories.some((base) => base.slug === item.slug))]))
+      .catch(() => setCategories(initialCategories));
+  }, [form.itemType]);
+
+  const addCategory = async () => {
+    setAddingCategory(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newCategory, itemType: form.itemType }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not add category");
+      setCategories((items) => [...items.filter((item) => item.slug !== result.slug), result]);
+      setForm((current) => ({ ...current, category: result.slug }));
+      setNewCategory("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAddingCategory(false);
+    }
+  };
+
 
   const set = (key) => (e) => {
     const val = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -251,12 +284,18 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
           onChange={set("category")}
           className={`${inputClass} cursor-pointer`}
         >
-          {categoryOptions.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-[#1D1929] text-white">
-              {opt.label}
+          {categories.map((opt) => (
+            <option key={opt.slug} value={opt.slug} className="bg-[#1D1929] text-white">
+              {opt.name}
             </option>
           ))}
         </select>
+        <div className="mt-2 flex gap-2">
+          <input value={newCategory} onChange={(event) => setNewCategory(event.target.value)} maxLength={60} placeholder={`New ${form.itemType} category`} className={inputClass} />
+          <button type="button" onClick={addCategory} disabled={!newCategory.trim() || addingCategory} className="shrink-0 rounded-xl border border-white/10 px-4 text-sm text-white/80 hover:bg-white/10 disabled:opacity-40">
+            {addingCategory ? "Adding…" : "Add category"}
+          </button>
+        </div>
       </div>
 
       {/* Price */}
@@ -346,6 +385,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
           {error}
         </p>
       )}
+
 
       <div className="flex items-center gap-3 pt-2">
         <button

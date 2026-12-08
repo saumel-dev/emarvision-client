@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   Package,
+  FileText,
   MessageSquare,
   Users,
   LogOut,
@@ -51,6 +52,7 @@ export default function Sidebar({ user, newInquiries = 0, onClose }) {
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
     { href: "/admin/clients", label: "Clients", icon: Users },
     { href: "/admin/products", label: "Products", icon: Package },
+    { href: "/admin/policies", label: "Policies", icon: FileText },
     { href: "/admin/inquiries", label: "Inquiries", icon: MessageSquare, badge: newInquiries },
     { href: "/admin/settings", label: "Settings", icon: Settings },
   ];

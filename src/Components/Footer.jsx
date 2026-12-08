@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import ContactForm from "./ContactForm";
+import PolicyDialogs from "./PolicyDialogs";
 
 // Social links: put the real addresses in "href" later
 const socials = [
@@ -11,7 +12,7 @@ const socials = [
 
 // Each link scrolls to the section with this id
 const links = [
-  { id: "solutions", key: "solutions" },
+  // { id: "solutions", key: "solutions" }, // Temporarily hidden with the Solutions section.
   { id: "how-it-works", key: "howItWorks" },
   { id: "categories", key: "categories" },
   { id: "faq", key: "faq" },
@@ -152,23 +153,7 @@ export default function Footer() {
           <div className="mx-auto flex max-w-[1284px] flex-col gap-[18px] text-sm leading-5 text-[#D9D1ED] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
             <p>{t("copyright", { year })}</p>
             <p>{t("crVat")}</p>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:justify-self-end lg:gap-x-6">
-              <li>
-                <a href="#" className="transition-colors hover:text-white">
-                  {t("termsLink")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="transition-colors hover:text-white">
-                  {t("privacyLink")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="transition-colors hover:text-white">
-                  {t("refundLink")}
-                </a>
-              </li>
-            </ul>
+            <PolicyDialogs />
           </div>
         </div>
       </div>

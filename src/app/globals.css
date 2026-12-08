@@ -41,6 +41,47 @@ body {
   font-family: var(--app-body-font);
 }
 
+.policy-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(56rem, calc(100vw - 2rem));
+  height: min(48rem, calc(100dvh - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  color: #f8f6ff;
+  background: #171124;
+  box-shadow: 0 24px 80px rgb(16 11 34 / 28%);
+}
+
+.policy-dialog::backdrop { background: rgb(16 11 34 / 65%); backdrop-filter: blur(4px); }
+.policy-dialog[open] { display: flex; flex-direction: column; }
+.policy-dialog-header { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.75rem 2rem 1.5rem; background: #1d1630; border-bottom: 1px solid rgb(255 255 255 / 9%); }
+.policy-heading-group { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .65rem; }
+.policy-eyebrow { color: #b7a3ff; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.policy-eyebrow span { padding: 0 .35rem; color: #8064e8; }
+.policy-title { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(1.45rem, 4vw, 2.1rem); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
+.policy-intro { color: #aaa2bc; font-size: .9rem; }
+.policy-close { flex: none; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgb(255 255 255 / 13%); border-radius: 50%; color: #e9e3f6; font-size: 1.35rem; transition: background .2s; }
+.policy-close:hover { background: rgb(255 255 255 / 10%); }
+.policy-dialog-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem 2rem 2rem; scrollbar-color: #66558b transparent; }
+.policy-notice { margin-bottom: 1.25rem; border: 1px solid rgb(172 150 244 / 24%); border-radius: .9rem; background: rgb(99 62 233 / 10%); padding: 1rem 1.1rem; color: #d8cdfc; font-size: .82rem; line-height: 1.65; }
+.policy-sections { display: grid; gap: .75rem; }
+.policy-section { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); gap: .9rem; border: 1px solid rgb(255 255 255 / 8%); border-radius: 1rem; background: rgb(255 255 255 / 2.5%); padding: 1.1rem 1.2rem; }
+.policy-section-number { padding-top: .1rem; color: #ac96f4; font-size: .78rem; font-weight: 700; letter-spacing: .08em; }
+.policy-section h3 { margin-bottom: .4rem; color: #fff; font-size: .98rem; font-weight: 650; }
+.policy-section p { color: #c2bbd0; font-size: .87rem; line-height: 1.75; }
+html[data-theme="light"] .policy-dialog { color: #201735; background: #fff; }
+html[data-theme="light"] .policy-dialog-header { background: #fbfaff; border-color: #eeeaf5; }
+html[data-theme="light"] .policy-title, html[data-theme="light"] .policy-section h3 { color: #201735; }
+html[data-theme="light"] .policy-intro, html[data-theme="light"] .policy-section p { color: #625b70; }
+html[data-theme="light"] .policy-close { border-color: #e7e1f1; color: #352a4d; }
+html[data-theme="light"] .policy-section { border-color: #eeeaf5; background: #fff; }
+html[data-theme="light"] .policy-notice { background: #f5f1ff; color: #45366d; }
+@media (max-width: 640px) { .policy-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); border-radius: 1rem; } .policy-dialog-header { gap: .65rem; padding: 1.1rem 1rem; } .policy-heading-group { gap: .5rem; } .policy-eyebrow { font-size: .62rem; letter-spacing: .1em; } .policy-title { font-size: clamp(1.25rem, 6vw, 1.75rem); } .policy-intro { font-size: .8rem; } .policy-close { width: 2.25rem; height: 2.25rem; } .policy-dialog-body { padding: 1rem; } .policy-section { grid-template-columns: 1.8rem minmax(0,1fr); gap: .55rem; padding: .9rem; } }
+
 /* Keep native admin dropdown menus consistent with the dark admin UI. */
 .admin-content select {
   color-scheme: dark;

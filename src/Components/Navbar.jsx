@@ -10,7 +10,7 @@ import ThemeToggle from "./ThemeToggle";
 
 // Each link jumps to the section that has this id, e.g. <section id="solutions">
 const links = [
-  { id: "solutions", key: "solutions" },
+  // { id: "solutions", key: "solutions" }, // Temporarily hidden; restore when the Solutions section returns.
   { id: "how-it-works", key: "howItWorks" },
   { id: "categories", key: "categories" },
   { id: "faq", key: "faq" },

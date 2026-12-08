@@ -5,13 +5,10 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
-import { categories } from "@/data/products";
 
 const PAGE_SIZE = 6;
 const FALLBACK_COVER = "/assets/product-cover.svg";
 
-const slugs = categories.map((c) => c.slug);
-const keyBySlug = Object.fromEntries(categories.map((c) => [c.slug, c.key]));
 
 // Map locale code → product title/description field name in MongoDB
 const TITLE_FIELD = { en: "titleEn", ar: "titleAr", bn: "titleBn", hi: "titleHi", id: "titleId" };
@@ -77,8 +74,9 @@ function CategoriesSection() {
   const itemType = searchParams.get("type") === "service" ? "service" : "product";
 
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const category = slugs.includes(urlCategory) ? urlCategory : slugs[0];
+  const category = categories.some((item) => item.slug === urlCategory) ? urlCategory : categories[0]?.slug;
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -91,6 +89,13 @@ function CategoriesSection() {
         setLoading(false);
       })
       .catch(() => setLoading(false));
+  }, [itemType]);
+
+  useEffect(() => {
+    fetch(`/api/categories?type=${itemType}`, { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => setCategories([]));
   }, [itemType]);
 
   const numberFormat = useMemo(
@@ -253,7 +258,7 @@ function CategoriesSection() {
                           : "bg-[#1D1929] text-white/70 hover:bg-[#241A38] hover:text-white"
                       }`}
                     >
-                      {ts(`items.${c.key}.title`)}
+                      {c.name || ts(`items.${c.key}.title`)}
                     </button>
                   </li>
                 );
@@ -312,7 +317,7 @@ function CategoriesSection() {
 
                       <div className="flex flex-1 flex-col p-5">
                         <p className="text-sm text-white/70">
-                          {ts(`items.${keyBySlug[p.category]}.title`)}
+                          {categories.find((item) => item.slug === p.category)?.name || ts(`items.${categories.find((item) => item.slug === p.category)?.key}.title`)}
                         </p>
 
                         <h3 className="mt-3 font-heading text-lg leading-6 font-medium text-white">
