@@ -132,9 +132,7 @@ export default async function InquiriesPage({ searchParams }) {
                     <td className="px-5 py-3.5 text-white/60">{inq.phone || "—"}</td>
                     <td className="px-5 py-3.5 text-white/60">{inq.company || "—"}</td>
                     <td className="px-5 py-3.5 text-white/60">
-                      {inq.interest
-                        ? SERVICE_LABELS[inq.interest] ?? inq.interest
-                        : "—"}
+                      {inq.serviceReference?.title || (inq.interest ? SERVICE_LABELS[inq.interest] ?? inq.interest : "—")}
                     </td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={inq.status} />

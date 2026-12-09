@@ -4,6 +4,8 @@ import Product from "@/app/lib/models/Product";
 import Inquiry from "@/app/lib/models/Inquiry";
 import Client from "@/app/lib/models/Client";
 import Project from "@/app/lib/models/Project";
+import Application from "@/app/lib/models/Application";
+import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { categories } from "@/data/products";
 import enMessages from "../../../../messages/en.json";
 import SeedButton from "./SeedButton";
@@ -74,6 +76,15 @@ export default async function DashboardPage() {
 
   const inProgressCount = totalInquiries - newInquiries - closedInquiries;
 
+  const stageConfigs = await ServiceConfig.find({}).select("productId tracking.stages").lean();
+  const completedStages = stageConfigs.flatMap((config) => (config.tracking?.stages || []).filter((stage) => /complete|deliver|done/i.test(`${stage.key} ${stage.name?.en || ""}`)).map((stage) => ({ productId: config.productId, stage: stage.key })));
+  const [totalApplications, completedApplications, paidByCurrency] = await Promise.all([
+    Application.countDocuments(),
+    Application.countDocuments({ $or: completedStages.length ? completedStages : [{ stage: "completed" }] }),
+    Application.aggregate([{ $match: { "payment.status": "paid" } }, { $group: { _id: "$service.pricing.currency", total: { $sum: "$payment.amount" } } }, { $sort: { _id: 1 } }]),
+  ]);
+  const paidSummary = paidByCurrency.length ? paidByCurrency.map((entry) => `${entry._id || "—"} ${Number(entry.total).toLocaleString("en-US", { maximumFractionDigits: 2 })}`).join(" · ") : "0";
+
   // Fill in all 30 days (days with 0 inquiries included)
   const trendMap = Object.fromEntries(rawTrend.map((d) => [d._id, d.count]));
   const trendData = Array.from({ length: 30 }, (_, i) => {
@@ -114,6 +125,13 @@ export default async function DashboardPage() {
         <KpiCard label="Total inquiries" value={totalInquiries} sub="all time" color="blue" />
         <KpiCard label="New inquiries" value={newInquiries} sub="awaiting response" color="amber" />
         <KpiCard label="In progress" value={Math.max(0, inProgressCount)} sub="being handled" color="green" />
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <KpiCard label="Total applications" value={totalApplications} sub="all time" color="brand" />
+        <KpiCard label="Ongoing applications" value={Math.max(0, totalApplications - completedApplications)} sub="not completed" color="amber" />
+        <KpiCard label="Completed applications" value={completedApplications} sub="by configured service stages" color="green" />
+        <KpiCard label="Paid amount" value={paidSummary} sub="grouped by currency" color="blue" />
       </div>
 
       {/* KPI strip — clients */}

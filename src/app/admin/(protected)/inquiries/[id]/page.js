@@ -28,9 +28,9 @@ export default async function InquiryDetailPage({ params }) {
   if (!inq) notFound();
 
   const serviceLabel =
-    inq.interest
+    inq.serviceReference?.title || (inq.interest
       ? enMessages.Services.items[inq.interest]?.title ?? inq.interest
-      : null;
+      : null);
 
   return (
     <div className="p-6 lg:p-8">

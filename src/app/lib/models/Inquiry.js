@@ -8,6 +8,7 @@ const InquirySchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     interest: { type: String, default: "" },
     message: { type: String, default: "" },
+    serviceReference: { productId: { type: String, default: "" }, title: { type: String, default: "" } },
     status: {
       type: String,
       enum: ["new", "in_progress", "closed"],

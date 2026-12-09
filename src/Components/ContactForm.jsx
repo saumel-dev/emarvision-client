@@ -218,7 +218,18 @@ export default function ContactForm({ className = "" }) {
   const t = useTranslations("Footer");
   const services = useTranslations("Services");
   const [interest, setInterest] = useState("");
+  const [serviceReference, setServiceReference] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
+
+  useEffect(() => {
+    const onInquiry = (event) => {
+      const detail = event.detail ?? {};
+      setServiceReference({ id: String(detail.id ?? ""), title: String(detail.title ?? "") });
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.addEventListener("product-inquiry", onInquiry);
+    return () => window.removeEventListener("product-inquiry", onInquiry);
+  }, []);
 
   const categoryOptions = serviceIds.map((id) => ({
     value: id,
@@ -235,12 +246,13 @@ export default function ContactForm({ className = "" }) {
       const res = await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, interest }),
+        body: JSON.stringify({ ...data, interest, serviceReference }),
       });
       if (!res.ok) throw new Error("Request failed");
       setStatus("success");
       form.reset();
       setInterest("");
+      setServiceReference(null);
     } catch {
       setStatus("error");
     }
@@ -251,6 +263,7 @@ export default function ContactForm({ className = "" }) {
       onSubmit={handleSubmit}
       className={`w-full max-w-[550px] ${className}`}
     >
+      {serviceReference?.title && <p className="mb-4 rounded-xl bg-white/10 px-4 py-3 text-white">{t("form.interest.label")}: {serviceReference.title}</p>}
       <Field id="name" label={t("form.name.label")}>
         <input
           id="name"
