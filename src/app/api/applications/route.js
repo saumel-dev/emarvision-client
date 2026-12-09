@@ -76,7 +76,7 @@ export async function POST(request) {
     if (config.documents?.enabled) for (const requirement of config.documents.items.filter((item) => item.required)) if (!docs.some((doc) => doc.requirementId === String(requirement._id))) return NextResponse.json({ error: "A required document is missing." }, { status: 400 });
     const bankSlip = body.bankSlipUploadId ? uploads.find((upload) => upload.kind === "bankSlip" && upload._id.toString() === String(body.bankSlipUploadId)) : null;
     if (body.bankSlipUploadId && (!bankSlip || selectedMethod !== "bankTransfer")) return NextResponse.json({ error: "Bank slip does not match the selected payment method." }, { status: 400 });
-    const trackingCode = `EMV-${new Date().getFullYear()}-${randomBytes(4).toString("hex").toUpperCase()}`;
+    const trackingCode = `EMV-${new Date().getFullYear()}-${randomBytes(6).toString("hex").toUpperCase()}`;
     const stage = config.tracking?.stages?.[0]?.key || "received";
     const serviceName = product[`title${locale === "en" ? "En" : locale.toUpperCase()}`] || product.titleEn;
     const claimed = uploadIds.length ? await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, ownerHash: createHash("sha256").update(ownerToken).digest("hex"), consumedBy: null, expiresAt: { $gt: new Date() } }, { $set: { consumedBy: trackingCode } }) : { modifiedCount: 0 };

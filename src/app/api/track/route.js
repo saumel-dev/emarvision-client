@@ -12,7 +12,7 @@ export async function POST(request) {
   try { body = await request.json(); } catch { return notFound(); }
   const code = String(body?.trackingCode || "").trim().toUpperCase();
   const contact = String(body?.contact || "").trim().toLowerCase();
-  if (!/^EMV-\d{4}-[A-F0-9]{8}$/.test(code) || !contact || contact.length > 200) return notFound();
+  if (!/^EMV-\d{4}-[A-F0-9]{12}$/.test(code) || !contact || contact.length > 200) return notFound();
   await connectDB();
   const application = await Application.findOne({ trackingCode: code, $or: [{ "applicant.phone": contact }, { "applicant.email": contact }] }).select("productId service.name trackingCode stage history createdAt").lean();
   if (!application) return notFound();

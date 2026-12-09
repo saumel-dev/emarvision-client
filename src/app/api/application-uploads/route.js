@@ -53,7 +53,7 @@ export async function POST(request) {
 
   const timestamp = String(Math.floor(Date.now() / 1000));
   const publicId = `applications/${randomBytes(24).toString("hex")}`;
-  const params = { folder: "emarvision/applications", public_id: publicId, timestamp, type: "authenticated", unique_filename: "false", use_filename: "false" };
+  const params = { public_id: publicId, timestamp, type: "authenticated", unique_filename: "false", use_filename: "false" };
   const payload = new FormData();
   payload.append("file", new Blob([bytes], { type: detected.mime }), `${publicId.split("/").pop()}.${detected.format}`);
   payload.append("api_key", key);
