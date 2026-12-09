@@ -43,7 +43,8 @@ export async function POST(request) {
     if (!product || !config || config.description?.status !== "active" || (!config.applicationForm?.enabled && !config.documents?.enabled)) return NextResponse.json({ error: "This service is not accepting applications." }, { status: 404 });
     const price = calculateApplicationPrice(config, String(body.packageId || ""));
     const method = price.quoteRequested ? "none" : String(body.paymentMethod || "");
-    const methods = config.payment?.enabled ? config.payment.methods : {};
+    // Online card is deliberately unavailable until the hosted-checkout adapter is configured.
+    const methods = config.payment?.enabled ? { ...config.payment.methods, onlineCard: false } : {};
     if (price.quoteRequested ? method !== "none" : !["bankTransfer", "deferred", "onlineCard"].includes(method) || !methods[method]) return NextResponse.json({ error: "Choose an available payment method." }, { status: 400 });
     const fields = config.applicationForm?.enabled ? config.applicationForm.fields : [];
     if (!Array.isArray(body.answers) || body.answers.length !== fields.length) return NextResponse.json({ error: "Application answers are incomplete." }, { status: 400 });
@@ -58,5 +59,5 @@ export async function POST(request) {
     const serviceName = product[`title${locale === "en" ? "En" : locale.toUpperCase()}`] || product.titleEn;
     const application = await Application.create({ productId, service: { name: serviceName, packageId: String(body.packageId || ""), packageName: config.pricing?.packages?.find((item) => String(item._id) === String(body.packageId))?.name?.[locale] || "", pricing: price }, answers, documents: [], applicant: { name: applicant.name.trim(), email: String(applicant.email || "").trim().toLowerCase(), phone: String(applicant.phone || "").trim(), locale }, trackingCode, stage, history: [{ stage, changedBy: "system", customerNote: "Application received.", internalNote: "" }], payment: { method, status: price.quoteRequested ? "quote_requested" : "pending", amount: price.deposit } });
     return NextResponse.json({ success: true, trackingCode: application.trackingCode, payment: { method, status: application.payment.status, amount: price.deposit, currency: price.currency }, bankDetails: method === "bankTransfer" ? config.payment.bankDetails : undefined }, { status: 201 });
-  } catch (error) { return NextResponse.json({ error: error.message || "Application could not be submitted." }, { status: 400 }); }
+  } catch { return NextResponse.json({ error: "Application could not be submitted. Check the entered details and try again." }, { status: 400 }); }
 }
