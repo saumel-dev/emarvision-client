@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import ContactForm from "./ContactForm";
 import PolicyDialogs from "./PolicyDialogs";
 
@@ -21,6 +22,7 @@ const links = [
 
 export default function Footer() {
   const t = useTranslations("Footer");
+  const locale = useLocale();
   const year = new Date().getFullYear();
 
   return (
@@ -102,6 +104,7 @@ export default function Footer() {
                     </a>
                   </li>
                 ))}
+                <li><Link href="/track" className="text-sm leading-5 text-white uppercase hover:underline">{({en:"Track application",ar:"تتبع الطلب",bn:"আবেদন ট্র্যাক",hi:"आवेदन ट्रैक करें",id:"Lacak aplikasi"})[locale]}</Link></li>
               </ul>
             </nav>
 

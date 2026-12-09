@@ -5,7 +5,7 @@ function fee(amount, setting = {}) {
 
 export function calculateApplicationPrice(config, packageId = "") {
   const pricing = config?.pricing;
-  if (!pricing?.enabled) throw new Error("Service pricing is unavailable.");
+  if (!pricing?.enabled) return { quoteRequested: true, base: 0, vat: 0, fee: 0, total: 0, deposit: 0, currency: pricing?.currency || "SAR" };
   if (pricing.mode === "contact") return { quoteRequested: true, base: 0, vat: 0, fee: 0, total: 0, deposit: 0, currency: pricing.currency || "SAR" };
   const selected = packageId ? pricing.packages?.find((item) => String(item._id) === packageId) : null;
   if (packageId && !selected) throw new Error("Selected package is unavailable.");

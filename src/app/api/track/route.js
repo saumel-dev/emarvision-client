@@ -17,7 +17,8 @@ export async function POST(request) {
   const application = await Application.findOne({ trackingCode: code, $or: [{ "applicant.phone": contact }, { "applicant.email": contact }] }).select("productId service.name trackingCode stage history createdAt").lean();
   if (!application) return notFound();
   const config = await ServiceConfig.findOne({ productId: application.productId }).select("tracking.stages").lean();
-  const visibleStages = new Set((config?.tracking?.stages || []).filter((stage) => stage.visibleToCustomer).map((stage) => stage.key));
-  const timeline = (application.history || []).filter((item) => visibleStages.has(item.stage)).map(({ stage, changedAt, customerNote }) => ({ stage, changedAt, note: customerNote }));
-  return NextResponse.json({ application: { service: application.service.name, trackingCode: application.trackingCode, currentStage: visibleStages.has(application.stage) ? application.stage : "in_progress", createdAt: application.createdAt, timeline } });
+  const locale = ["en", "ar", "bn", "hi", "id"].includes(body?.locale) ? body.locale : "en";
+  const visibleStages = new Map((config?.tracking?.stages || []).filter((stage) => stage.visibleToCustomer).map((stage) => [stage.key, stage.name?.[locale] || stage.name?.en || stage.key]));
+  const timeline = (application.history || []).filter((item) => visibleStages.has(item.stage)).map(({ stage, changedAt, customerNote }) => ({ stage: visibleStages.get(stage), changedAt, note: customerNote }));
+  return NextResponse.json({ application: { service: application.service.name, trackingCode: application.trackingCode, currentStage: visibleStages.get(application.stage) || timeline.at(-1)?.stage || "", createdAt: application.createdAt, timeline } });
 }
