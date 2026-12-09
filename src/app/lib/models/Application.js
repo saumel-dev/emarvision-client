@@ -1,0 +1,20 @@
+import mongoose from "mongoose";
+
+const AnswerSchema = new mongoose.Schema({ fieldId: { type: String, required: true }, label: { type: String, required: true }, type: { type: String, required: true }, value: { type: mongoose.Schema.Types.Mixed } }, { _id: false });
+const DocumentSchema = new mongoose.Schema({ requirementId: String, name: String, publicId: String, resourceType: String, format: String, bytes: Number }, { _id: false });
+const HistorySchema = new mongoose.Schema({ stage: { type: String, required: true }, changedAt: { type: Date, default: Date.now }, changedBy: { type: String, required: true }, customerNote: { type: String, default: "" }, internalNote: { type: String, default: "" } }, { _id: true });
+
+const ApplicationSchema = new mongoose.Schema({
+  productId: { type: String, required: true, index: true },
+  service: { name: { type: String, required: true }, packageId: { type: String, default: "" }, packageName: { type: String, default: "" }, pricing: { base: { type: Number, required: true }, vat: { type: Number, required: true }, fee: { type: Number, required: true }, total: { type: Number, required: true }, deposit: { type: Number, required: true }, currency: { type: String, required: true } } },
+  answers: { type: [AnswerSchema], default: [] }, documents: { type: [DocumentSchema], default: [] },
+  applicant: { name: { type: String, required: true }, phone: { type: String, default: "" }, email: { type: String, default: "" }, locale: { type: String, enum: ["en", "ar", "bn", "hi", "id"], required: true } },
+  trackingCode: { type: String, required: true, unique: true, index: true }, stage: { type: String, required: true, index: true }, history: { type: [HistorySchema], default: [] },
+  payment: { method: { type: String, enum: ["bankTransfer", "deferred", "onlineCard", "none"], default: "none" }, status: { type: String, enum: ["pending", "paid", "failed", "refunded", "rejected", "quote_requested"], default: "pending", index: true }, amount: { type: Number, required: true }, mpgsOrderId: { type: String, default: "" }, mpgsSessionId: { type: String, default: "" }, mpgsSuccessIndicator: { type: String, default: "" }, bankSlip: { type: DocumentSchema, default: null }, verifiedBy: { type: String, default: "" }, verifiedAt: { type: Date, default: null } },
+}, { timestamps: { createdAt: true, updatedAt: true } });
+ApplicationSchema.index({ createdAt: -1 });
+ApplicationSchema.index({ productId: 1, stage: 1, "payment.status": 1, createdAt: -1 });
+ApplicationSchema.index({ "applicant.email": 1 });
+ApplicationSchema.index({ "applicant.phone": 1 });
+
+export default mongoose.models.Application || mongoose.model("Application", ApplicationSchema);
