@@ -111,6 +111,14 @@ export function buildInquiryEmail({ inquiry, responseTime, replyAddress, company
   return { subject: safeHeader(t.subject), html, text: plain, locale, direction: rtl ? "rtl" : "ltr" };
 }
 
+export async function checkInquiryEmailRateLimit(email, ipAddress, limiter = rateLimit) {
+  const emailHash = createHash("sha256").update(email).digest("hex"); const ipHash = createHash("sha256").update(String(ipAddress)).digest("hex");
+  if (!(await limiter(`inquiry-email-recipient-hour:${emailHash}`, 1, 60 * 60 * 1000))) return { allowed: false, reason: "Recipient hourly limit reached" };
+  if (!(await limiter(`inquiry-email-recipient-day:${emailHash}`, 2, 24 * 60 * 60 * 1000))) return { allowed: false, reason: "Recipient daily limit reached" };
+  if (!(await limiter(`inquiry-email-ip:${ipHash}`, 5, 60 * 60 * 1000))) return { allowed: false, reason: "IP hourly limit reached" };
+  return { allowed: true };
+}
+
 export async function sendInquiryAutoReply(inquiryId, ipAddress = "unknown") {
   await connectDB(); const inquiry = await Inquiry.findById(inquiryId).lean(); if (!inquiry) return { status: "failed", reason: "Inquiry not found" };
   if (process.env.EMAIL_INQUIRY_AUTOREPLY === "false") { await Inquiry.updateOne({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "skipped", autoReplyReason: "Auto-reply is disabled" } }); return { status: "skipped" }; }
@@ -118,10 +126,7 @@ export async function sendInquiryAutoReply(inquiryId, ipAddress = "unknown") {
   const config = smtpConfig(); if (!config) { console.info("Inquiry email config is not configured"); await Inquiry.updateOne({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "skipped", autoReplyReason: "SMTP is not configured" } }); return { status: "skipped" }; }
   const reserved = await Inquiry.findOneAndUpdate({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "sending", autoReplyReason: "" } }, { new: true }).lean(); if (!reserved) return { status: "already-processed" };
   try {
-    const emailHash = createHash("sha256").update(inquiry.email).digest("hex"); const ipHash = createHash("sha256").update(String(ipAddress)).digest("hex");
-    if (!(await rateLimit(`inquiry-email-recipient-hour:${emailHash}`, 1, 60 * 60 * 1000))) throw Object.assign(new Error(), { deliveryReason: "Recipient hourly limit reached", deliveryStatus: "skipped" });
-    if (!(await rateLimit(`inquiry-email-recipient-day:${emailHash}`, 2, 24 * 60 * 60 * 1000))) throw Object.assign(new Error(), { deliveryReason: "Recipient daily limit reached", deliveryStatus: "skipped" });
-    if (!(await rateLimit(`inquiry-email-ip:${ipHash}`, 5, 60 * 60 * 1000))) throw Object.assign(new Error(), { deliveryReason: "IP hourly limit reached", deliveryStatus: "skipped" });
+    const limit = await checkInquiryEmailRateLimit(inquiry.email, ipAddress); if (!limit.allowed) throw Object.assign(new Error(), { deliveryReason: limit.reason, deliveryStatus: "skipped" });
     const email = buildInquiryEmail({ inquiry, responseTime: process.env.INQUIRY_RESPONSE_TIME, replyAddress: process.env.EMAIL_REPLY_TO || process.env.SMTP_USER, company: { name: "Emarvision", email: emailAddress(process.env.EMAIL_FROM) } });
     await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: emailAddress(inquiry.email), replyTo: emailAddress(process.env.EMAIL_REPLY_TO) || undefined, subject: email.subject, html: email.html, text: email.text });
     await Inquiry.updateOne({ _id: inquiryId }, { $set: { autoReplyStatus: "sent", autoReplyReason: "", autoReplySentAt: new Date() } }); return { status: "sent" };
