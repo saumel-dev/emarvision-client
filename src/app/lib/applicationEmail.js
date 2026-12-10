@@ -53,7 +53,7 @@ export function buildStageEmail({ application, stageName, customerNote }) {
   return { subject: safeHeader(`${t.stage}: ${stageName}`), html, text: `${t.stage}\n\n${t.stageIntro}\n${stageName}${customerNote ? `\n${t.note}: ${customerNote}` : ""}` };
 }
 
-function smtpConfig() {
+export function smtpConfig() {
   const host = safeHeader(process.env.SMTP_HOST); const user = emailAddress(process.env.SMTP_USER); const pass = process.env.SMTP_PASS;
   if (!host || !user || !pass) return null;
   const port = Number(process.env.SMTP_PORT || 465);

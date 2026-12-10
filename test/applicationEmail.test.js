@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildApplicationEmail } from "../src/app/lib/applicationEmail.js";
+import { buildApplicationEmail, smtpConfig } from "../src/app/lib/applicationEmail.js";
 
 function application(locale = "en") {
   return { applicant: { name: "A <B> & C", email: "customer@example.com", locale }, service: { name: "Service <script>" }, createdAt: "2026-12-10T00:00:00.000Z", trackingCode: "EMV-2026-ABCDEF123456", payment: { method: "deferred" } };
@@ -32,4 +32,11 @@ test("escapes user content and prevents header injection", () => {
 test("does not invent company details when config is empty", () => {
   const email = buildApplicationEmail({ application: application(), trackingEnabled: true, baseUrl: "https://example.com", company: {} });
   assert.doesNotMatch(email.html, /XXXX/);
+});
+
+test("skips SMTP when required configuration is absent", () => {
+  const saved = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"].map((name) => [name, process.env[name]]);
+  for (const name of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"]) delete process.env[name];
+  assert.equal(smtpConfig(), null);
+  for (const [name, value] of saved) { if (value === undefined) delete process.env[name]; else process.env[name] = value; }
 });
