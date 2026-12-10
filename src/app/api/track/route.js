@@ -7,7 +7,7 @@ import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 const notFound = () => NextResponse.json({ error: "Application could not be found." }, { status: 404 });
 
 export async function POST(request) {
-  if (!rateLimit(`track:${requestAddress(request)}`, 10, 60_000)) return NextResponse.json({ error: "Please wait before trying again." }, { status: 429 });
+  if (!(await rateLimit(`track:${requestAddress(request)}`, 10, 60_000))) return NextResponse.json({ error: "Please wait before trying again." }, { status: 429 });
   let body;
   try { body = await request.json(); } catch { return notFound(); }
   const code = String(body?.trackingCode || "").trim().toUpperCase();

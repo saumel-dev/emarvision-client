@@ -5,6 +5,8 @@ import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import AdminShell from "@/Components/admin/AdminShell";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProtectedAdminLayout({ children }) {
   let session = null;
   try {
@@ -16,7 +18,7 @@ export default async function ProtectedAdminLayout({ children }) {
     redirect("/admin/login");
   }
 
-  if (!session?.user) {
+  if (!session?.user || session.user.role !== "admin") {
     redirect("/admin/login");
   }
 

@@ -31,7 +31,7 @@ function validAnswer(field, value) {
 }
 
 export async function POST(request) {
-  if (!rateLimit(`application:${requestAddress(request)}`, 5, 60_000)) return NextResponse.json({ error: "Please wait before submitting another application." }, { status: 429 });
+  if (!(await rateLimit(`application:${requestAddress(request)}`, 5, 60_000))) return NextResponse.json({ error: "Please wait before submitting another application." }, { status: 429 });
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   if (body?.website) return NextResponse.json({ success: true }, { status: 201 });

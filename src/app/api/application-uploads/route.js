@@ -24,7 +24,7 @@ function uploadSignature(params, secret) {
 }
 
 export async function POST(request) {
-  if (!rateLimit(`app-upload:${requestAddress(request)}`, 12, 60_000)) return NextResponse.json({ error: "Please wait before uploading more files." }, { status: 429 });
+  if (!(await rateLimit(`app-upload:${requestAddress(request)}`, 12, 60_000))) return NextResponse.json({ error: "Please wait before uploading more files." }, { status: 429 });
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 6 * 1024 * 1024) return NextResponse.json({ error: "Upload must be no larger than 5 MB." }, { status: 413 });
   const { name, key, secret } = cloud();

@@ -1,15 +1,29 @@
-const buckets = globalThis.__emarvisionRateLimit ?? (globalThis.__emarvisionRateLimit = new Map());
+import { connectDB } from "@/app/lib/db";
+import RateLimitBucket from "@/app/lib/models/RateLimitBucket";
 
-export function rateLimit(key, limit = 10, windowMs = 60_000) {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
+export async function rateLimit(key, limit = 10, windowMs = 60_000) {
+  const now = new Date();
+  const resetAt = new Date(now.getTime() + windowMs);
+  await connectDB();
+  const active = await RateLimitBucket.findOneAndUpdate(
+    { key, resetAt: { $gt: now }, count: { $lt: limit } },
+    { $inc: { count: 1 } },
+    { new: true }
+  ).lean();
+  if (active) return true;
+  const expired = await RateLimitBucket.findOneAndUpdate(
+    { key, resetAt: { $lte: now } },
+    { $set: { count: 1, resetAt } },
+    { new: true }
+  ).lean();
+  if (expired) return true;
+  try {
+    await RateLimitBucket.create({ key, count: 1, resetAt });
     return true;
+  } catch (error) {
+    if (error?.code === 11000) return rateLimit(key, limit, windowMs);
+    throw error;
   }
-  if (bucket.count >= limit) return false;
-  bucket.count += 1;
-  return true;
 }
 
 export function requestAddress(request) {

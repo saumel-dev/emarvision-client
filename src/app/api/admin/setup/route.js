@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 // Protected by ADMIN_SETUP_SECRET env variable.
 // Call: POST /api/admin/setup  { email, password, name, secret }
 export async function POST(request) {
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Not found" }, { status: 404 });
   const { email, password, name, secret } = await request.json();
 
   if (!process.env.ADMIN_SETUP_SECRET || secret !== process.env.ADMIN_SETUP_SECRET) {
