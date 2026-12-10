@@ -249,7 +249,7 @@ export default function ContactForm({ className = "" }) {
       const res = await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, interest, serviceReference }),
+        body: JSON.stringify({ ...data, interest, serviceReference, locale }),
       });
       if (!res.ok) throw new Error("Request failed");
       setStatus("success");

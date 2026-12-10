@@ -9,6 +9,10 @@ const InquirySchema = new mongoose.Schema(
     interest: { type: String, default: "" },
     message: { type: String, default: "" },
     serviceReference: { productId: { type: String, default: "" }, title: { type: String, default: "" } },
+    locale: { type: String, enum: ["en", "ar", "bn", "hi", "id"], default: "en" },
+    autoReplyStatus: { type: String, enum: ["pending", "sending", "sent", "failed", "skipped"], default: "pending", index: true },
+    autoReplyReason: { type: String, default: "" },
+    autoReplySentAt: { type: Date, default: null },
     status: {
       type: String,
       enum: ["new", "in_progress", "closed"],

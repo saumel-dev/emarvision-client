@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { connectDB } from "./db.js";
 import { rateLimit } from "./rateLimit.js";
 import Application from "./models/Application.js";
+import Inquiry from "./models/Inquiry.js";
 import ServiceConfig from "./models/ServiceConfig.js";
 
 export const EMAIL_LOCALES = ["en", "ar", "bn", "hi", "id"];
@@ -60,9 +61,9 @@ export function smtpConfig() {
   return { host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 10000 };
 }
 function reason(error) { if (error?.responseCode === 535 || error?.code === "EAUTH") return "SMTP authentication failed"; if (error?.code === "ETIMEDOUT" || error?.code === "ESOCKET") return "SMTP connection timed out"; if (error?.responseCode === 552) return "SMTP mailbox limit reached"; return "SMTP delivery failed"; }
-function logFailure(id, why) { console.error("Application email failed", { applicationId: String(id), reason: why }); }
+function logFailure(id, why, label = "Application email") { console.error(label + " failed", { recordId: String(id), reason: why }); }
 
-async function sendMail(config, message) { const transporter = nodemailer.createTransport(config); try { return await transporter.sendMail(message); } finally { transporter.close(); } }
+export async function sendMail(config, message) { const transporter = nodemailer.createTransport(config); try { return await transporter.sendMail(message); } finally { transporter.close(); } }
 
 export async function sendApplicationEmails(applicationId) {
   await connectDB();
@@ -87,6 +88,44 @@ export async function sendApplicationEmails(applicationId) {
     }
     return { status: "sent" };
   } catch (error) { const why = reason(error); await Application.updateOne({ _id: applicationId }, { $set: { emailStatus: "failed", emailStatusReason: why } }); logFailure(applicationId, why); return { status: "failed", reason: why }; }
+}
+
+const inquiryCopy = {
+  en: { subject: "We've received your message, Emarvision", greeting: "Hello", thanks: "Thank you for contacting us.", received: "We have received your message and our team will contact you soon.", interest: "You asked about", response: "Expected response time", urgent: "For urgent matters, please write to", footer: "Emarvision" },
+  ar: { subject: "تم استلام رسالتك، إيمارفيجن", greeting: "مرحباً", thanks: "شكراً لتواصلك معنا.", received: "لقد استلمنا رسالتك وسيتواصل معك فريقنا قريباً.", interest: "استفسارك عن", response: "المدة المتوقعة للرد", urgent: "للأمور العاجلة، يرجى مراسلتنا على", footer: "إيمارفيجن" },
+  bn: { subject: "আপনার বার্তা পেয়েছি, Emarvision", greeting: "প্রিয়", thanks: "আমাদের সঙ্গে যোগাযোগ করার জন্য ধন্যবাদ।", received: "আপনার বার্তা আমরা পেয়েছি। আমাদের টিম শিগগির আপনার সঙ্গে যোগাযোগ করবে।", interest: "আপনি জানতে চেয়েছেন", response: "সম্ভাব্য উত্তর দেওয়ার সময়", urgent: "জরুরি বিষয়ে লিখুন", footer: "Emarvision" },
+  hi: { subject: "आपका संदेश मिल गया है, Emarvision", greeting: "नमस्ते", thanks: "हमसे संपर्क करने के लिए धन्यवाद।", received: "हमें आपका संदेश मिल गया है। हमारी टीम जल्द ही आपसे संपर्क करेगी।", interest: "आपने पूछा है", response: "संभावित उत्तर का समय", urgent: "जरूरी विषय के लिए लिखें", footer: "Emarvision" },
+  id: { subject: "Pesan Anda Telah Kami Terima, Emarvision", greeting: "Halo", thanks: "Terima kasih telah menghubungi kami.", received: "Pesan Anda telah kami terima dan tim kami akan segera menghubungi Anda.", interest: "Anda bertanya tentang", response: "Perkiraan waktu respons", urgent: "Untuk hal mendesak, silakan kirim email ke", footer: "Emarvision" },
+};
+
+function inquiryLocale(value) { return EMAIL_LOCALES.includes(value) ? value : "en"; }
+
+export function buildInquiryEmail({ inquiry, responseTime, replyAddress, company = {} }) {
+  const locale = inquiryLocale(inquiry?.locale); const t = inquiryCopy[locale]; const rtl = locale === "ar"; const name = escapeHtml(inquiry?.name || t.greeting); const interest = escapeHtml(inquiry?.serviceReference?.title || ""); const timing = escapeHtml(String(responseTime || "").trim().slice(0, 200)); const reply = emailAddress(replyAddress); const companyEmail = emailAddress(company.email);
+  const interestBlock = interest ? `<p style="margin:20px 0 0;"><strong>${escapeHtml(t.interest)}:</strong> ${interest}</p>` : "";
+  const timeBlock = timing ? `<p style="margin:20px 0 0;"><strong>${escapeHtml(t.response)}:</strong> ${timing}</p>` : "";
+  const urgentBlock = reply ? `<p style="margin:20px 0 0;">${escapeHtml(t.urgent)} <a href="mailto:${escapeHtml(reply)}" style="color:#633ee9;">${escapeHtml(reply)}</a>.</p>` : "";
+  const companyBlock = [company.name || t.footer, companyEmail, company.phone, company.website].filter(Boolean).map(escapeHtml).join(" · ");
+  const html = `<!doctype html><html lang="${locale}" dir="${rtl ? "rtl" : "ltr"}"><body style="margin:0;background:#f5f7fa;color:#172033;font-family:Arial,sans-serif;line-height:1.6;"><div style="max-width:620px;margin:24px auto;background:#fff;padding:28px;border-top:4px solid #633ee9;"><p style="color:#633ee9;font-size:18px;font-weight:700;margin:0 0 24px;">${escapeHtml(t.footer)}</p><h1 style="font-size:24px;margin:0 0 16px;">${escapeHtml(t.greeting)} ${name}</h1><p>${escapeHtml(t.thanks)}</p><p>${escapeHtml(t.received)}</p>${interestBlock}${timeBlock}${urgentBlock}<hr style="border:0;border-top:1px solid #eaecf0;margin:28px 0;"><p style="font-size:12px;color:#667085;margin:0;">${companyBlock}</p></div></body></html>`;
+  const plain = [`${t.greeting} ${inquiry?.name || ""}`, t.thanks, t.received, interest ? `${t.interest}: ${inquiry?.serviceReference?.title}` : "", timing ? `${t.response}: ${responseTime}` : "", reply ? `${t.urgent}: ${reply}` : "", companyBlock].filter(Boolean).join("\n\n");
+  return { subject: safeHeader(t.subject), html, text: plain, locale, direction: rtl ? "rtl" : "ltr" };
+}
+
+export async function sendInquiryAutoReply(inquiryId, ipAddress = "unknown") {
+  await connectDB(); const inquiry = await Inquiry.findById(inquiryId).lean(); if (!inquiry) return { status: "failed", reason: "Inquiry not found" };
+  if (process.env.EMAIL_INQUIRY_AUTOREPLY === "false") { await Inquiry.updateOne({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "skipped", autoReplyReason: "Auto-reply is disabled" } }); return { status: "skipped" }; }
+  if (!emailAddress(inquiry.email)) { await Inquiry.updateOne({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "skipped", autoReplyReason: "Invalid recipient address" } }); return { status: "skipped" }; }
+  const config = smtpConfig(); if (!config) { console.info("Inquiry email config is not configured"); await Inquiry.updateOne({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "skipped", autoReplyReason: "SMTP is not configured" } }); return { status: "skipped" }; }
+  const reserved = await Inquiry.findOneAndUpdate({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "sending", autoReplyReason: "" } }, { new: true }).lean(); if (!reserved) return { status: "already-processed" };
+  try {
+    const emailHash = createHash("sha256").update(inquiry.email).digest("hex"); const ipHash = createHash("sha256").update(String(ipAddress)).digest("hex");
+    if (!(await rateLimit(`inquiry-email-recipient-hour:${emailHash}`, 1, 60 * 60 * 1000))) throw Object.assign(new Error(), { deliveryReason: "Recipient hourly limit reached", deliveryStatus: "skipped" });
+    if (!(await rateLimit(`inquiry-email-recipient-day:${emailHash}`, 2, 24 * 60 * 60 * 1000))) throw Object.assign(new Error(), { deliveryReason: "Recipient daily limit reached", deliveryStatus: "skipped" });
+    if (!(await rateLimit(`inquiry-email-ip:${ipHash}`, 5, 60 * 60 * 1000))) throw Object.assign(new Error(), { deliveryReason: "IP hourly limit reached", deliveryStatus: "skipped" });
+    const email = buildInquiryEmail({ inquiry, responseTime: process.env.INQUIRY_RESPONSE_TIME, replyAddress: process.env.EMAIL_REPLY_TO || process.env.SMTP_USER, company: { name: "Emarvision", email: emailAddress(process.env.EMAIL_FROM) } });
+    await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: emailAddress(inquiry.email), replyTo: emailAddress(process.env.EMAIL_REPLY_TO) || undefined, subject: email.subject, html: email.html, text: email.text });
+    await Inquiry.updateOne({ _id: inquiryId }, { $set: { autoReplyStatus: "sent", autoReplyReason: "", autoReplySentAt: new Date() } }); return { status: "sent" };
+  } catch (error) { const why = error.deliveryReason || reason(error); const status = error.deliveryStatus || "failed"; await Inquiry.updateOne({ _id: inquiryId }, { $set: { autoReplyStatus: status, autoReplyReason: why } }); if (status === "failed") logFailure(inquiryId, why, "Inquiry auto-reply"); return { status, reason: why }; }
 }
 
 export async function sendStageEmail(applicationId, historyId) {
