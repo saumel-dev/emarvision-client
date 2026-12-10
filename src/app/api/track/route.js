@@ -16,7 +16,8 @@ export async function POST(request) {
   await connectDB();
   const application = await Application.findOne({ trackingCode: code, $or: [{ "applicant.phone": contact }, { "applicant.email": contact }] }).select("productId service.name trackingCode stage history createdAt").lean();
   if (!application) return notFound();
-  const config = await ServiceConfig.findOne({ productId: application.productId }).select("tracking.stages").lean();
+  const config = await ServiceConfig.findOne({ productId: application.productId }).select("tracking.enabled tracking.stages").lean();
+  if (!config?.tracking?.enabled) return notFound();
   const locale = ["en", "ar", "bn", "hi", "id"].includes(body?.locale) ? body.locale : "en";
   const visibleStages = new Map((config?.tracking?.stages || []).filter((stage) => stage.visibleToCustomer).map((stage) => [stage.key, stage.name?.[locale] || stage.name?.en || stage.key]));
   const timeline = (application.history || []).filter((item) => visibleStages.has(item.stage)).map(({ stage, changedAt, customerNote }) => ({ stage: visibleStages.get(stage), changedAt, note: customerNote }));

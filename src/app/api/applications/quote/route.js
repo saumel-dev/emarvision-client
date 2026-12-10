@@ -13,8 +13,9 @@ export async function POST(request) {
   if (!product || !config || config.description?.status !== "active") return NextResponse.json({ error: "Service not found." }, { status: 404 });
   try {
     const amount = calculateApplicationPrice(config, String(body.packageId || ""));
-    const paymentMethods = amount.quoteRequested || !config.payment?.enabled ? [] : [ ...(config.payment.methods?.bankTransfer ? ["bankTransfer"] : []), ...(config.payment.methods?.deferred ? ["deferred"] : []) ];
+    const paymentMethods = amount.quoteRequested ? [] : [ ...(config.payment?.enabled && config.payment.methods?.bankTransfer ? ["bankTransfer"] : []), ...(config.payment?.enabled && config.payment.methods?.deferred ? ["deferred"] : []) ];
+    const paymentUnavailable = !amount.quoteRequested && amount.deposit > 0 && paymentMethods.length === 0;
     const bankDetails = body.paymentMethod === "bankTransfer" && paymentMethods.includes("bankTransfer") ? { bankName: config.payment.bankDetails?.bankName || "", accountName: config.payment.bankDetails?.accountName || "", accountNumber: config.payment.bankDetails?.accountNumber || "", iban: config.payment.bankDetails?.iban || "", instructions: config.payment.bankDetails?.instructions || {} } : undefined;
-    return NextResponse.json({ amount, paymentMethods, bankDetails });
+    return NextResponse.json({ amount, paymentMethods, paymentUnavailable, bankDetails });
   } catch (error) { return NextResponse.json({ error: error.message }, { status: 400 }); }
 }

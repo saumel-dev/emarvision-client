@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 
 // Same ids as the Services section, so the dropdown shows the same 9 titles
 const serviceIds = ["01", "02", "03", "04", "05", "06", "07", "08", "09"];
@@ -217,6 +218,8 @@ function CategorySelect({ id, name, value, onChange, placeholder, options }) {
 export default function ContactForm({ className = "" }) {
   const t = useTranslations("Footer");
   const services = useTranslations("Services");
+  const locale = useLocale();
+  const formError = { en: "Something went wrong. Please check your email and phone and try again.", ar: "حدث خطأ. تحقق من البريد الإلكتروني ورقم الهاتف وحاول مرة أخرى.", bn: "সমস্যা হয়েছে। ইমেইল ও ফোন যাচাই করে আবার চেষ্টা করুন।", hi: "कुछ गलत हुआ। ईमेल और फोन जांचकर फिर कोशिश करें।", id: "Terjadi kesalahan. Periksa email dan telepon lalu coba lagi." }[locale] || "Something went wrong. Please try again.";
   const [interest, setInterest] = useState("");
   const [serviceReference, setServiceReference] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
@@ -330,6 +333,7 @@ export default function ContactForm({ className = "" }) {
           className={`${inputClass} field-sizing-content resize-none`}
         />
       </Field>
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[10000px] h-px w-px" />
 
       {/* Submit button */}
       <div className="mt-12">
@@ -354,7 +358,7 @@ export default function ContactForm({ className = "" }) {
         )}
         {status === "error" && (
           <p className="mt-4 text-sm text-red-300">
-            Something went wrong. Please try again.
+            {formError}
           </p>
         )}
       </div>

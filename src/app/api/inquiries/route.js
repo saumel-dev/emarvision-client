@@ -2,13 +2,20 @@ import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import Product from "@/app/lib/models/Product";
 import { NextResponse } from "next/server";
+import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 
 export async function POST(request) {
+  if (!(await rateLimit(`inquiry:${requestAddress(request)}`, 5, 60_000))) return NextResponse.json({ error: "Please wait before sending another message." }, { status: 429 });
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
-  const { name, email } = body;
+  if (body?.website) return NextResponse.json({ success: true }, { status: 201 });
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+  const company = typeof body?.company === "string" ? body.company.trim() : "";
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
 
-  if (!name?.trim() || !email?.trim()) {
+  if (!name || name.length > 120 || !email || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length > 40 || (phone && !/^[+\d()\s.-]{7,40}$/.test(phone)) || company.length > 160 || message.length > 5000) {
     return NextResponse.json(
       { error: "Name and email are required" },
       { status: 400 }
@@ -23,12 +30,12 @@ export async function POST(request) {
     serviceReference = { productId: service.productId, title: service.titleEn };
   }
   const inquiry = await Inquiry.create({
-    name: name.trim(),
-    company: body.company?.trim() ?? "",
-    email: email.trim(),
-    phone: body.phone?.trim() ?? "",
+    name,
+    company,
+    email,
+    phone,
     interest: body.interest ?? "",
-    message: body.message?.trim() ?? "",
+    message,
     serviceReference,
   });
 

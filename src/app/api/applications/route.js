@@ -49,6 +49,7 @@ export async function POST(request) {
     // Online card is deliberately unavailable until the hosted-checkout adapter is configured.
     const methods = config.payment?.enabled ? { ...config.payment.methods, onlineCard: false } : {};
     const selectedMethod = price.quoteRequested ? "none" : config.payment?.enabled ? method : "none";
+    if (!price.quoteRequested && price.deposit > 0 && !["bankTransfer", "deferred"].some((value) => methods[value])) return NextResponse.json({ error: "Payment is required, but no customer payment method is available." }, { status: 400 });
     if (price.quoteRequested ? method !== "none" : config.payment?.enabled && (!['bankTransfer', 'deferred'].includes(method) || !methods[method])) return NextResponse.json({ error: "Choose an available payment method." }, { status: 400 });
     const fields = config.applicationForm?.enabled ? config.applicationForm.fields : [];
     if (!Array.isArray(body.answers) || body.answers.length !== fields.length) return NextResponse.json({ error: "Application answers are incomplete." }, { status: 400 });
@@ -88,6 +89,6 @@ export async function POST(request) {
       if (uploadIds.length) await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, consumedBy: trackingCode }, { $set: { consumedBy: null } });
       throw error;
     }
-    return NextResponse.json({ success: true, trackingCode: application.trackingCode, payment: { method: selectedMethod, status: application.payment.status, amount: price.deposit, currency: price.currency }, bankDetails: selectedMethod === "bankTransfer" ? config.payment.bankDetails : undefined }, { status: 201 });
+    return NextResponse.json({ success: true, trackingCode: config.tracking?.enabled ? application.trackingCode : undefined, payment: { method: selectedMethod, status: application.payment.status, amount: price.deposit, currency: price.currency }, bankDetails: selectedMethod === "bankTransfer" ? config.payment.bankDetails : undefined }, { status: 201 });
   } catch { return NextResponse.json({ error: "Application could not be submitted. Check the entered details and try again." }, { status: 400 }); }
 }

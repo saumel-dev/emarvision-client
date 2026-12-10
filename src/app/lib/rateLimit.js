@@ -21,7 +21,11 @@ export async function rateLimit(key, limit = 10, windowMs = 60_000) {
     await RateLimitBucket.create({ key, count: 1, resetAt });
     return true;
   } catch (error) {
-    if (error?.code === 11000) return rateLimit(key, limit, windowMs);
+    if (error?.code === 11000) {
+      const current = await RateLimitBucket.findOne({ key }).select("count resetAt").lean();
+      if (current?.resetAt > now && current.count >= limit) return false;
+      return rateLimit(key, limit, windowMs);
+    }
     throw error;
   }
 }
