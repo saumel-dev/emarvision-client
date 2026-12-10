@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ApplicationEmailStatus from "@/Components/admin/ApplicationEmailStatus";
+
 
 export default function ApplicationDetails({ id }) {
   const [data,setData]=useState(null); const [stage,setStage]=useState(""); const [customerNote,setCustomerNote]=useState(""); const [internalNote,setInternalNote]=useState(""); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
@@ -12,7 +14,7 @@ export default function ApplicationDetails({ id }) {
   if(!data)return <div className="p-8 text-white/60">{error||"Loading application…"}</div>;
   const {application:a,stages}=data; const money=(n,c)=>`${Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})} ${c||""}`;
   return <div className="p-6 lg:p-8"><Link href="/admin/applications" className="text-sm text-white/50 hover:text-white">← Applications</Link><div className="mb-6 mt-3"><h1 className="font-heading text-2xl text-white">Application {a.trackingCode}</h1><p className="mt-1 text-sm text-white/50">{a.service.name} · {new Date(a.createdAt).toLocaleString("en-US")}</p></div>{error&&<p role="alert" className="mb-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
-    <div className="grid gap-5 xl:grid-cols-[1fr_360px]"><div className="space-y-5">
+    <div className="grid gap-5 xl:grid-cols-[1fr_360px]"><div className="space-y-5"><ApplicationEmailStatus id={id} status={a.emailStatus} reason={a.emailStatusReason} onDone={load} />
       <section className="rounded-2xl border border-white/10 bg-[#1D1929] p-5"><h2 className="mb-4 text-sm font-medium uppercase text-white/50">Applicant</h2><div className="grid gap-3 sm:grid-cols-2 text-sm text-white/80"><p>Name: {a.applicant.name}</p><p>Phone: {a.applicant.phone||"—"}</p><p>Email: {a.applicant.email||"—"}</p><p>Language: {a.applicant.locale}</p></div></section>
       <section className="rounded-2xl border border-white/10 bg-[#1D1929] p-5"><h2 className="mb-4 text-sm font-medium uppercase text-white/50">Answers</h2>{a.answers.length?<dl className="space-y-4">{a.answers.map((answer)=><div key={answer.fieldId}><dt className="text-xs text-white/40">{answer.label}</dt><dd className="mt-1 whitespace-pre-wrap text-sm text-white/80">{Array.isArray(answer.value)?answer.value.join(", "):String(answer.value||"—")}</dd></div>)}</dl>:<p className="text-sm text-white/40">No additional answers.</p>}</section>
       <section className="rounded-2xl border border-white/10 bg-[#1D1929] p-5"><h2 className="mb-4 text-sm font-medium uppercase text-white/50">Documents</h2>{a.documents.length?<ul className="space-y-2">{a.documents.map((doc,index)=><li key={index} className="flex items-center justify-between gap-3 text-sm"><span>{doc.name} <small className="text-white/40">({(doc.bytes/1024/1024).toFixed(2)} MB)</small></span><button onClick={()=>openDocument(String(index))} className="text-brand-light hover:underline">Open signed URL</button></li>)}</ul>:<p className="text-sm text-white/40">No documents attached.</p>}{a.payment.bankSlip&&<div className="mt-4 flex justify-between border-t border-white/10 pt-4 text-sm"><span>Bank slip: {a.payment.bankSlip.name}</span><button onClick={()=>openDocument("bankSlip")} className="text-brand-light hover:underline">Review slip</button></div>}</section>
