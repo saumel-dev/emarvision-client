@@ -4,6 +4,8 @@ import { connectDB } from "@/app/lib/db";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import Application from "@/app/lib/models/Application";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { after } from "next/server";
+import { sendStageEmail } from "@/app/lib/applicationEmail";
 
 export async function GET(_request, { params }) {
   const { error } = await requireAdmin(); if (error) return error;
@@ -31,9 +33,11 @@ export async function PATCH(request, { params }) {
   if (!stageKeys.has(stage)) return NextResponse.json({ error: "Choose a valid service stage." }, { status: 400 });
   const customerNote = typeof body.customerNote === "string" ? body.customerNote.trim().slice(0, 1000) : "";
   const internalNote = typeof body.internalNote === "string" ? body.internalNote.trim().slice(0, 3000) : "";
+  let customerNoteHistoryId = null;
   if (body.stage !== undefined || body.customerNote !== undefined || body.internalNote !== undefined) {
     application.stage = stage;
     application.history.push({ stage, changedBy: actor, customerNote, internalNote, changedAt: new Date() });
+    customerNoteHistoryId = application.history.at(-1)._id;
   }
   if (body.paymentStatus !== undefined) {
     const status = String(body.paymentStatus);
@@ -46,5 +50,6 @@ export async function PATCH(request, { params }) {
     application.payment.verifiedAt = new Date();
   }
   await application.save();
+  if (customerNoteHistoryId && customerNote && process.env.EMAIL_NOTIFY_CUSTOMER_STAGE === "true") after(() => sendStageEmail(application._id.toString(), customerNoteHistoryId.toString()));
   return NextResponse.json({ success: true, application });
 }

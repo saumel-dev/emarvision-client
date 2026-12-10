@@ -9,6 +9,11 @@ import { calculateApplicationPrice } from "@/app/lib/applicationPricing";
 import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 import { cookies } from "next/headers";
 import { createHash } from "node:crypto";
+import { after } from "next/server";
+import { sendApplicationEmails } from "@/app/lib/applicationEmail";
+
+export const runtime = "nodejs";
+export const maxDuration = 20;
 
 function validAnswer(field, value) {
   if (field.required && (value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length))) throw new Error(`${field.label?.en || "A required field"} is required.`);
@@ -84,11 +89,12 @@ export async function POST(request) {
     if (uploadIds.length && claimed.modifiedCount !== uploadIds.length) return NextResponse.json({ error: "An uploaded file was already submitted. Please upload it again." }, { status: 409 });
     let application;
     try {
-      application = await Application.create({ productId, service: { name: serviceName, packageId: String(body.packageId || ""), packageName: config.pricing?.packages?.find((item) => String(item._id) === String(body.packageId))?.name?.[locale] || "", pricing: price }, answers, documents: docs.map((upload) => ({ requirementId: upload.requirementId, name: upload.name, publicId: upload.publicId, resourceType: upload.resourceType, format: upload.format, version: upload.version, bytes: upload.bytes })), applicant: { name: applicant.name.trim(), email: String(applicant.email || "").trim().toLowerCase(), phone: String(applicant.phone || "").trim(), locale }, trackingCode, stage, history: [{ stage, changedBy: "system", customerNote: "Application received.", internalNote: "" }], payment: { method: selectedMethod, status: price.quoteRequested ? "quote_requested" : "pending", amount: price.deposit, bankSlip: bankSlip ? { name: bankSlip.name, publicId: bankSlip.publicId, resourceType: bankSlip.resourceType, format: bankSlip.format, version: bankSlip.version, bytes: bankSlip.bytes } : null } });
+      application = await Application.create({ productId, service: { name: serviceName, packageId: String(body.packageId || ""), packageName: config.pricing?.packages?.find((item) => String(item._id) === String(body.packageId))?.name?.[locale] || "", pricing: price }, answers, documents: docs.map((upload) => ({ requirementId: upload.requirementId, name: upload.name, publicId: upload.publicId, resourceType: upload.resourceType, format: upload.format, version: upload.version, bytes: upload.bytes })), applicant: { name: applicant.name.trim(), email: String(applicant.email || "").trim().toLowerCase(), phone: String(applicant.phone || "").trim(), locale }, trackingCode, emailStatus: "pending", stage, history: [{ stage, changedBy: "system", customerNote: "Application received.", internalNote: "" }], payment: { method: selectedMethod, status: price.quoteRequested ? "quote_requested" : "pending", amount: price.deposit, bankSlip: bankSlip ? { name: bankSlip.name, publicId: bankSlip.publicId, resourceType: bankSlip.resourceType, format: bankSlip.format, version: bankSlip.version, bytes: bankSlip.bytes } : null } });
     } catch (error) {
       if (uploadIds.length) await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, consumedBy: trackingCode }, { $set: { consumedBy: null } });
       throw error;
     }
+    after(() => sendApplicationEmails(application._id.toString()).catch(() => console.error("Application email task failed", { applicationId: application._id.toString(), reason: "Unexpected email task error" })));
     return NextResponse.json({ success: true, trackingCode: config.tracking?.enabled ? application.trackingCode : undefined, payment: { method: selectedMethod, status: application.payment.status, amount: price.deposit, currency: price.currency }, bankDetails: selectedMethod === "bankTransfer" ? config.payment.bankDetails : undefined }, { status: 201 });
   } catch { return NextResponse.json({ error: "Application could not be submitted. Check the entered details and try again." }, { status: 400 }); }
 }
