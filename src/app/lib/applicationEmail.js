@@ -1,9 +1,9 @@
 import nodemailer from "nodemailer";
 import { createHash } from "node:crypto";
-import { connectDB } from "@/app/lib/db";
-import { rateLimit } from "@/app/lib/rateLimit";
-import Application from "@/app/lib/models/Application";
-import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { connectDB } from "./db.js";
+import { rateLimit } from "./rateLimit.js";
+import Application from "./models/Application.js";
+import ServiceConfig from "./models/ServiceConfig.js";
 
 export const EMAIL_LOCALES = ["en", "ar", "bn", "hi", "id"];
 

@@ -1,5 +1,5 @@
-import { connectDB } from "@/app/lib/db";
-import RateLimitBucket from "@/app/lib/models/RateLimitBucket";
+import { connectDB } from "./db.js";
+import RateLimitBucket from "./models/RateLimitBucket.js";
 
 export async function rateLimit(key, limit = 10, windowMs = 60_000) {
   const now = new Date();
