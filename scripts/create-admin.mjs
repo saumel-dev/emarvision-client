@@ -1,6 +1,4 @@
 import { MongoClient } from "mongodb";
-import { auth } from "../src/app/lib/auth.js";
-
 const [email, password, name = "Emarvision Admin"] = process.argv.slice(2);
 if (!email || !password) {
   console.error("Usage: npm run create-admin -- admin@example.com 'strong-password' 'Admin name'");
@@ -10,6 +8,7 @@ if (password.length < 8) {
   console.error("Password must be at least 8 characters.");
   process.exit(1);
 }
+const { auth } = await import("../src/app/lib/auth.js");
 
 const client = new MongoClient(process.env.MONGODB_URI);
 await client.connect();
