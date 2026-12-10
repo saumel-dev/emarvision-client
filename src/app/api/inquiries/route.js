@@ -31,7 +31,7 @@ export async function POST(request) {
   await connectDB();
   let serviceReference = null;
   if (body.serviceReference?.id) {
-    const service = await Product.findOne({ productId: String(body.serviceReference.id).slice(0, 80), itemType: "service" }).select("productId titleEn visible").lean();
+    const service = await Product.findOne({ productId: String(body.serviceReference.id).slice(0, 80), itemType: "service" }).select("productId titleEn titleAr titleBn titleHi titleId visible").lean();
     if (!service || !service.visible) return NextResponse.json({ error: "Selected service is unavailable" }, { status: 400 });
     const titleKey = `title${locale === "en" ? "En" : locale.toUpperCase()}`;
     serviceReference = { productId: service.productId, title: service[titleKey] || service.titleEn };
