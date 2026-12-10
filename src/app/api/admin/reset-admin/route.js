@@ -1,11 +1,13 @@
 import { connectDB } from "@/app/lib/db";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
+import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 
 // Temporary: deletes the admin user so setup can be called again with a new password.
 // Protected by ADMIN_SETUP_SECRET.
 export async function POST(request) {
   if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!(await rateLimit(`admin-reset:${requestAddress(request)}`, 3, 60_000))) return NextResponse.json({ error: "Please wait before trying reset again." }, { status: 429 });
   const { secret } = await request.json();
 
   if (!process.env.ADMIN_SETUP_SECRET || secret !== process.env.ADMIN_SETUP_SECRET) {
