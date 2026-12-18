@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node --test",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-loader ./scripts/test-alias-loader.mjs --test test/*.test.js",
     "start": "next start",
     "lint": "eslint",
     "migrate:product-types": "node scripts/migrate-product-item-types.mjs",

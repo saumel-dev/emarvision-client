@@ -3,6 +3,7 @@ import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { calculateApplicationPrice } from "@/app/lib/applicationPricing";
+import { getQuoteCalculationError } from "@/app/lib/quoteErrors";
 
 export async function POST(request) {
   let body;
@@ -17,5 +18,8 @@ export async function POST(request) {
     const paymentUnavailable = !amount.quoteRequested && amount.deposit > 0 && paymentMethods.length === 0;
     const bankDetails = body.paymentMethod === "bankTransfer" && paymentMethods.includes("bankTransfer") ? { bankName: config.payment.bankDetails?.bankName || "", accountName: config.payment.bankDetails?.accountName || "", accountNumber: config.payment.bankDetails?.accountNumber || "", iban: config.payment.bankDetails?.iban || "", instructions: config.payment.bankDetails?.instructions || {} } : undefined;
     return NextResponse.json({ amount, paymentMethods, paymentUnavailable, bankDetails });
-  } catch (error) { return NextResponse.json({ error: error.message }, { status: 400 }); }
+  } catch (error) {
+    const { status, body: payload } = getQuoteCalculationError(error);
+    return NextResponse.json(payload, { status });
+  }
 }
