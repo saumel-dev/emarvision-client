@@ -1,5 +1,7 @@
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
+import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 
@@ -11,7 +13,9 @@ export async function GET(request, { params }) {
   await connectDB();
   const product = await Product.findById(id).lean();
   if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json(product);
+  if (product.itemType !== "service") return NextResponse.json(product);
+  const config = await ServiceConfig.findOne({ productId: product.productId }).select("pricing").lean();
+  return NextResponse.json({ ...product, price: getServiceCatalogPrice(config?.pricing, product.price) });
 }
 
 export async function PUT(request, { params }) {
@@ -45,7 +49,9 @@ export async function PUT(request, { params }) {
     returnDocument: "after",
   }).lean();
   if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json(product);
+  if (product.itemType !== "service") return NextResponse.json(product);
+  const config = await ServiceConfig.findOne({ productId: product.productId }).select("pricing").lean();
+  return NextResponse.json({ ...product, price: getServiceCatalogPrice(config?.pricing, product.price) });
 }
 
 export async function DELETE(request, { params }) {

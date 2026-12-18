@@ -123,6 +123,16 @@ function CategoriesSection() {
   // Get localised title, fall back to English
   const getTitle = (p) => p[titleField] || p.titleEn || "";
   const getDesc = (p) => p[descField] || p.descriptionEn || "";
+  const getPrice = (p) => {
+    const pricing = p.service?.pricing;
+    if (p.itemType !== "service" || !pricing) return { amount: numberFormat.format(p.price), currency: "SAR", note: "", contact: false };
+    if (pricing.mode === "contact") return { contact: true, note: t("contactPrice") };
+    const values = [pricing.packages?.length ? Math.min(...pricing.packages.map((item) => Number(item.price) || 0)) : Number(pricing.basePrice) || 0];
+    const base = values[0];
+    const vat = pricing.vat?.enabled ? (pricing.vat.type === "percentage" ? base * pricing.vat.value / 100 : pricing.vat.value) : 0;
+    const fee = pricing.extraFee?.enabled ? (pricing.extraFee.type === "percentage" ? base * pricing.extraFee.value / 100 : pricing.extraFee.value) : 0;
+    return { amount: numberFormat.format(base + vat + fee), currency: pricing.currency || "SAR", note: pricing.packages?.length ? t("fromPrice") : "", contact: false };
+  };
 
   const searching = query.trim() !== "";
 
@@ -289,6 +299,8 @@ function CategoriesSection() {
                   const desc = getDesc(p);
                   const cover = p.coverImage || FALLBACK_COVER;
                   const sale = getSaleInfo(p);
+                  const displayPrice = getPrice(p);
+                  const serviceHref = `/${locale}/services/${encodeURIComponent(p.productId)}`;
                   return (
                     <motion.li
                       key={p._id ?? p.productId}
@@ -307,7 +319,11 @@ function CategoriesSection() {
                       />
 
                       <div className="relative">
-                        <ProductCover src={cover} index={i} />
+                        {p.itemType === "service" ? (
+                          <a href={serviceHref} aria-label={`${t("viewDetails")}: ${title}`} className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light">
+                            <ProductCover src={cover} index={i} />
+                          </a>
+                        ) : <ProductCover src={cover} index={i} />}
                         {sale && (
                           <span className="absolute start-4 bottom-4 rounded-full bg-gradient-to-r from-brand to-brand-light px-3 py-0.5 text-xs font-semibold text-white shadow-[0_0_12px_rgba(99,62,233,0.6)]">
                             {sale.badge}
@@ -321,40 +337,50 @@ function CategoriesSection() {
                         </p>
 
                         <h3 className="mt-3 font-heading text-lg leading-6 font-medium text-white">
-                          {title}
+                          {p.itemType === "service" ? <a href={serviceHref} className="hover:text-brand-light">{title}</a> : title}
                         </h3>
 
                         <p className="mt-2 text-sm leading-5 text-white/70">{desc}</p>
 
                         <p className="mt-5 flex items-baseline gap-2 font-heading text-2xl text-white">
+                          {displayPrice.contact ? displayPrice.note : <>
                           <span>
-                            {t("price", {
-                              amount: numberFormat.format(sale ? sale.salePrice : p.price),
-                            })}
+                            {displayPrice.currency || "SAR"} — {displayPrice.amount}
                           </span>
-                          {sale ? (
+                          {displayPrice.note ? <span className="text-sm text-white/60">{displayPrice.note}</span> : null}
+                          {p.itemType !== "service" && sale ? (
                             <span className="text-base text-white/40 line-through">
                               {numberFormat.format(p.price)}
                             </span>
-                          ) : p.oldPrice ? (
+                          ) : p.itemType !== "service" && p.oldPrice ? (
                             <span className="text-base text-white/40 line-through">
                               {numberFormat.format(p.oldPrice)}
                             </span>
-                          ) : null}
+                          ) : null}</>}
                         </p>
 
-                        <p className="mt-1.5 text-sm text-white/60">{t("priceNote")}</p>
 
-                        <div className="mt-auto pt-6">
-                          <a
-                            href="#contact"
-                            onClick={() => askAbout(p)}
-                            aria-label={`${t("requestDetails")}: ${title}`}
-                            className="flex h-12 w-full items-center justify-center rounded-full border border-white/15 bg-[#1A1230] px-5 text-base font-medium text-white transition-[background-color,border-color,box-shadow,scale] duration-300 group-focus-within:border-brand group-focus-within:bg-brand group-hover:border-brand group-hover:bg-brand group-hover:shadow-[0_0_32px_rgba(99,62,233,0.5)] active:scale-[0.97] active:bg-brand after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light"
-                          >
-                            {t("requestDetails")}
-                          </a>
-                        </div>
+                        {p.itemType === "service" ? (
+                          <div className="mt-auto flex flex-col gap-2 pt-6 sm:flex-row">
+                            <a href={serviceHref} className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-brand px-3 text-sm font-medium text-white transition hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light sm:h-12 sm:min-w-30 sm:flex-1">
+                              {t("viewDetails")}
+                            </a>
+                            <a href="#contact" onClick={() => askAbout(p)} aria-label={`${t("requestDetails")}: ${title}`} className="relative z-10 flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-white/15 bg-[#1A1230] px-3 text-sm font-medium text-white/80 transition hover:border-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light sm:h-12 sm:flex-none sm:px-4">
+                              {t("requestDetails")}
+                            </a>
+                          </div>
+                        ) : (
+                          <div className="mt-auto pt-6">
+                            <a
+                              href="#contact"
+                              onClick={() => askAbout(p)}
+                              aria-label={`${t("requestDetails")}: ${title}`}
+                              className="flex h-12 w-full items-center justify-center rounded-full border border-white/15 bg-[#1A1230] px-5 text-base font-medium text-white transition-[background-color,border-color,box-shadow,scale] duration-300 group-focus-within:border-brand group-focus-within:bg-brand group-hover:border-brand group-hover:bg-brand group-hover:shadow-[0_0_32px_rgba(99,62,233,0.5)] active:scale-[0.97] active:bg-brand after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light"
+                            >
+                              {t("requestDetails")}
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </motion.li>
                   );

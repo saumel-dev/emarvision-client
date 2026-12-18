@@ -8,7 +8,8 @@ export async function GET() {
   const { error } = await requireAdmin();
   if (error) return error;
   const policies = await ensurePolicies();
-  return NextResponse.json(policies.map(serializePolicy), { headers: { "Cache-Control": "no-store" } });
+  const uniquePolicies = [...new Map(policies.map((policy) => [policy.slug, policy])).values()];
+  return NextResponse.json(uniquePolicies.map(serializePolicy), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(request) {

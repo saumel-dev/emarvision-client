@@ -1,15 +1,9 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import ContactForm from "./ContactForm";
 import PolicyDialogs from "./PolicyDialogs";
-
-// Social links: put the real addresses in "href" later
-const socials = [
-  { key: "x", href: "#", icon: "/assets/footer/x.svg" },
-  { key: "facebook", href: "#", icon: "/assets/footer/facebook.svg" },
-  { key: "whatsapp", href: "https://wa.me/8801979053767", icon: "/assets/footer/whatsapp.svg" },
-];
+import { getCompany } from "@/app/lib/company";
 
 // Each link scrolls to the section with this id
 const links = [
@@ -20,10 +14,16 @@ const links = [
   { id: "contact", key: "contact" },
 ];
 
-export default function Footer() {
-  const t = useTranslations("Footer");
-  const locale = useLocale();
+export default async function Footer() {
+  const t = await getTranslations("Footer");
+  const locale = "en";
   const year = new Date().getFullYear();
+  const company = await getCompany();
+  const socials = [
+    { key: "x", href: company.xUrl, icon: "/assets/footer/x.svg" },
+    { key: "facebook", href: company.facebookUrl, icon: "/assets/footer/facebook.svg" },
+    { key: "whatsapp", href: company.whatsapp ? `https://wa.me/${company.whatsapp.replace(/\D/g, "")}` : "", icon: "/assets/footer/whatsapp.svg" },
+  ].filter((item) => item.href);
 
   return (
     <footer>
@@ -56,7 +56,7 @@ export default function Footer() {
           <div className="mt-12 flex flex-col lg:col-start-1 lg:row-start-2 lg:mt-0 lg:flex-col-reverse">
             {/* Email and phone */}
             <div className="lg:mt-[136px]">
-              <div>
+              {company.supportEmail && <div>
                 <p className="flex items-center gap-2 text-sm leading-5 text-white uppercase">
                   <Image
                     src="/assets/footer/mail.svg"
@@ -68,13 +68,13 @@ export default function Footer() {
                   {t("emailLabel")}
                 </p>
                 <a
-                  href={`mailto:${t("emailValue")}`}
+                  href={`mailto:${company.supportEmail}`}
                   className="mt-3 block text-sm leading-5 text-white/70 hover:underline"
                 >
-                  {t("emailValue")}
+                  {company.supportEmail}
                 </a>
-              </div>
-              <div className="mt-7">
+              </div>}
+              {company.phone && <div className="mt-7">
                 <p className="flex items-center gap-2 text-sm leading-5 text-white uppercase">
                   <Image
                     src="/assets/footer/phone.svg"
@@ -86,9 +86,9 @@ export default function Footer() {
                   {t("phoneLabel")}
                 </p>
                 <p className="mt-3 text-sm leading-5 text-white/70 uppercase">
-                  {t("phoneValue")}
+                  {company.phone}
                 </p>
-              </div>
+              </div>}
             </div>
 
             {/* Links: 2 columns on phones, 1 column on large screens */}
@@ -113,11 +113,13 @@ export default function Footer() {
               <p className="text-base leading-[26px] text-white/80 lg:max-w-[320px]">
                 {t("description")}
               </p>
-              <ul className="mt-6 flex gap-3">
+              {socials.length > 0 && <ul className="mt-6 flex gap-3">
                 {socials.map((item) => (
                   <li key={item.key}>
                     <a
                       href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
                       aria-label={t(`social.${item.key}`)}
                       className="flex size-10 items-center justify-center rounded-full border border-white/30 transition-colors hover:border-white"
                     >
@@ -131,7 +133,7 @@ export default function Footer() {
                     </a>
                   </li>
                 ))}
-              </ul>
+              </ul>}
             </div>
           </div>
         </div>
@@ -155,7 +157,7 @@ export default function Footer() {
         <div className="px-5 py-7 lg:px-10 lg:pt-11 lg:pb-9 xl:px-20">
           <div className="mx-auto flex max-w-[1284px] flex-col gap-[18px] text-sm leading-5 text-[#D9D1ED] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
             <p>{t("copyright", { year })}</p>
-            <p>{t("crVat")}</p>
+            {(company.crNumber || company.vatNumber) && <p>{[company.crNumber && `CR No. ${company.crNumber}`, company.vatNumber && `VAT No. ${company.vatNumber}`].filter(Boolean).join(" · ")}</p>}
             <PolicyDialogs />
           </div>
         </div>

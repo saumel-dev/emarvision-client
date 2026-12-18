@@ -1,5 +1,7 @@
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
+import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -30,5 +32,37 @@ export async function GET(request) {
   const products = await Product.find(filter)
     .sort({ productId: 1 })
     .lean();
-  return NextResponse.json(products);
+  const services = products.filter((item) => item.itemType === "service");
+  const configs = services.length ? await ServiceConfig.find({ productId: { $in: services.map((item) => item.productId) } }).select("productId description.enabled description.status description.short pricing.enabled pricing.mode pricing.basePrice pricing.oldPrice pricing.currency pricing.vat pricing.extraFee pricing.packages").lean() : [];
+  const configById = new Map(configs.map((config) => [config.productId, config]));
+  const publicItems = products.filter((item) => {
+    if (item.itemType !== "service") return true;
+    const config = configById.get(item.productId);
+    return !config || config.description?.status === "active";
+  }).map((item) => {
+    if (item.itemType !== "service") return item;
+    const config = configById.get(item.productId);
+    return {
+      ...item,
+      price: getServiceCatalogPrice(config?.pricing, item.price),
+      service: publicServiceSummary(config),
+    };
+  });
+  return NextResponse.json(publicItems);
+}
+
+function publicServiceSummary(config) {
+  if (!config) return null;
+  return {
+    description: config.description?.enabled ? { short: config.description.short } : null,
+    pricing: config.pricing?.enabled ? {
+      mode: config.pricing.mode,
+      basePrice: config.pricing.basePrice,
+      oldPrice: config.pricing.oldPrice,
+      currency: config.pricing.currency,
+      vat: config.pricing.vat,
+      extraFee: config.pricing.extraFee,
+      packages: config.pricing.packages,
+    } : null,
+  };
 }

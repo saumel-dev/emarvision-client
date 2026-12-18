@@ -3,14 +3,15 @@ import { BriefcaseBusiness, Settings2 } from "lucide-react";
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 
 export const dynamic = "force-dynamic";
 
 export default async function ServicesPage() {
   await connectDB();
   const services = await Product.find({ itemType: "service" }).sort({ productId: 1 }).lean();
-  const configs = await ServiceConfig.find({ productId: { $in: services.map((service) => service.productId) } }).select("productId description.status").lean();
-  const statusByProduct = Object.fromEntries(configs.map((config) => [config.productId, config.description?.status ?? "draft"]));
+  const configs = await ServiceConfig.find({ productId: { $in: services.map((service) => service.productId) } }).select("productId description.status pricing").lean();
+  const configByProduct = Object.fromEntries(configs.map((config) => [config.productId, config]));
 
   return (
     <div className="p-6 lg:p-8">
@@ -42,14 +43,16 @@ export default async function ServicesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {services.map((service) => {
-                  const status = statusByProduct[service.productId] ?? "not configured";
+                {services.map((service, index) => {
+                  const config = configByProduct[service.productId];
+                  const status = config?.description?.status ?? "not configured";
+                  const price = getServiceCatalogPrice(config?.pricing, service.price);
                   return (
                     <tr key={String(service._id)} className="hover:bg-white/[0.02]">
-                      <td className="px-5 py-4 font-mono text-xs text-white/40">{service.productId}</td>
+                      <td className="px-5 py-4 font-mono text-xs text-white/40">{index + 1}</td>
                       <td className="px-5 py-4">
                         <p className="text-white">{service.titleEn}</p>
-                        <p className="mt-1 text-xs text-white/40">Base catalog price: {service.price?.toLocaleString("en-US")} SAR</p>
+                        <p className="mt-1 text-xs text-white/40">Website price: {price.toLocaleString("en-US", { maximumFractionDigits: 2 })} {config?.pricing?.currency || "SAR"}</p>
                       </td>
                       <td className="px-5 py-4 text-white/60">{service.category}</td>
                       <td className="px-5 py-4">

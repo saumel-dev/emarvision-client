@@ -19,6 +19,8 @@ export default function PolicyEditor() {
     else if (slug) setDraft(data.find((item) => item.slug === slug) ?? data[0]);
     setStatus("");
   };
+  // This effect intentionally loads the remote policy state on mount.
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   useEffect(() => { load().catch((error) => setStatus(error.message)); }, []);
   const select = (value) => { setSlug(value); setDraft(policies.find((item) => item.slug === value)); };
   const updateSection = (index, changes) => setDraft((current) => ({ ...current, sections: current.sections.map((section, i) => i === index ? { ...section, ...changes } : section) }));
@@ -36,7 +38,7 @@ export default function PolicyEditor() {
   if (!draft) return <p className="text-sm text-white/50">{status || "Loading…"}</p>;
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-4">
-      <select value={slug} onChange={(event) => select(event.target.value)} className={`${input} max-w-sm`} aria-label="Select policy">{policies.map((policy) => <option key={policy.slug} value={policy.slug}>{policy.title}</option>)}</select>
+      <select value={slug} onChange={(event) => select(event.target.value)} className={`${input} max-w-sm`} aria-label="Select policy">{policies.map((policy) => <option key={policy._id} value={policy.slug}>{policy.title}</option>)}</select>
       <span className="text-xs text-white/40">Last updated: {draft.lastUpdated ? new Date(draft.lastUpdated).toLocaleString() : "—"} · v{draft.version}</span>
       <button onClick={save} className="ms-auto rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white hover:opacity-90">Save policy</button>
     </div>

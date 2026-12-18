@@ -9,6 +9,8 @@ import VisibilityToggle from "./VisibilityToggle";
 import OfferButton from "./OfferButton";
 import BulkCoverUpload from "./BulkCoverUpload";
 import SearchInput from "@/Components/admin/SearchInput";
+import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 
 const catLabelMap = Object.fromEntries(
   categories.map((c) => [c.slug, enMessages.Services.items[c.key].title])
@@ -40,6 +42,10 @@ export default async function ProductsPage({ searchParams }) {
     : {}) };
 
   const products = await Product.find(filter).sort({ productId: 1 }).lean();
+  const configs = itemType === "service"
+    ? await ServiceConfig.find({ productId: { $in: products.map((product) => product.productId) } }).select("productId pricing").lean()
+    : [];
+  const configByProduct = Object.fromEntries(configs.map((config) => [config.productId, config]));
 
   return (
     <div className="p-6 lg:p-8">
@@ -110,9 +116,12 @@ export default async function ProductsPage({ searchParams }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {products.map((p) => (
+                {products.map((p, index) => {
+                  const config = configByProduct[p.productId];
+                  const price = p.itemType === "service" ? getServiceCatalogPrice(config?.pricing, p.price) : p.price;
+                  return (
                   <tr key={String(p._id)} className="group hover:bg-white/[0.02]">
-                    <td className="px-5 py-3.5 font-mono text-xs text-white/40">{p.productId}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-white/40">{index + 1}</td>
                     <td className="px-5 py-3.5">
                       <p className="line-clamp-1 text-white">{p.titleEn}</p>
                     </td>
@@ -120,7 +129,7 @@ export default async function ProductsPage({ searchParams }) {
                       {catLabelMap[p.category] ?? p.category}
                     </td>
                     <td className="px-5 py-3.5 text-right font-heading">
-                      <span className="text-white">{p.price.toLocaleString("en-US")}</span>
+                      <span className="text-white">{price.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>
                       {p.oldPrice && (
                         <span className="ml-2 text-xs text-white/30 line-through">
                           {p.oldPrice.toLocaleString("en-US")}
@@ -143,7 +152,8 @@ export default async function ProductsPage({ searchParams }) {
                       <ProductActions id={String(p._id)} />
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

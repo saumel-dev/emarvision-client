@@ -124,6 +124,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
       oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
       discountValue: form.discountType !== "none" && form.discountValue ? Number(form.discountValue) : 0,
     };
+    if (mode === "edit" && form.itemType === "service") delete payload.price;
 
     const url = mode === "edit" ? `/api/admin/products/${pid}` : "/api/admin/products";
     const method = mode === "edit" ? "PUT" : "POST";
@@ -301,17 +302,19 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
       {/* Price */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="price" className={labelClass}>Price (SAR)</label>
+          <label htmlFor="price" className={labelClass}>{mode === "edit" && form.itemType === "service" ? "Website price (SAR)" : "Price (SAR)"}</label>
           <input
             id="price"
             type="number"
             value={form.price}
             onChange={set("price")}
-            required
+            required={!(mode === "edit" && form.itemType === "service")}
+            readOnly={mode === "edit" && form.itemType === "service"}
             min={0}
             placeholder="2050"
-            className={inputClass}
+            className={`${inputClass} ${mode === "edit" && form.itemType === "service" ? "cursor-not-allowed opacity-60" : ""}`}
           />
+          {mode === "edit" && form.itemType === "service" && <p className="mt-1 text-xs text-white/40">Manage service pricing from the Services section.</p>}
         </div>
         <div>
           <label htmlFor="oldPrice" className={labelClass}>Old price (SAR, optional)</label>

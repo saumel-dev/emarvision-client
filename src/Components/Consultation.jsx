@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 // Each step reads its text from messages: steps.<key>.title and steps.<key>.description
 const steps = [
@@ -33,6 +36,8 @@ function DotIconBrand() {
 
 export default function Consultation() {
   const t = useTranslations("Consultation");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+  useEffect(() => { fetch("/api/company").then((r) => r.json()).then((c) => setWhatsappUrl(c.whatsapp ? `https://wa.me/${c.whatsapp.replace(/\D/g, "")}` : "")).catch(() => {}); }, []);
 
   return (
     // No background here: the purple gradient comes from the wrapper in page.js
@@ -56,13 +61,13 @@ export default function Consultation() {
             </p>
 
             {/* Scrolls down to the contact form in the footer */}
-            <a
-              href="https://wa.me/8801979053767"
+            {whatsappUrl && <a
+              href={whatsappUrl}
               className="mt-8 inline-flex h-12 items-center justify-center gap-3 rounded-[48px] bg-white px-7 text-base leading-[26px] text-brand uppercase transition hover:bg-white/90"
             >
               {t("button")}
               <DotIconBrand />
-            </a>
+            </a>}
           </div>
         </div>
 

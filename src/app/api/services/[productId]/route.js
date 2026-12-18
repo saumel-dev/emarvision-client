@@ -2,6 +2,7 @@ import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { NextResponse } from "next/server";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export async function GET(_request, { params }) {
       description: { en: product.descriptionEn, ar: product.descriptionAr, bn: product.descriptionBn, hi: product.descriptionHi, id: product.descriptionId },
       category: product.category,
       coverImage: product.coverImage,
-      price: product.price,
+      price: getServiceCatalogPrice(config?.pricing, product.price),
     },
     description,
     documents,

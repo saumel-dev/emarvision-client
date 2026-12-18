@@ -130,7 +130,7 @@ html[dir="rtl"] .text-gradient-brand {
       #633ee9 100%);
 }
 
-/* One gradient behind both the Consultation and Solutions sections */
+/* One gradient behind the Consultation and Solutions sections */
 .purple-fade {
   background-color: #090710;
   background-image: linear-gradient(to bottom,

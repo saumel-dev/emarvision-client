@@ -5,6 +5,7 @@ import { rateLimit } from "./rateLimit.js";
 import Application from "./models/Application.js";
 import Inquiry from "./models/Inquiry.js";
 import ServiceConfig from "./models/ServiceConfig.js";
+import { getCompany } from "./company.js";
 
 export const EMAIL_LOCALES = ["en", "ar", "bn", "hi", "id"];
 
@@ -78,7 +79,8 @@ export async function sendApplicationEmails(applicationId) {
   if (!allowed) { const why = "Hourly email limit reached"; await Application.updateOne({ _id: applicationId }, { $set: { emailStatus: "failed", emailStatusReason: why } }); logFailure(applicationId, why); return { status: "failed", reason: why }; }
   try {
     const serviceConfig = await ServiceConfig.findOne({ productId: application.productId }).select("payment.bankDetails tracking.enabled tracking.stages").lean();
-    const email = buildApplicationEmail({ application, trackingEnabled: serviceConfig?.tracking?.enabled !== false, baseUrl: process.env.NEXT_PUBLIC_BASE_URL, bankDetails: serviceConfig?.payment?.bankDetails, company: { email: emailAddress(process.env.EMAIL_FROM) } });
+    const company = await getCompany();
+    const email = buildApplicationEmail({ application, trackingEnabled: serviceConfig?.tracking?.enabled !== false, baseUrl: process.env.NEXT_PUBLIC_BASE_URL, bankDetails: serviceConfig?.payment?.bankDetails, company: { name: company.legalName || "Emarvision", email: company.supportEmail, phone: company.phone, website: process.env.NEXT_PUBLIC_BASE_URL } });
     await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: emailAddress(application.applicant.email), replyTo: emailAddress(process.env.EMAIL_REPLY_TO) || undefined, subject: email.subject, html: email.html, text: email.text });
     await Application.updateOne({ _id: applicationId }, { $set: { emailStatus: "sent", emailStatusReason: "", emailSentAt: new Date() } });
     const admin = emailAddress(process.env.ADMIN_NOTIFY_EMAIL);
@@ -127,8 +129,10 @@ export async function sendInquiryAutoReply(inquiryId, ipAddress = "unknown") {
   const reserved = await Inquiry.findOneAndUpdate({ _id: inquiryId, autoReplyStatus: "pending" }, { $set: { autoReplyStatus: "sending", autoReplyReason: "" } }, { new: true }).lean(); if (!reserved) return { status: "already-processed" };
   try {
     const limit = await checkInquiryEmailRateLimit(inquiry.email, ipAddress); if (!limit.allowed) throw Object.assign(new Error(), { deliveryReason: limit.reason, deliveryStatus: "skipped" });
-    const email = buildInquiryEmail({ inquiry, responseTime: process.env.INQUIRY_RESPONSE_TIME, replyAddress: process.env.EMAIL_REPLY_TO || process.env.SMTP_USER, company: { name: "Emarvision", email: emailAddress(process.env.EMAIL_FROM) } });
-    await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: emailAddress(inquiry.email), replyTo: emailAddress(process.env.EMAIL_REPLY_TO) || undefined, subject: email.subject, html: email.html, text: email.text });
+    const company = await getCompany();
+    const replyAddress = company.supportEmail || process.env.EMAIL_REPLY_TO || process.env.SMTP_USER;
+    const email = buildInquiryEmail({ inquiry, responseTime: process.env.INQUIRY_RESPONSE_TIME, replyAddress, company: { name: company.legalName || "Emarvision", email: company.supportEmail, phone: company.phone, website: process.env.NEXT_PUBLIC_BASE_URL } });
+    await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: emailAddress(inquiry.email), replyTo: emailAddress(company.supportEmail || process.env.EMAIL_REPLY_TO) || undefined, subject: email.subject, html: email.html, text: email.text });
     await Inquiry.updateOne({ _id: inquiryId }, { $set: { autoReplyStatus: "sent", autoReplyReason: "", autoReplySentAt: new Date() } }); return { status: "sent" };
   } catch (error) { const why = error.deliveryReason || reason(error); const status = error.deliveryStatus || "failed"; await Inquiry.updateOne({ _id: inquiryId }, { $set: { autoReplyStatus: status, autoReplyReason: why } }); if (status === "failed") logFailure(inquiryId, why, "Inquiry auto-reply"); return { status, reason: why }; }
 }

@@ -1,5 +1,7 @@
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
+import ServiceConfig from "@/app/lib/models/ServiceConfig";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -10,12 +12,17 @@ export default async function EditProductPage({ params }) {
   await connectDB();
   const product = await Product.findById(id).lean();
   if (!product) notFound();
+  const serviceConfig = product.itemType === "service"
+    ? await ServiceConfig.findOne({ productId: product.productId }).select("pricing").lean()
+    : null;
 
   const initial = {
     productId: product.productId,
     itemType: product.itemType,
     category: product.category,
-    price: product.price,
+    price: product.itemType === "service"
+      ? getServiceCatalogPrice(serviceConfig?.pricing, product.price)
+      : product.price,
     oldPrice: product.oldPrice ?? "",
     visible: product.visible,
     coverImage: product.coverImage ?? "",

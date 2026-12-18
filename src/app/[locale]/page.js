@@ -6,7 +6,7 @@ import HowItWorks from "@/Components/HowItWorks";
 import LanguageSwitcher from "@/Components/LanguageSwitcher";
 import Services from "@/Components/Services";
 import Solutions from "@/Components/Solutions";
-// import Solutions from "@/Components/Solutions"; // Temporarily hidden; restore with its nav item when ready.
+// import Solutions from "@/Components/Solutions"; // Temporarily hidden with its navigation item.
 import Stats from "@/Components/Stats";
 import Trust from "@/Components/Trust";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -24,7 +24,7 @@ export default async function HomePage({ params }) {
       {/* <Services></Services> */}
       <div className="purple-fade">
         <Consultation />
-        <Solutions></Solutions>
+        <Solutions />
       </div>
       <HowItWorks></HowItWorks>
       <Categories></Categories>

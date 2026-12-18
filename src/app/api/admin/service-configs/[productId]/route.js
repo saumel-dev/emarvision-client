@@ -3,6 +3,7 @@ import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { createDefaultServiceConfig } from "@/app/lib/serviceConfigDefaults";
 import { cleanSection } from "@/app/lib/serviceConfigValidation";
+import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 
@@ -28,7 +29,10 @@ export async function GET(request, { params }) {
       { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     ).lean();
 
-    return NextResponse.json({ product, config }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({
+      product: { ...product, price: getServiceCatalogPrice(config.pricing, product.price) },
+      config,
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Service config GET failed:", error);
     return NextResponse.json({ error: "Could not load service settings." }, { status: 500 });
@@ -80,6 +84,13 @@ export async function PUT(request, { params }) {
     const config = await ServiceConfig.findOne({ productId }).lean();
     if (!config || JSON.stringify(cleanSection(body.section, config[body.section])) !== JSON.stringify(value)) {
       throw new Error(`Persisted ${body.section} data could not be verified for productId ${productId}.`);
+    }
+
+    if (body.section === "pricing") {
+      await Product.updateOne(
+        { productId, itemType: "service" },
+        { $set: { price: getServiceCatalogPrice(config.pricing, product.price) } }
+      );
     }
 
     return NextResponse.json(config, { headers: { "Cache-Control": "no-store" } });

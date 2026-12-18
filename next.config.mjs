@@ -14,6 +14,8 @@ const nextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    // Keep production builds stable on memory-constrained environments.
+    cpus: 1,
   },
   cacheComponents: false,
   reactCompiler: true,

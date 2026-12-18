@@ -1,28 +1,17 @@
 import { connectDB } from "@/app/lib/db";
 import Policy from "@/app/lib/models/Policy";
 import seedPolicies from "@/data/policy-seed.json";
+import { getCompany, hydratePolicyText } from "@/app/lib/company";
 
 // Source privacy clauses are not a complete PDPL disclosure; complete it and obtain Saudi legal review before publication.
-function cleanText(value) {
-  return value.replace(/\[([^\]]+)\]/g, (placeholder, field) => {
-    const normalized = field.toLowerCase();
-    if (normalized.includes("legal name")) return "[CLIENT_INPUT: Legal Company Name]";
-    if (normalized.includes("insert number") || normalized.includes("commercial registration")) return "[CLIENT_INPUT: CR / Unified Number]";
-    if (normalized.includes("national address")) return "[CLIENT_INPUT: National Address]";
-    if (normalized.includes("telephone")) return "[CLIENT_INPUT: Official Phone]";
-    if (normalized.includes("complaints email")) return "[CLIENT_INPUT: Complaints Email]";
-    if (normalized.includes("support email") || normalized.includes("official email")) return "[CLIENT_INPUT: Support Email]";
-    return placeholder;
-  });
-}
-
 export async function ensurePolicies() {
   await connectDB();
+  const company = await getCompany();
   for (const item of seedPolicies) {
-    const initial = { ...item, title: cleanText(item.title), sections: item.sections.map((section) => ({ ...section, title: cleanText(section.title), clauses: section.clauses.map(cleanText) })), version: 1, lastUpdated: new Date() };
+    const initial = { ...item, version: 1, lastUpdated: new Date() };
     await Policy.updateOne({ slug: item.slug }, { $setOnInsert: initial }, { upsert: true });
   }
-  return Policy.find({ slug: { $in: seedPolicies.map((item) => item.slug) } }).sort({ slug: 1 }).lean();
+  return (await Policy.find({ slug: { $in: seedPolicies.map((item) => item.slug) } }).sort({ slug: 1 }).lean()).map((policy) => ({ ...policy, title: hydratePolicyText(policy.title, company), sections: policy.sections.map((section) => ({ ...section, title: hydratePolicyText(section.title, company), clauses: section.clauses.filter((clause) => !/\[CLIENT_INPUT:/i.test(clause)).map((clause) => hydratePolicyText(clause, company)) })).filter((section) => section.title || section.clauses.some(Boolean)) }));
 }
 
 export function serializePolicy(policy) {

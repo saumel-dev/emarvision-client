@@ -1,649 +1,665 @@
 {
-  "Hero": {
-    "badge": "Siap ZATCA Fase 2 · Dibangun untuk MENA",
-    "title": "Setiap <highlight>layanan digital</highlight> yang dibutuhkan bisnis Anda, dalam satu tempat.",
-    "description": "88 produk siap pakai dan layanan IT ahli, dari situs web dan fintech hingga keamanan siber dan hosting. Harga dalam SAR, dikirim secara digital, dukungan 24/7.",
-    "exploreCta": "Jelajahi solusi",
-    "requestCta": "Minta konsultasi"
-  },
-  "Navbar": {
-    "solutions": "Solusi",
-    "categories": "Kategori",
-    "howItWorks": "Cara kerja",
-    "faq": "FAQ",
-    "contact": "Kontak",
-    "requestConsultation": "Minta konsultasi",
-    "openMenu": "Buka menu",
-    "closeMenu": "Tutup menu",
-    "language": "Ganti bahasa"
-  },
-  "Stats": {
-    "productsValue": "88",
-    "productsLabel": "Produk & layanan digital",
-    "areasValue": "06",
-    "areasLabel": "Bidang layanan utama",
-    "languagesValue": "05",
-    "languagesLabel": "Bahasa, termasuk Arab (RTL)",
-    "supportValue": "24/7",
-    "supportLabel": "Dukungan IT enterprise"
-  },
-  "Services": {
-    "heading": "Satu tempat untuk setiap kebutuhan digital.",
-    "description": "Dari situs web dan perdagangan hingga keamanan, fintech, dan infrastruktur. Temukan titik awal yang tepat untuk bisnis Anda.",
-    "explore": "Jelajahi",
-    "items": {
-      "01": {
-        "title": "Aplikasi Web, Seluler & Desktop",
-        "description": "Aplikasi web, React, Next.js, WordPress; aplikasi Android, alat desktop."
-      },
-      "02": {
-        "title": "E-commerce & Ritel",
-        "description": "Toko online, POS, dan marketplace multi-vendor."
-      },
-      "03": {
-        "title": "Fintech & Pembayaran",
-        "description": "Gerbang pembayaran, dompet digital, dan fintech."
-      },
-      "04": {
-        "title": "Perangkat Lunak Bisnis & Tim",
-        "description": "Alat tim, SaaS, dan sistem bisnis."
-      },
-      "05": {
-        "title": "Pusat Data & Hosting",
-        "description": "Server, hosting cloud, pencadangan, dan infrastruktur terkelola."
-      },
-      "06": {
-        "title": "Layanan & Konsultasi IT",
-        "description": "Migrasi cloud, hosting, dan infrastruktur."
-      },
-      "07": {
-        "title": "Media & Pemasaran",
-        "description": "Media, pemasaran, dan optimasi berbasis AI."
-      },
-      "08": {
-        "title": "Keamanan Siber",
-        "description": "Asesmen, pengujian, perlindungan, dan kepatuhan."
-      },
-      "09": {
-        "title": "Integrasi & Kepatuhan",
-        "description": "Integrasi pihak ketiga, ZATCA, dan Fatoora."
-      }
-    }
-  },
-  "Consultation": {
-    "heading": "Belum yakin solusi terbaik untuk kebutuhan Anda?",
-    "description": "Ceritakan kepada kami tentang bisnis, tujuan, atau kebutuhan teknis Anda. Tim kami dapat membantu Anda menemukan solusi yang tepat dari katalog kami.",
-    "sideLine1": "Mulai dengan percakapan.",
-    "sideLine2": "Temukan jalan ke depan yang lebih jelas.",
-    "button": "Bicara dengan tim kami",
-    "steps": {
-      "share": {
-        "title": "Sampaikan kebutuhan Anda kepada tim kami.",
-        "description": "Bagikan tujuan bisnis atau kebutuhan teknis Anda."
-      },
-      "recommend": {
-        "title": "Dapatkan Rekomendasi yang Tepat",
-        "description": "Spesialis kami meninjau kebutuhan Anda dan menyarankan produk serta layanan yang tepat."
-      },
-      "forward": {
-        "title": "Melangkah Maju dengan Percaya Diri",
-        "description": "Mulai dengan rencana yang jelas, jadwal pengiriman, dan dukungan berkelanjutan."
-      }
-    }
-  },
-  "Solutions": {
-    "heading": "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
-    "description": "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
-    "priceNote": "Harga mulai dari · harga katalog menyusul",
-    "cta": "Tanya tentang solusi ini",
-    "prev": "Solusi sebelumnya",
-    "next": "Solusi berikutnya",
-    "items": {
-      "webApp": {
-        "category": "Web & Situs Web",
-        "title": "Pengembangan Aplikasi Web Kustom",
-        "description": "Aplikasi web yang dibuat khusus sesuai kebutuhan bisnis Anda.",
-        "price": "SAR — 2.050"
-      },
-      "reactNext": {
-        "category": "Web & Situs Web",
-        "title": "Pengembangan Situs Web React & Next.js",
-        "description": "Situs web modern yang dirancang untuk kehadiran digital Anda.",
-        "price": "SAR — 2.460"
-      },
-      "payment": {
-        "category": "Fintech & Pembayaran",
-        "title": "Integrasi Gerbang Pembayaran",
-        "description": "Hubungkan platform Anda dengan infrastruktur pembayaran.",
-        "price": "SAR — 1.840"
-      },
-      "zatca": {
-        "category": "Integrasi & Kepatuhan",
-        "title": "Integrasi ZATCA Fase 2 & Fatoora",
-        "description": "Diskusikan kebutuhan faktur dan kepatuhan yang berfokus pada Arab Saudi.",
-        "price": "SAR — 2.690"
-      },
-      "pentest": {
-        "category": "Keamanan Siber",
-        "title": "Uji Penetrasi Aplikasi Web",
-        "description": "Nilai aplikasi Anda dan identifikasi celah keamanannya.",
-        "price": "SAR — 2.925"
-      },
-      "managedSecurity": {
-        "category": "Keamanan Siber",
-        "title": "Operasi Keamanan Terkelola",
-        "description": "Jelajahi pemantauan berkelanjutan dan dukungan keamanan.",
-        "price": "SAR — 2.090"
-      }
-    }
-  },
-  "HowItWorks": {
-    "heading": "Dari klik pertama hingga tayang dalam empat langkah mudah.",
-    "stepLabel": "[ LANGKAH {number} ]",
-    "steps": {
-      "choose": {
-        "title": "Pilih solusi",
-        "description": "Jelajahi 88 produk dan layanan di enam bidang utama, atau jelaskan apa yang ingin Anda bangun."
-      },
-      "talk": {
-        "title": "Bicara dengan ahli",
-        "description": "Dapatkan konsultasi gratis dan penawaran harga tetap dalam SAR, sesuai lingkup bisnis Anda."
-      },
-      "pay": {
-        "title": "Bayar dengan aman",
-        "description": "Checkout dengan mada, Apple Pay, Visa, atau Mastercard, atau bagi biaya dengan Tabby."
-      },
-      "delivery": {
-        "title": "Terima pengiriman instan",
-        "description": "Kunci lisensi, unduhan, dan faktur sesuai ZATCA masuk ke kotak masuk Anda."
-      }
-    }
-  },
-  "Trust": {
-    "heading": "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
-    "description": "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
-    "secureCheckout": "Checkout aman",
-    "items": {
-      "01": {
-        "title": "Dukungan IT enterprise khusus 24/7",
-        "description": "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
-      },
-      "02": {
-        "title": "Solusi sesuai ZATCA Fase 2",
-        "description": "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
-      },
-      "03": {
-        "title": "Standar keamanan bersertifikat PCI DSS",
-        "description": "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
-      },
-      "04": {
-        "title": "Jaminan uptime SLA yang andal",
-        "description": "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
-      }
-    }
-  },
-  "Faq": {
-    "heading": "Pertanyaan yang sering diajukan beserta jawabannya",
-    "description": "Semua yang perlu Anda ketahui tentang lisensi, pengiriman, dan opsi pembayaran untuk produk dan layanan digital kami.",
-    "card": {
-      "title": "Masih ada pertanyaan?",
-      "description": "Bicara dengan tim kami lewat WhatsApp atau email, dan kami akan membantu Anda memilih solusi yang tepat.",
-      "button": "Chat via WhatsApp"
-    },
-    "items": {
-      "sourceCode": {
-        "question": "Apakah saya menerima kode sumber lengkap?",
-        "answer": "Ya, untuk produk yang dijual beserta kode sumber. Anda akan menerima berkas, kunci lisensi, dan catatan pengaturan melalui email segera setelah pembayaran."
-      },
-      "delivery": {
-        "question": "Bagaimana lisensi dan unduhan dikirimkan?",
-        "answer": "Semuanya dikirim ke kotak masuk Anda segera setelah pembayaran: kunci lisensi, tautan unduhan, dan faktur sesuai ZATCA. Jika ada yang belum diterima, tim kami akan mengirimkannya kembali."
-      },
-      "payment": {
-        "question": "Metode pembayaran apa saja yang Anda terima?",
-        "answer": "Anda dapat membayar dengan mada, Apple Pay, Visa, atau Mastercard, atau membagi biaya dengan Tabby. Semua pembayaran diproses melalui checkout yang aman."
-      },
-      "customize": {
-        "question": "Apakah Anda bisa menyesuaikan produk untuk bisnis saya?",
-        "answer": "Ya. Ceritakan tujuan bisnis dan kebutuhan teknis Anda, lalu tim kami akan meninjaunya dan mengirimkan penawaran harga tetap dalam SAR sesuai kebutuhan Anda."
-      },
-      "zatca": {
-        "question": "Apakah faktur Anda sesuai dengan ZATCA?",
-        "answer": "Ya. Setiap faktur yang kami terbitkan mengikuti persyaratan ZATCA, dan kami juga menyediakan integrasi ZATCA Fase 2 dan Fatoora untuk sistem Anda sendiri."
-      },
-      "refund": {
-        "question": "Bagaimana kebijakan pengembalian dana Anda?",
-        "answer": "Karena produk digital dikirim secara instan, pengembalian dana ditinjau kasus per kasus. Jika ada yang tidak berfungsi sesuai deskripsi, hubungi tim kami dan kami akan memperbaikinya atau mengatur pengembalian dana jika berlaku."
-      }
-    }
-  },
-  "Footer": {
-    "badge": "Hubungi kami",
-    "heading": "Mari bangun sesuatu yang kreatif bersama.",
-    "description": "Perangkat lunak enterprise, layanan IT, dan produk digital untuk bisnis di seluruh MENA. Harga dalam SAR, dikirim secara digital.",
-    "social": {
-      "x": "X",
-      "facebook": "Facebook",
-      "whatsapp": "WhatsApp"
-    },
-    "links": {
-      "solutions": "Solusi",
-      "categories": "Kategori",
-      "howItWorks": "Cara kerja",
-      "faq": "FAQ",
-      "contact": "Kontak"
-    },
-    "emailLabel": "Email",
-    "emailValue": "info@emarvision.com",
-    "phoneLabel": "Telepon / WhatsApp",
-    "phoneValue": "+880 1979-053767",
-    "form": {
-      "name": {
-        "label": "Nama",
-        "placeholder": "Nama Anda"
-      },
-      "company": {
-        "label": "Nama perusahaan",
-        "placeholder": "Perusahaan Anda"
-      },
-      "email": {
-        "label": "Email",
-        "placeholder": "jane@example.com"
-      },
-      "phone": {
-        "label": "Telepon / WhatsApp",
-        "placeholder": "Kode negara + nomor"
-      },
-      "interest": {
-        "label": "Apa yang Anda minati?",
-        "placeholder": "Pilih kategori"
-      },
-      "message": {
-        "label": "Pesan",
-        "placeholder": "Ceritakan tujuan atau kebutuhan Anda…"
-      },
-      "submit": "Mari bicara",
-      "terms": "Dengan mengirim, Anda menyetujui <terms>Ketentuan</terms> dan <privacy>Kebijakan Privasi</privacy> kami"
-    },
-    "copyright": "© {year} Emarvision. Hak cipta dilindungi.",
-    "crVat": "No. CR XXXXXXXXXX · No. PPN 3XXXXXXXXXXXXX3",
-    "termsLink": "Syarat & Ketentuan",
-    "privacyLink": "Privasi",
-    "refundLink": "Kebijakan pengembalian dana"
-  },
-  "Products": {
-    "items": {
-      "01": {
-        "title": "Pengembangan Aplikasi Web Kustom",
-        "description": "Aplikasi web yang dibuat khusus sesuai kebutuhan bisnis Anda."
-      },
-      "02": {
-        "title": "Pengembangan Website React & Next.js",
-        "description": "Website modern yang dirancang untuk memperkuat kehadiran digital Anda."
-      },
-      "03": {
-        "title": "Website Sekolah atau Perguruan Tinggi",
-        "description": "Website siap pakai bagi sekolah dan perguruan tinggi untuk membagikan informasi kepada siswa dan orang tua."
-      },
-      "04": {
-        "title": "Platform E-learning (WordPress)",
-        "description": "Platform pembelajaran online berbasis WordPress untuk kursus dan peserta didik."
-      },
-      "05": {
-        "title": "TempmailX — Layanan Email Sementara",
-        "description": "Layanan email sekali pakai yang menjaga kotak masuk asli Anda bebas dari spam."
-      },
-      "06": {
-        "title": "HostPro — Website Bisnis Hosting & Domain",
-        "description": "Website siap pakai bagi bisnis hosting dan domain untuk menjual layanan mereka secara online."
-      },
-      "07": {
-        "title": "ClippingPath — Situs Edit Foto & Penghapusan Latar Belakang",
-        "description": "Website layanan untuk bisnis edit foto dan penghapusan latar belakang."
-      },
-      "08": {
-        "title": "TopUp — Toko Top-Up Gem & Voucher Game",
-        "description": "Toko top-up untuk menjual gem dan voucher game secara online."
-      },
-      "09": {
-        "title": "Website Klinik Fisioterapi",
-        "description": "Website profesional untuk klinik fisioterapi dan para pasiennya."
-      },
-      "10": {
-        "title": "XStore — Manajemen Toko",
-        "description": "Software manajemen toko untuk menjaga produk, penjualan, dan stok tetap tertata."
-      },
-      "11": {
-        "title": "Cloth Store POS — Sistem Penjualan Toko Pakaian",
-        "description": "Sistem point-of-sale yang dibuat untuk toko pakaian dan penjualan hariannya."
-      },
-      "12": {
-        "title": "Website Social Media Marketing 2.0",
-        "description": "Website bagi agensi social media marketing untuk menampilkan layanan mereka."
-      },
-      "13": {
-        "title": "TechFire — Aplikasi Manajemen Agensi & Perusahaan Software",
-        "description": "Aplikasi manajemen bagi agensi dan perusahaan software untuk menjalankan pekerjaan mereka."
-      },
-      "14": {
-        "title": "TeamHub — Chat Tim & Manajemen Kerja",
-        "description": "Chat tim dan manajemen kerja dalam satu tempat untuk staf Anda."
-      },
-      "15": {
-        "title": "KarentPay — Payment Gateway E-wallet",
-        "description": "Payment gateway untuk pembayaran e-wallet, dibuat untuk bisnis fintech."
-      },
-      "16": {
-        "title": "Monitorfly — Pemantauan Karyawan & Proyek",
-        "description": "Pantau karyawan dan proyek dengan visibilitas yang jelas atas pekerjaan harian."
-      },
-      "17": {
-        "title": "LiveChat Desk — Sistem Live Chat & Tiket",
-        "description": "Live chat dan sistem tiket untuk mendukung pelanggan Anda."
-      },
-      "18": {
-        "title": "News Theme 1.0 — Portal Berita PHP",
-        "description": "Tema portal berita PHP untuk menerbitkan dan mengelola artikel."
-      },
-      "19": {
-        "title": "Newsroom AI — Portal Berita dengan Fitur AI",
-        "description": "Portal berita dengan fitur AI bawaan untuk mempercepat penerbitan."
-      },
-      "20": {
-        "title": "VisaCheck — Platform Pemrosesan Visa & Dokumen Perjalanan",
-        "description": "Platform untuk memproses pengajuan visa dan dokumen perjalanan."
-      },
-      "21": {
-        "title": "Konsultasi Conversion Rate Optimization",
-        "description": "Saran ahli agar lebih banyak pengunjung Anda menjadi pelanggan."
-      },
-      "22": {
-        "title": "Keamanan E-commerce & Kepatuhan PCI DSS",
-        "description": "Amankan toko online Anda dan bersiap untuk kepatuhan PCI DSS."
-      },
-      "23": {
-        "title": "Pengaturan & Optimasi Toko Online",
-        "description": "Siapkan toko online Anda dan optimalkan untuk kinerja dan penjualan yang lebih baik."
-      },
-      "24": {
-        "title": "Desain Keamanan & Kontrol Akses Data Center",
-        "description": "Perancangan keamanan fisik dan kontrol akses untuk data center."
-      },
-      "25": {
-        "title": "Konsultasi Strategi & Migrasi Shared Hosting",
-        "description": "Rencanakan strategi shared hosting Anda dan beralih dengan lancar."
-      },
-      "26": {
-        "title": "Audit Daya, Pendinginan & Efisiensi Data Center",
-        "description": "Audit daya, pendinginan, dan efisiensi di data center Anda."
-      },
-      "27": {
-        "title": "Konsultasi Desain & Pembangunan Data Center",
-        "description": "Konsultasi untuk merancang dan membangun data center."
-      },
-      "28": {
-        "title": "Manajemen Microsoft 365 & Google Workspace",
-        "description": "Pengaturan dan pengelolaan harian Microsoft 365 dan Google Workspace."
-      },
-      "29": {
-        "title": "Layanan Backup & Disaster Recovery",
-        "description": "Layanan backup dan pemulihan agar bisnis Anda tetap berjalan setelah gangguan."
-      },
-      "30": {
-        "title": "Pemantauan & Pemeliharaan Sistem",
-        "description": "Pemantauan dan pemeliharaan sistem berkelanjutan untuk mendeteksi masalah sejak dini."
-      },
-      "31": {
-        "title": "Dukungan IT Jarak Jauh & Helpdesk 24/7",
-        "description": "Dukungan IT jarak jauh dan helpdesk yang tersedia sepanjang waktu."
-      },
-      "32": {
-        "title": "Virtual Tech Director per Jam (vCIO/vCTO)",
-        "description": "Sewa CIO atau CTO virtual per jam untuk kepemimpinan teknologi."
-      },
-      "33": {
-        "title": "Perencanaan Business Continuity & Disaster Recovery",
-        "description": "Rencanakan cara menjaga bisnis Anda tetap berjalan dan pulih dengan cepat dari bencana."
-      },
-      "34": {
-        "title": "Kesiapan Kepatuhan Standar Keamanan Siber",
-        "description": "Bersiaplah memenuhi standar keamanan siber dan persyaratan kepatuhan."
-      },
-      "35": {
-        "title": "Konsultasi Migrasi Cloud & Arsitektur",
-        "description": "Panduan untuk bermigrasi ke cloud dan merancang arsitektur yang tepat."
-      },
-      "36": {
-        "title": "Konsultasi Strategi IT & Transformasi Digital",
-        "description": "Konsultasi strategi IT dan transformasi digital untuk bisnis Anda."
-      },
-      "37": {
-        "title": "Pelatihan Kesadaran Keamanan",
-        "description": "Pelatihan yang membantu tim Anda mengenali dan menghindari ancaman keamanan."
-      },
-      "38": {
-        "title": "Layanan Manajemen Kerentanan",
-        "description": "Layanan untuk menemukan, melacak, dan memperbaiki kelemahan keamanan pada sistem Anda."
-      },
-      "39": {
-        "title": "Manajemen Firewall & Keamanan Jaringan",
-        "description": "Pengelolaan firewall dan keamanan jaringan untuk bisnis Anda."
-      },
-      "40": {
-        "title": "Keamanan Endpoint Terkelola (EDR/MDR)",
-        "description": "Perlindungan terkelola untuk perangkat Anda dengan endpoint detection and response."
-      },
-      "41": {
-        "title": "Security Operations Center Terkelola 24/7",
-        "description": "Security operations center terkelola yang memantau sistem Anda sepanjang waktu."
-      },
-      "42": {
-        "title": "Latihan Phishing & Social Engineering",
-        "description": "Uji tim Anda dengan latihan phishing dan social engineering yang realistis."
-      },
-      "43": {
-        "title": "Penilaian Keamanan API",
-        "description": "Temukan kelemahan keamanan pada API Anda sebelum penyerang menemukannya."
-      },
-      "44": {
-        "title": "Penilaian Keamanan Cloud",
-        "description": "Tinjau konfigurasi cloud Anda untuk menemukan risiko dan celah keamanan."
-      },
-      "45": {
-        "title": "Penetration Test Jaringan & Infrastruktur",
-        "description": "Penetration testing untuk jaringan dan infrastruktur Anda."
-      },
-      "46": {
-        "title": "Penetration Test Aplikasi Mobile",
-        "description": "Penetration testing untuk menemukan kelemahan keamanan pada aplikasi mobile Anda."
-      },
-      "47": {
-        "title": "Penetration Test Aplikasi Web",
-        "description": "Nilai aplikasi web Anda dan identifikasi kelemahan keamanannya."
-      },
-      "48": {
-        "title": "Integrasi Stripe",
-        "description": "Terima pembayaran online dengan mengintegrasikan Stripe ke platform Anda."
-      },
-      "49": {
-        "title": "Integrasi Mamo Pay (UEA)",
-        "description": "Integrasikan Mamo Pay untuk menerima pembayaran di Uni Emirat Arab."
-      },
-      "50": {
-        "title": "Integrasi Mastercard MPGS",
-        "description": "Hubungkan platform Anda ke Mastercard Payment Gateway Services (MPGS)."
-      },
-      "51": {
-        "title": "Integrasi CyberSource",
-        "description": "Integrasikan platform pembayaran CyberSource ke website Anda."
-      },
-      "52": {
-        "title": "QR & Barcode Master — Aplikasi Android",
-        "description": "Aplikasi Android untuk memindai dan membuat kode QR serta barcode."
-      },
-      "53": {
-        "title": "Multi Calendar — Aplikasi Android",
-        "description": "Aplikasi kalender Android yang mendukung berbagai kalender."
-      },
-      "54": {
-        "title": "Bhara Khujun — Marketplace Sewa Rumah & Properti",
-        "description": "Marketplace untuk mencari dan mencantumkan rumah serta properti untuk disewakan."
-      },
-      "55": {
-        "title": "Scan2PC — Pemindai Barcode Ponsel & Penerima di Komputer",
-        "description": "Ubah ponsel Anda menjadi pemindai barcode yang mengirim hasil pindai ke komputer Anda."
-      },
-      "56": {
-        "title": "ChatCooker — Platform Chat AI",
-        "description": "Platform chat berbasis AI untuk percakapan dan bantuan."
-      },
-      "57": {
-        "title": "Inventory Manager — Sistem Inventaris Laravel",
-        "description": "Sistem inventaris berbasis Laravel untuk melacak stok dan produk Anda."
-      },
-      "58": {
-        "title": "BlackWolf — Toko Online PHP & Aplikasi Admin Android",
-        "description": "Toko online PHP dengan aplikasi admin Android untuk mengelolanya."
-      },
-      "59": {
-        "title": "Payment Gateway CyberSource untuk WooCommerce",
-        "description": "Terima pembayaran di toko WooCommerce Anda dengan gateway CyberSource."
-      },
-      "60": {
-        "title": "My Wallet — Aplikasi Keuangan Pribadi Offline",
-        "description": "Aplikasi keuangan pribadi yang berfungsi offline untuk mencatat uang Anda."
-      },
-      "61": {
-        "title": "AI Keyboard Pro — Keyboard Android",
-        "description": "Keyboard Android dengan bantuan menulis berbasis AI."
-      },
-      "62": {
-        "title": "ReviewX — Platform Micro-Task & Ulasan",
-        "description": "Platform tempat pengguna menyelesaikan micro-task dan menulis ulasan."
-      },
-      "63": {
-        "title": "Orbit — File Manager Berbasis Browser",
-        "description": "File manager yang berjalan langsung di browser Anda."
-      },
-      "64": {
-        "title": "CryptoX — Platform Trading Kripto",
-        "description": "Platform trading kripto untuk membeli, menjual, dan melacak aset."
-      },
-      "65": {
-        "title": "Barakah Markets — Marketplace Multi-Vendor",
-        "description": "Marketplace multi-vendor tempat banyak penjual dapat berjualan dalam satu toko."
-      },
-      "66": {
-        "title": "Bhumi Bonton — Aplikasi Perhitungan Bagian Tanah",
-        "description": "Aplikasi untuk menghitung dan melacak bagian kepemilikan tanah."
-      },
-      "67": {
-        "title": "Layanan Publikasi Aplikasi di App Store & Google Play",
-        "description": "Publikasikan aplikasi Anda di App Store dan Google Play."
-      },
-      "68": {
-        "title": "Pengujian & Peningkatan Kecepatan Situs Laravel",
-        "description": "Uji kecepatan situs Laravel Anda dan tingkatkan kinerjanya."
-      },
-      "69": {
-        "title": "Integrasi Payment Gateway — mada, Apple Pay, Tabby & STC Pay",
-        "description": "Hubungkan platform Anda dengan mada, Apple Pay, Tabby, dan STC Pay."
-      },
-      "70": {
-        "title": "Integrasi ZATCA Fase 2 & Fatoora",
-        "description": "Persyaratan penagihan dan integrasi yang berfokus pada Arab Saudi."
-      },
-      "71": {
-        "title": "Mawaeed — Sistem Booking WordPress",
-        "description": "Sistem booking WordPress untuk janji temu dan reservasi."
-      },
-      "72": {
-        "title": "Atelier — Situs Portofolio Next.js",
-        "description": "Situs portofolio Next.js untuk menampilkan karya Anda."
-      },
-      "73": {
-        "title": "LaunchDeck — 12 Template Landing Page",
-        "description": "12 template landing page untuk meluncurkan kampanye Anda lebih cepat."
-      },
-      "74": {
-        "title": "PulseFit — Aplikasi Kebugaran Android & Wear OS",
-        "description": "Aplikasi kebugaran untuk Android dan Wear OS."
-      },
-      "75": {
-        "title": "Tawsil — Paket Aplikasi Pengiriman Flutter",
-        "description": "Paket aplikasi Flutter untuk bisnis pengiriman."
-      },
-      "76": {
-        "title": "Rassid POS — Sistem Penjualan Android Offline",
-        "description": "Sistem penjualan Android offline untuk toko."
-      },
-      "77": {
-        "title": "TenantKit — Template SaaS Multi-Tenant Laravel",
-        "description": "Template SaaS multi-tenant Laravel untuk meluncurkan layanan software Anda sendiri."
-      },
-      "78": {
-        "title": "Souq — Toko Multi-Vendor Laravel",
-        "description": "Toko multi-vendor Laravel untuk menjalankan marketplace online."
-      },
-      "79": {
-        "title": "Gateway Meta Pixel & Conversions API untuk WooCommerce",
-        "description": "Hubungkan Meta Pixel dan Conversions API ke toko WooCommerce Anda."
-      },
-      "80": {
-        "title": "Paket WhatsApp Cloud API",
-        "description": "Paket untuk menghubungkan bisnis Anda ke WhatsApp Cloud API."
-      },
-      "81": {
-        "title": "Engine E-Invoicing ZATCA Fase 2 untuk Laravel",
-        "description": "Engine e-invoicing untuk Laravel yang mengikuti ZATCA Fase 2."
-      },
-      "82": {
-        "title": "Sistem Manajemen Properti Emarvision",
-        "description": "Sistem manajemen properti yang dibuat oleh Emarvision."
-      },
-      "83": {
-        "title": "Pengaturan TURN Server di DigitalOcean",
-        "description": "Siapkan TURN server di DigitalOcean untuk panggilan real-time."
-      },
-      "84": {
-        "title": "WebViewPro — Aplikasi Android WebView dengan Enkripsi C++",
-        "description": "Aplikasi Android WebView dengan enkripsi C++."
-      },
-      "85": {
-        "title": "Pilot Chat — Solusi Pesan & Panggilan Real-Time",
-        "description": "Solusi pesan dan panggilan real-time."
-      },
-      "86": {
-        "title": "SwiftPOS PHP — Software Ritel & E-commerce",
-        "description": "Software ritel dan e-commerce berbasis PHP untuk menjalankan bisnis Anda."
-      },
-      "87": {
-        "title": "OmniSync Pro — Toko Laravel & ERP POS Android",
-        "description": "Toko Laravel dengan aplikasi POS Android dan fitur ERP."
-      },
-      "88": {
-        "title": "Engine E-commerce & POS All-in-One",
-        "description": "Engine all-in-one untuk e-commerce dan point-of-sale."
-      }
-    }
-  },
-  "Categories": {
-    "itemTypesLabel": "Jenis katalog",
-    "tabs": {
-      "products": "Produk",
-      "services": "Layanan"
-    },
-    "heading": "Temukan beragam solusi inovatif",
-    "searchPlaceholder": "Cari produk atau layanan...",
-    "searchLabel": "Cari produk dan layanan",
-    "clearSearch": "Hapus pencarian",
-    "categoriesLabel": "Kategori produk",
-    "price": "SAR {amount}",
-    "priceNote": "Harga awal akan diumumkan",
-    "requestDetails": "Minta Detail",
-    "loadMore": "Muat Solusi Lainnya",
-    "showing": "Menampilkan {shown} dari {total} solusi",
-    "noResults": "Solusi tidak ditemukan",
-    "noResultsHint": "Coba kata kunci lain atau pilih kategori."
-  }
+    "Hero":  {
+                 "badge":  "Siap ZATCA Fase 2 Â· Dibangun untuk MENA",
+                 "title":  "Setiap \u003chighlight\u003elayanan digital\u003c/highlight\u003e yang dibutuhkan bisnis Anda, dalam satu tempat.",
+                 "description":  "88 produk siap pakai dan layanan IT ahli, dari situs web dan fintech hingga keamanan siber dan hosting. Harga dalam SAR, dikirim secara digital, dukungan 24/7.",
+                 "exploreCta":  "Jelajahi solusi",
+                 "requestCta":  "Minta konsultasi"
+             },
+    "Navbar":  {
+                   "solutions":  "Solusi",
+                   "categories":  "Kategori",
+                   "howItWorks":  "Cara kerja",
+                   "faq":  "FAQ",
+                   "contact":  "Kontak",
+                   "requestConsultation":  "Minta konsultasi",
+                   "openMenu":  "Buka menu",
+                   "closeMenu":  "Tutup menu",
+                   "language":  "Ganti bahasa"
+               },
+    "Stats":  {
+                  "productsValue":  "88",
+                  "productsLabel":  "Produk \u0026 layanan digital",
+                  "areasValue":  "06",
+                  "areasLabel":  "Bidang layanan utama",
+                  "languagesValue":  "05",
+                  "languagesLabel":  "Bahasa, termasuk Arab (RTL)",
+                  "supportValue":  "24/7",
+                  "supportLabel":  "Dukungan IT enterprise"
+              },
+    "Services":  {
+                     "heading":  "Satu tempat untuk setiap kebutuhan digital.",
+                     "description":  "Dari situs web dan perdagangan hingga keamanan, fintech, dan infrastruktur. Temukan titik awal yang tepat untuk bisnis Anda.",
+                     "explore":  "Jelajahi",
+                     "items":  {
+                                   "01":  {
+                                              "title":  "Aplikasi Web, Seluler \u0026 Desktop",
+                                              "description":  "Aplikasi web, React, Next.js, WordPress; aplikasi Android, alat desktop."
+                                          },
+                                   "02":  {
+                                              "title":  "E-commerce \u0026 Ritel",
+                                              "description":  "Toko online, POS, dan marketplace multi-vendor."
+                                          },
+                                   "03":  {
+                                              "title":  "Fintech \u0026 Pembayaran",
+                                              "description":  "Gerbang pembayaran, dompet digital, dan fintech."
+                                          },
+                                   "04":  {
+                                              "title":  "Perangkat Lunak Bisnis \u0026 Tim",
+                                              "description":  "Alat tim, SaaS, dan sistem bisnis."
+                                          },
+                                   "05":  {
+                                              "title":  "Pusat Data \u0026 Hosting",
+                                              "description":  "Server, hosting cloud, pencadangan, dan infrastruktur terkelola."
+                                          },
+                                   "06":  {
+                                              "title":  "Layanan \u0026 Konsultasi IT",
+                                              "description":  "Migrasi cloud, hosting, dan infrastruktur."
+                                          },
+                                   "07":  {
+                                              "title":  "Media \u0026 Pemasaran",
+                                              "description":  "Media, pemasaran, dan optimasi berbasis AI."
+                                          },
+                                   "08":  {
+                                              "title":  "Keamanan Siber",
+                                              "description":  "Asesmen, pengujian, perlindungan, dan kepatuhan."
+                                          },
+                                   "09":  {
+                                              "title":  "Integrasi \u0026 Kepatuhan",
+                                              "description":  "Integrasi pihak ketiga, ZATCA, dan Fatoora."
+                                          }
+                               }
+                 },
+    "Consultation":  {
+                         "heading":  "Belum yakin solusi terbaik untuk kebutuhan Anda?",
+                         "description":  "Ceritakan kepada kami tentang bisnis, tujuan, atau kebutuhan teknis Anda. Tim kami dapat membantu Anda menemukan solusi yang tepat dari katalog kami.",
+                         "sideLine1":  "Mulai dengan percakapan.",
+                         "sideLine2":  "Temukan jalan ke depan yang lebih jelas.",
+                         "button":  "Bicara dengan tim kami",
+                         "steps":  {
+                                       "share":  {
+                                                     "title":  "Sampaikan kebutuhan Anda kepada tim kami.",
+                                                     "description":  "Bagikan tujuan bisnis atau kebutuhan teknis Anda."
+                                                 },
+                                       "recommend":  {
+                                                         "title":  "Dapatkan Rekomendasi yang Tepat",
+                                                         "description":  "Spesialis kami meninjau kebutuhan Anda dan menyarankan produk serta layanan yang tepat."
+                                                     },
+                                       "forward":  {
+                                                       "title":  "Melangkah Maju dengan Percaya Diri",
+                                                       "description":  "Mulai dengan rencana yang jelas, jadwal pengiriman, dan dukungan berkelanjutan."
+                                                   }
+                                   }
+                     },
+    "Solutions":  {
+                      "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
+                      "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
+                      "priceNote":  "Harga mulai dari Â· harga katalog menyusul",
+                      "cta":  "Tanya tentang solusi ini",
+                      "prev":  "Solusi sebelumnya",
+                      "next":  "Solusi berikutnya",
+                      "items":  {
+                                    "webApp":  {
+                                                   "category":  "Web \u0026 Situs Web",
+                                                   "title":  "Pengembangan Aplikasi Web Kustom",
+                                                   "description":  "Aplikasi web yang dibuat khusus sesuai kebutuhan bisnis Anda.",
+                                                   "price":  "SAR â€” 2.050"
+                                               },
+                                    "reactNext":  {
+                                                      "category":  "Web \u0026 Situs Web",
+                                                      "title":  "Pengembangan Situs Web React \u0026 Next.js",
+                                                      "description":  "Situs web modern yang dirancang untuk kehadiran digital Anda.",
+                                                      "price":  "SAR â€” 2.460"
+                                                  },
+                                    "payment":  {
+                                                    "category":  "Fintech \u0026 Pembayaran",
+                                                    "title":  "Integrasi Gerbang Pembayaran",
+                                                    "description":  "Hubungkan platform Anda dengan infrastruktur pembayaran.",
+                                                    "price":  "SAR â€” 1.840"
+                                                },
+                                    "zatca":  {
+                                                  "category":  "Integrasi \u0026 Kepatuhan",
+                                                  "title":  "Integrasi ZATCA Fase 2 \u0026 Fatoora",
+                                                  "description":  "Diskusikan kebutuhan faktur dan kepatuhan yang berfokus pada Arab Saudi.",
+                                                  "price":  "SAR â€” 2.690"
+                                              },
+                                    "pentest":  {
+                                                    "category":  "Keamanan Siber",
+                                                    "title":  "Uji Penetrasi Aplikasi Web",
+                                                    "description":  "Nilai aplikasi Anda dan identifikasi celah keamanannya.",
+                                                    "price":  "SAR â€” 2.925"
+                                                },
+                                    "managedSecurity":  {
+                                                            "category":  "Keamanan Siber",
+                                                            "title":  "Operasi Keamanan Terkelola",
+                                                            "description":  "Jelajahi pemantauan berkelanjutan dan dukungan keamanan.",
+                                                            "price":  "SAR â€” 2.090"
+                                                        }
+                                }
+                  },
+    "HowItWorks":  {
+                       "heading":  "Dari klik pertama hingga tayang dalam empat langkah mudah.",
+                       "stepLabel":  "[ LANGKAH {number} ]",
+                       "steps":  {
+                                     "choose":  {
+                                                    "title":  "Pilih solusi",
+                                                    "description":  "Jelajahi 88 produk dan layanan di enam bidang utama, atau jelaskan apa yang ingin Anda bangun."
+                                                },
+                                     "talk":  {
+                                                  "title":  "Bicara dengan ahli",
+                                                  "description":  "Dapatkan konsultasi gratis dan penawaran harga tetap dalam SAR, sesuai lingkup bisnis Anda."
+                                              },
+                                     "pay":  {
+                                                 "title":  "Bayar dengan aman",
+                                                 "description":  "Checkout dengan mada, Apple Pay, Visa, atau Mastercard, atau bagi biaya dengan Tabby."
+                                             },
+                                     "delivery":  {
+                                                      "title":  "Terima pengiriman instan",
+                                                      "description":  "Kunci lisensi, unduhan, dan faktur sesuai ZATCA masuk ke kotak masuk Anda."
+                                                  }
+                                 }
+                   },
+    "Trust":  {
+                  "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
+                  "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
+                  "secureCheckout":  "Checkout aman",
+                  "items":  {
+                                "01":  {
+                                           "title":  "Dukungan IT enterprise khusus 24/7",
+                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                       },
+                                "02":  {
+                                           "title":  "Solusi sesuai ZATCA Fase 2",
+                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                       },
+                                "03":  {
+                                           "title":  "Standar keamanan bersertifikat PCI DSS",
+                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                       },
+                                "04":  {
+                                           "title":  "Jaminan uptime SLA yang andal",
+                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                       }
+                            }
+              },
+    "Faq":  {
+                "heading":  "Pertanyaan yang sering diajukan beserta jawabannya",
+                "description":  "Semua yang perlu Anda ketahui tentang lisensi, pengiriman, dan opsi pembayaran untuk produk dan layanan digital kami.",
+                "card":  {
+                             "title":  "Masih ada pertanyaan?",
+                             "description":  "Bicara dengan tim kami lewat WhatsApp atau email, dan kami akan membantu Anda memilih solusi yang tepat.",
+                             "button":  "Chat via WhatsApp"
+                         },
+                "items":  {
+                              "sourceCode":  {
+                                                 "question":  "Apakah saya menerima kode sumber lengkap?",
+                                                 "answer":  "Ya, untuk produk yang dijual beserta kode sumber. Anda akan menerima berkas, kunci lisensi, dan catatan pengaturan melalui email segera setelah pembayaran."
+                                             },
+                              "delivery":  {
+                                               "question":  "Bagaimana lisensi dan unduhan dikirimkan?",
+                                               "answer":  "Semuanya dikirim ke kotak masuk Anda segera setelah pembayaran: kunci lisensi, tautan unduhan, dan faktur sesuai ZATCA. Jika ada yang belum diterima, tim kami akan mengirimkannya kembali."
+                                           },
+                              "payment":  {
+                                              "question":  "Metode pembayaran apa saja yang Anda terima?",
+                                              "answer":  "Anda dapat membayar dengan mada, Apple Pay, Visa, atau Mastercard, atau membagi biaya dengan Tabby. Semua pembayaran diproses melalui checkout yang aman."
+                                          },
+                              "customize":  {
+                                                "question":  "Apakah Anda bisa menyesuaikan produk untuk bisnis saya?",
+                                                "answer":  "Ya. Ceritakan tujuan bisnis dan kebutuhan teknis Anda, lalu tim kami akan meninjaunya dan mengirimkan penawaran harga tetap dalam SAR sesuai kebutuhan Anda."
+                                            },
+                              "zatca":  {
+                                            "question":  "Apakah faktur Anda sesuai dengan ZATCA?",
+                                            "answer":  "Ya. Setiap faktur yang kami terbitkan mengikuti persyaratan ZATCA, dan kami juga menyediakan integrasi ZATCA Fase 2 dan Fatoora untuk sistem Anda sendiri."
+                                        },
+                              "refund":  {
+                                             "question":  "Bagaimana kebijakan pengembalian dana Anda?",
+                                             "answer":  "Karena produk digital dikirim secara instan, pengembalian dana ditinjau kasus per kasus. Jika ada yang tidak berfungsi sesuai deskripsi, hubungi tim kami dan kami akan memperbaikinya atau mengatur pengembalian dana jika berlaku."
+                                         }
+                          }
+            },
+    "Footer":  {
+                   "badge":  "Hubungi kami",
+                   "heading":  "Mari bangun sesuatu yang kreatif bersama.",
+                   "description":  "Perangkat lunak enterprise, layanan IT, dan produk digital untuk bisnis di seluruh MENA. Harga dalam SAR, dikirim secara digital.",
+                   "social":  {
+                                  "x":  "X",
+                                  "facebook":  "Facebook",
+                                  "whatsapp":  "WhatsApp"
+                              },
+                   "links":  {
+                                 "solutions":  "Solusi",
+                                 "categories":  "Kategori",
+                                 "howItWorks":  "Cara kerja",
+                                 "faq":  "FAQ",
+                                 "contact":  "Kontak"
+                             },
+                   "emailLabel":  "Email",
+                   "emailValue":  "",
+                   "phoneLabel":  "Telepon / WhatsApp",
+                   "phoneValue":  "",
+                   "form":  {
+                                "name":  {
+                                             "label":  "Nama",
+                                             "placeholder":  "Nama Anda"
+                                         },
+                                "company":  {
+                                                "label":  "Nama perusahaan",
+                                                "placeholder":  "Perusahaan Anda"
+                                            },
+                                "email":  {
+                                              "label":  "Email",
+                                              "placeholder":  "jane@example.com"
+                                          },
+                                "phone":  {
+                                              "label":  "Telepon / WhatsApp",
+                                              "placeholder":  "Kode negara + nomor"
+                                          },
+                                "interest":  {
+                                                 "label":  "Apa yang Anda minati?",
+                                                 "placeholder":  "Pilih kategori"
+                                             },
+                                "message":  {
+                                                "label":  "Pesan",
+                                                "placeholder":  "Ceritakan tujuan atau kebutuhan Andaâ€¦"
+                                            },
+                                "submit":  "Mari bicara",
+                                "terms":  "Dengan mengirim, Anda menyetujui \u003cterms\u003eKetentuan\u003c/terms\u003e dan \u003cprivacy\u003eKebijakan Privasi\u003c/privacy\u003e kami"
+                            },
+                   "copyright":  "Â© {year} Emarvision. Hak cipta dilindungi.",
+                   "crVat":  "",
+                   "termsLink":  "Syarat \u0026 Ketentuan",
+                   "privacyLink":  "Privasi",
+                   "refundLink":  "Kebijakan pengembalian dana"
+               },
+    "Products":  {
+                     "items":  {
+                                   "01":  {
+                                              "title":  "Pengembangan Aplikasi Web Kustom",
+                                              "description":  "Aplikasi web yang dibuat khusus sesuai kebutuhan bisnis Anda."
+                                          },
+                                   "02":  {
+                                              "title":  "Pengembangan Website React \u0026 Next.js",
+                                              "description":  "Website modern yang dirancang untuk memperkuat kehadiran digital Anda."
+                                          },
+                                   "03":  {
+                                              "title":  "Website Sekolah atau Perguruan Tinggi",
+                                              "description":  "Website siap pakai bagi sekolah dan perguruan tinggi untuk membagikan informasi kepada siswa dan orang tua."
+                                          },
+                                   "04":  {
+                                              "title":  "Platform E-learning (WordPress)",
+                                              "description":  "Platform pembelajaran online berbasis WordPress untuk kursus dan peserta didik."
+                                          },
+                                   "05":  {
+                                              "title":  "TempmailX â€” Layanan Email Sementara",
+                                              "description":  "Layanan email sekali pakai yang menjaga kotak masuk asli Anda bebas dari spam."
+                                          },
+                                   "06":  {
+                                              "title":  "HostPro â€” Website Bisnis Hosting \u0026 Domain",
+                                              "description":  "Website siap pakai bagi bisnis hosting dan domain untuk menjual layanan mereka secara online."
+                                          },
+                                   "07":  {
+                                              "title":  "ClippingPath â€” Situs Edit Foto \u0026 Penghapusan Latar Belakang",
+                                              "description":  "Website layanan untuk bisnis edit foto dan penghapusan latar belakang."
+                                          },
+                                   "08":  {
+                                              "title":  "TopUp â€” Toko Top-Up Gem \u0026 Voucher Game",
+                                              "description":  "Toko top-up untuk menjual gem dan voucher game secara online."
+                                          },
+                                   "09":  {
+                                              "title":  "Website Klinik Fisioterapi",
+                                              "description":  "Website profesional untuk klinik fisioterapi dan para pasiennya."
+                                          },
+                                   "10":  {
+                                              "title":  "XStore â€” Manajemen Toko",
+                                              "description":  "Software manajemen toko untuk menjaga produk, penjualan, dan stok tetap tertata."
+                                          },
+                                   "11":  {
+                                              "title":  "Cloth Store POS â€” Sistem Penjualan Toko Pakaian",
+                                              "description":  "Sistem point-of-sale yang dibuat untuk toko pakaian dan penjualan hariannya."
+                                          },
+                                   "12":  {
+                                              "title":  "Website Social Media Marketing 2.0",
+                                              "description":  "Website bagi agensi social media marketing untuk menampilkan layanan mereka."
+                                          },
+                                   "13":  {
+                                              "title":  "TechFire â€” Aplikasi Manajemen Agensi \u0026 Perusahaan Software",
+                                              "description":  "Aplikasi manajemen bagi agensi dan perusahaan software untuk menjalankan pekerjaan mereka."
+                                          },
+                                   "14":  {
+                                              "title":  "TeamHub â€” Chat Tim \u0026 Manajemen Kerja",
+                                              "description":  "Chat tim dan manajemen kerja dalam satu tempat untuk staf Anda."
+                                          },
+                                   "15":  {
+                                              "title":  "KarentPay â€” Payment Gateway E-wallet",
+                                              "description":  "Payment gateway untuk pembayaran e-wallet, dibuat untuk bisnis fintech."
+                                          },
+                                   "16":  {
+                                              "title":  "Monitorfly â€” Pemantauan Karyawan \u0026 Proyek",
+                                              "description":  "Pantau karyawan dan proyek dengan visibilitas yang jelas atas pekerjaan harian."
+                                          },
+                                   "17":  {
+                                              "title":  "LiveChat Desk â€” Sistem Live Chat \u0026 Tiket",
+                                              "description":  "Live chat dan sistem tiket untuk mendukung pelanggan Anda."
+                                          },
+                                   "18":  {
+                                              "title":  "News Theme 1.0 â€” Portal Berita PHP",
+                                              "description":  "Tema portal berita PHP untuk menerbitkan dan mengelola artikel."
+                                          },
+                                   "19":  {
+                                              "title":  "Newsroom AI â€” Portal Berita dengan Fitur AI",
+                                              "description":  "Portal berita dengan fitur AI bawaan untuk mempercepat penerbitan."
+                                          },
+                                   "20":  {
+                                              "title":  "VisaCheck â€” Platform Pemrosesan Visa \u0026 Dokumen Perjalanan",
+                                              "description":  "Platform untuk memproses pengajuan visa dan dokumen perjalanan."
+                                          },
+                                   "21":  {
+                                              "title":  "Konsultasi Conversion Rate Optimization",
+                                              "description":  "Saran ahli agar lebih banyak pengunjung Anda menjadi pelanggan."
+                                          },
+                                   "22":  {
+                                              "title":  "Keamanan E-commerce \u0026 Kepatuhan PCI DSS",
+                                              "description":  "Amankan toko online Anda dan bersiap untuk kepatuhan PCI DSS."
+                                          },
+                                   "23":  {
+                                              "title":  "Pengaturan \u0026 Optimasi Toko Online",
+                                              "description":  "Siapkan toko online Anda dan optimalkan untuk kinerja dan penjualan yang lebih baik."
+                                          },
+                                   "24":  {
+                                              "title":  "Desain Keamanan \u0026 Kontrol Akses Data Center",
+                                              "description":  "Perancangan keamanan fisik dan kontrol akses untuk data center."
+                                          },
+                                   "25":  {
+                                              "title":  "Konsultasi Strategi \u0026 Migrasi Shared Hosting",
+                                              "description":  "Rencanakan strategi shared hosting Anda dan beralih dengan lancar."
+                                          },
+                                   "26":  {
+                                              "title":  "Audit Daya, Pendinginan \u0026 Efisiensi Data Center",
+                                              "description":  "Audit daya, pendinginan, dan efisiensi di data center Anda."
+                                          },
+                                   "27":  {
+                                              "title":  "Konsultasi Desain \u0026 Pembangunan Data Center",
+                                              "description":  "Konsultasi untuk merancang dan membangun data center."
+                                          },
+                                   "28":  {
+                                              "title":  "Manajemen Microsoft 365 \u0026 Google Workspace",
+                                              "description":  "Pengaturan dan pengelolaan harian Microsoft 365 dan Google Workspace."
+                                          },
+                                   "29":  {
+                                              "title":  "Layanan Backup \u0026 Disaster Recovery",
+                                              "description":  "Layanan backup dan pemulihan agar bisnis Anda tetap berjalan setelah gangguan."
+                                          },
+                                   "30":  {
+                                              "title":  "Pemantauan \u0026 Pemeliharaan Sistem",
+                                              "description":  "Pemantauan dan pemeliharaan sistem berkelanjutan untuk mendeteksi masalah sejak dini."
+                                          },
+                                   "31":  {
+                                              "title":  "Dukungan IT Jarak Jauh \u0026 Helpdesk 24/7",
+                                              "description":  "Dukungan IT jarak jauh dan helpdesk yang tersedia sepanjang waktu."
+                                          },
+                                   "32":  {
+                                              "title":  "Virtual Tech Director per Jam (vCIO/vCTO)",
+                                              "description":  "Sewa CIO atau CTO virtual per jam untuk kepemimpinan teknologi."
+                                          },
+                                   "33":  {
+                                              "title":  "Perencanaan Business Continuity \u0026 Disaster Recovery",
+                                              "description":  "Rencanakan cara menjaga bisnis Anda tetap berjalan dan pulih dengan cepat dari bencana."
+                                          },
+                                   "34":  {
+                                              "title":  "Kesiapan Kepatuhan Standar Keamanan Siber",
+                                              "description":  "Bersiaplah memenuhi standar keamanan siber dan persyaratan kepatuhan."
+                                          },
+                                   "35":  {
+                                              "title":  "Konsultasi Migrasi Cloud \u0026 Arsitektur",
+                                              "description":  "Panduan untuk bermigrasi ke cloud dan merancang arsitektur yang tepat."
+                                          },
+                                   "36":  {
+                                              "title":  "Konsultasi Strategi IT \u0026 Transformasi Digital",
+                                              "description":  "Konsultasi strategi IT dan transformasi digital untuk bisnis Anda."
+                                          },
+                                   "37":  {
+                                              "title":  "Pelatihan Kesadaran Keamanan",
+                                              "description":  "Pelatihan yang membantu tim Anda mengenali dan menghindari ancaman keamanan."
+                                          },
+                                   "38":  {
+                                              "title":  "Layanan Manajemen Kerentanan",
+                                              "description":  "Layanan untuk menemukan, melacak, dan memperbaiki kelemahan keamanan pada sistem Anda."
+                                          },
+                                   "39":  {
+                                              "title":  "Manajemen Firewall \u0026 Keamanan Jaringan",
+                                              "description":  "Pengelolaan firewall dan keamanan jaringan untuk bisnis Anda."
+                                          },
+                                   "40":  {
+                                              "title":  "Keamanan Endpoint Terkelola (EDR/MDR)",
+                                              "description":  "Perlindungan terkelola untuk perangkat Anda dengan endpoint detection and response."
+                                          },
+                                   "41":  {
+                                              "title":  "Security Operations Center Terkelola 24/7",
+                                              "description":  "Security operations center terkelola yang memantau sistem Anda sepanjang waktu."
+                                          },
+                                   "42":  {
+                                              "title":  "Latihan Phishing \u0026 Social Engineering",
+                                              "description":  "Uji tim Anda dengan latihan phishing dan social engineering yang realistis."
+                                          },
+                                   "43":  {
+                                              "title":  "Penilaian Keamanan API",
+                                              "description":  "Temukan kelemahan keamanan pada API Anda sebelum penyerang menemukannya."
+                                          },
+                                   "44":  {
+                                              "title":  "Penilaian Keamanan Cloud",
+                                              "description":  "Tinjau konfigurasi cloud Anda untuk menemukan risiko dan celah keamanan."
+                                          },
+                                   "45":  {
+                                              "title":  "Penetration Test Jaringan \u0026 Infrastruktur",
+                                              "description":  "Penetration testing untuk jaringan dan infrastruktur Anda."
+                                          },
+                                   "46":  {
+                                              "title":  "Penetration Test Aplikasi Mobile",
+                                              "description":  "Penetration testing untuk menemukan kelemahan keamanan pada aplikasi mobile Anda."
+                                          },
+                                   "47":  {
+                                              "title":  "Penetration Test Aplikasi Web",
+                                              "description":  "Nilai aplikasi web Anda dan identifikasi kelemahan keamanannya."
+                                          },
+                                   "48":  {
+                                              "title":  "Integrasi Stripe",
+                                              "description":  "Terima pembayaran online dengan mengintegrasikan Stripe ke platform Anda."
+                                          },
+                                   "49":  {
+                                              "title":  "Integrasi Mamo Pay (UEA)",
+                                              "description":  "Integrasikan Mamo Pay untuk menerima pembayaran di Uni Emirat Arab."
+                                          },
+                                   "50":  {
+                                              "title":  "Integrasi Mastercard MPGS",
+                                              "description":  "Hubungkan platform Anda ke Mastercard Payment Gateway Services (MPGS)."
+                                          },
+                                   "51":  {
+                                              "title":  "Integrasi CyberSource",
+                                              "description":  "Integrasikan platform pembayaran CyberSource ke website Anda."
+                                          },
+                                   "52":  {
+                                              "title":  "QR \u0026 Barcode Master â€” Aplikasi Android",
+                                              "description":  "Aplikasi Android untuk memindai dan membuat kode QR serta barcode."
+                                          },
+                                   "53":  {
+                                              "title":  "Multi Calendar â€” Aplikasi Android",
+                                              "description":  "Aplikasi kalender Android yang mendukung berbagai kalender."
+                                          },
+                                   "54":  {
+                                              "title":  "Bhara Khujun â€” Marketplace Sewa Rumah \u0026 Properti",
+                                              "description":  "Marketplace untuk mencari dan mencantumkan rumah serta properti untuk disewakan."
+                                          },
+                                   "55":  {
+                                              "title":  "Scan2PC â€” Pemindai Barcode Ponsel \u0026 Penerima di Komputer",
+                                              "description":  "Ubah ponsel Anda menjadi pemindai barcode yang mengirim hasil pindai ke komputer Anda."
+                                          },
+                                   "56":  {
+                                              "title":  "ChatCooker â€” Platform Chat AI",
+                                              "description":  "Platform chat berbasis AI untuk percakapan dan bantuan."
+                                          },
+                                   "57":  {
+                                              "title":  "Inventory Manager â€” Sistem Inventaris Laravel",
+                                              "description":  "Sistem inventaris berbasis Laravel untuk melacak stok dan produk Anda."
+                                          },
+                                   "58":  {
+                                              "title":  "BlackWolf â€” Toko Online PHP \u0026 Aplikasi Admin Android",
+                                              "description":  "Toko online PHP dengan aplikasi admin Android untuk mengelolanya."
+                                          },
+                                   "59":  {
+                                              "title":  "Payment Gateway CyberSource untuk WooCommerce",
+                                              "description":  "Terima pembayaran di toko WooCommerce Anda dengan gateway CyberSource."
+                                          },
+                                   "60":  {
+                                              "title":  "My Wallet â€” Aplikasi Keuangan Pribadi Offline",
+                                              "description":  "Aplikasi keuangan pribadi yang berfungsi offline untuk mencatat uang Anda."
+                                          },
+                                   "61":  {
+                                              "title":  "AI Keyboard Pro â€” Keyboard Android",
+                                              "description":  "Keyboard Android dengan bantuan menulis berbasis AI."
+                                          },
+                                   "62":  {
+                                              "title":  "ReviewX â€” Platform Micro-Task \u0026 Ulasan",
+                                              "description":  "Platform tempat pengguna menyelesaikan micro-task dan menulis ulasan."
+                                          },
+                                   "63":  {
+                                              "title":  "Orbit â€” File Manager Berbasis Browser",
+                                              "description":  "File manager yang berjalan langsung di browser Anda."
+                                          },
+                                   "64":  {
+                                              "title":  "CryptoX â€” Platform Trading Kripto",
+                                              "description":  "Platform trading kripto untuk membeli, menjual, dan melacak aset."
+                                          },
+                                   "65":  {
+                                              "title":  "Barakah Markets â€” Marketplace Multi-Vendor",
+                                              "description":  "Marketplace multi-vendor tempat banyak penjual dapat berjualan dalam satu toko."
+                                          },
+                                   "66":  {
+                                              "title":  "Bhumi Bonton â€” Aplikasi Perhitungan Bagian Tanah",
+                                              "description":  "Aplikasi untuk menghitung dan melacak bagian kepemilikan tanah."
+                                          },
+                                   "67":  {
+                                              "title":  "Layanan Publikasi Aplikasi di App Store \u0026 Google Play",
+                                              "description":  "Publikasikan aplikasi Anda di App Store dan Google Play."
+                                          },
+                                   "68":  {
+                                              "title":  "Pengujian \u0026 Peningkatan Kecepatan Situs Laravel",
+                                              "description":  "Uji kecepatan situs Laravel Anda dan tingkatkan kinerjanya."
+                                          },
+                                   "69":  {
+                                              "title":  "Integrasi Payment Gateway â€” mada, Apple Pay, Tabby \u0026 STC Pay",
+                                              "description":  "Hubungkan platform Anda dengan mada, Apple Pay, Tabby, dan STC Pay."
+                                          },
+                                   "70":  {
+                                              "title":  "Integrasi ZATCA Fase 2 \u0026 Fatoora",
+                                              "description":  "Persyaratan penagihan dan integrasi yang berfokus pada Arab Saudi."
+                                          },
+                                   "71":  {
+                                              "title":  "Mawaeed â€” Sistem Booking WordPress",
+                                              "description":  "Sistem booking WordPress untuk janji temu dan reservasi."
+                                          },
+                                   "72":  {
+                                              "title":  "Atelier â€” Situs Portofolio Next.js",
+                                              "description":  "Situs portofolio Next.js untuk menampilkan karya Anda."
+                                          },
+                                   "73":  {
+                                              "title":  "LaunchDeck â€” 12 Template Landing Page",
+                                              "description":  "12 template landing page untuk meluncurkan kampanye Anda lebih cepat."
+                                          },
+                                   "74":  {
+                                              "title":  "PulseFit â€” Aplikasi Kebugaran Android \u0026 Wear OS",
+                                              "description":  "Aplikasi kebugaran untuk Android dan Wear OS."
+                                          },
+                                   "75":  {
+                                              "title":  "Tawsil â€” Paket Aplikasi Pengiriman Flutter",
+                                              "description":  "Paket aplikasi Flutter untuk bisnis pengiriman."
+                                          },
+                                   "76":  {
+                                              "title":  "Rassid POS â€” Sistem Penjualan Android Offline",
+                                              "description":  "Sistem penjualan Android offline untuk toko."
+                                          },
+                                   "77":  {
+                                              "title":  "TenantKit â€” Template SaaS Multi-Tenant Laravel",
+                                              "description":  "Template SaaS multi-tenant Laravel untuk meluncurkan layanan software Anda sendiri."
+                                          },
+                                   "78":  {
+                                              "title":  "Souq â€” Toko Multi-Vendor Laravel",
+                                              "description":  "Toko multi-vendor Laravel untuk menjalankan marketplace online."
+                                          },
+                                   "79":  {
+                                              "title":  "Gateway Meta Pixel \u0026 Conversions API untuk WooCommerce",
+                                              "description":  "Hubungkan Meta Pixel dan Conversions API ke toko WooCommerce Anda."
+                                          },
+                                   "80":  {
+                                              "title":  "Paket WhatsApp Cloud API",
+                                              "description":  "Paket untuk menghubungkan bisnis Anda ke WhatsApp Cloud API."
+                                          },
+                                   "81":  {
+                                              "title":  "Engine E-Invoicing ZATCA Fase 2 untuk Laravel",
+                                              "description":  "Engine e-invoicing untuk Laravel yang mengikuti ZATCA Fase 2."
+                                          },
+                                   "82":  {
+                                              "title":  "Sistem Manajemen Properti Emarvision",
+                                              "description":  "Sistem manajemen properti yang dibuat oleh Emarvision."
+                                          },
+                                   "83":  {
+                                              "title":  "Pengaturan TURN Server di DigitalOcean",
+                                              "description":  "Siapkan TURN server di DigitalOcean untuk panggilan real-time."
+                                          },
+                                   "84":  {
+                                              "title":  "WebViewPro â€” Aplikasi Android WebView dengan Enkripsi C++",
+                                              "description":  "Aplikasi Android WebView dengan enkripsi C++."
+                                          },
+                                   "85":  {
+                                              "title":  "Pilot Chat â€” Solusi Pesan \u0026 Panggilan Real-Time",
+                                              "description":  "Solusi pesan dan panggilan real-time."
+                                          },
+                                   "86":  {
+                                              "title":  "SwiftPOS PHP â€” Software Ritel \u0026 E-commerce",
+                                              "description":  "Software ritel dan e-commerce berbasis PHP untuk menjalankan bisnis Anda."
+                                          },
+                                   "87":  {
+                                              "title":  "OmniSync Pro â€” Toko Laravel \u0026 ERP POS Android",
+                                              "description":  "Toko Laravel dengan aplikasi POS Android dan fitur ERP."
+                                          },
+                                   "88":  {
+                                              "title":  "Engine E-commerce \u0026 POS All-in-One",
+                                              "description":  "Engine all-in-one untuk e-commerce dan point-of-sale."
+                                          }
+                               }
+                 },
+    "Categories":  {
+                       "itemTypesLabel":  "Jenis katalog",
+                       "tabs":  {
+                                    "products":  "Produk",
+                                    "services":  "Layanan"
+                                },
+                       "heading":  "Temukan beragam solusi inovatif",
+                       "searchPlaceholder":  "Cari produk atau layanan...",
+                       "searchLabel":  "Cari produk dan layanan",
+                       "clearSearch":  "Hapus pencarian",
+                       "categoriesLabel":  "Kategori produk",
+                       "price":  "SAR {amount}",
+                       "priceNote":  "",
+                       "fromPrice":  "Mulai dari",
+                       "contactPrice":  "Hubungi untuk harga",
+                       "requestDetails":  "Minta Detail",
+                       "viewDetails":  "Lihat Detail",
+                       "loadMore":  "Muat Solusi Lainnya",
+                       "showing":  "Menampilkan {shown} dari {total} solusi",
+                       "noResults":  "Solusi tidak ditemukan",
+                       "noResultsHint":  "Coba kata kunci lain atau pilih kategori."
+                   },
+    "ServiceDetail":  {
+                          "description":  "Deskripsi",
+                          "faqs":  "Pertanyaan umum",
+                          "documents":  "Dokumen yang diperlukan",
+                          "pricing":  "Harga",
+                          "contactPrice":  "Hubungi untuk harga",
+                          "requestDetails":  "Minta detail",
+                          "loading":  "Memuat layanan",
+                          "notFound":  "Layanan tidak ditemukan",
+                          "package":  "Paket",
+                          "required":  "Wajib",
+                          "optional":  "Opsional"
+                      }
 }

@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 
-// Replace this with your real WhatsApp link, e.g. https://wa.me/8801XXXXXXXXX
-const WHATSAPP_URL = "https://wa.me/8801979053767";
 
 // Each question reads its text from messages: Faq.items.<key>.question / .answer
 const items = [
@@ -42,6 +41,8 @@ function ToggleIcon({ src }) {
 
 export default function Faq() {
   const t = useTranslations("Faq");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+  useEffect(() => { fetch("/api/company").then((r) => r.json()).then((c) => setWhatsappUrl(c.whatsapp ? `https://wa.me/${c.whatsapp.replace(/\D/g, "")}` : "")).catch(() => {}); }, []);
   // Index of the open question. null = all closed. The first one starts open.
   const [openIndex, setOpenIndex] = useState(0);
 
@@ -145,8 +146,8 @@ export default function Faq() {
               {t("card.description")}
             </p>
 
-            <a
-              href={WHATSAPP_URL}
+            {whatsappUrl && <a
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="group mt-6 inline-flex items-center justify-center gap-2.5 rounded-full bg-brand px-6 py-3 text-base leading-[26px] font-normal text-white transition-[filter,box-shadow,scale] duration-300 hover:shadow-[0_0_28px_rgba(99,62,233,0.55)] hover:brightness-110 active:scale-[0.97] max-lg:w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light"
@@ -160,7 +161,7 @@ export default function Faq() {
                 aria-hidden="true"
                 className="transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
               />
-            </a>
+            </a>}
           </div>
         </div>
       </div>
