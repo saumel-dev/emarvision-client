@@ -1,6 +1,6 @@
 {
     "Hero":  {
-                 "badge":  "Siap ZATCA Fase 2 Â· Dibangun untuk MENA",
+                 "badge":  "Siap ZATCA Fase 2 · Dibangun untuk MENA",
                  "title":  "Setiap \u003chighlight\u003elayanan digital\u003c/highlight\u003e yang dibutuhkan bisnis Anda, dalam satu tempat.",
                  "description":  "88 produk siap pakai dan layanan IT ahli, dari situs web dan fintech hingga keamanan siber dan hosting. Harga dalam SAR, dikirim secara digital, dukungan 24/7.",
                  "exploreCta":  "Jelajahi solusi",
@@ -94,7 +94,7 @@
     "Solutions":  {
                       "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
                       "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
-                      "priceNote":  "Harga mulai dari Â· harga katalog menyusul",
+                      "priceNote":  "Harga mulai dari · harga katalog menyusul",
                       "cta":  "Tanya tentang solusi ini",
                       "prev":  "Solusi sebelumnya",
                       "next":  "Solusi berikutnya",
@@ -103,37 +103,37 @@
                                                    "category":  "Web \u0026 Situs Web",
                                                    "title":  "Pengembangan Aplikasi Web Kustom",
                                                    "description":  "Aplikasi web yang dibuat khusus sesuai kebutuhan bisnis Anda.",
-                                                   "price":  "SAR â€” 2.050"
+                                                   "price":  "SAR — 2.050"
                                                },
                                     "reactNext":  {
                                                       "category":  "Web \u0026 Situs Web",
                                                       "title":  "Pengembangan Situs Web React \u0026 Next.js",
                                                       "description":  "Situs web modern yang dirancang untuk kehadiran digital Anda.",
-                                                      "price":  "SAR â€” 2.460"
+                                                      "price":  "SAR — 2.460"
                                                   },
                                     "payment":  {
                                                     "category":  "Fintech \u0026 Pembayaran",
                                                     "title":  "Integrasi Gerbang Pembayaran",
                                                     "description":  "Hubungkan platform Anda dengan infrastruktur pembayaran.",
-                                                    "price":  "SAR â€” 1.840"
+                                                    "price":  "SAR — 1.840"
                                                 },
                                     "zatca":  {
                                                   "category":  "Integrasi \u0026 Kepatuhan",
                                                   "title":  "Integrasi ZATCA Fase 2 \u0026 Fatoora",
                                                   "description":  "Diskusikan kebutuhan faktur dan kepatuhan yang berfokus pada Arab Saudi.",
-                                                  "price":  "SAR â€” 2.690"
+                                                  "price":  "SAR — 2.690"
                                               },
                                     "pentest":  {
                                                     "category":  "Keamanan Siber",
                                                     "title":  "Uji Penetrasi Aplikasi Web",
                                                     "description":  "Nilai aplikasi Anda dan identifikasi celah keamanannya.",
-                                                    "price":  "SAR â€” 2.925"
+                                                    "price":  "SAR — 2.925"
                                                 },
                                     "managedSecurity":  {
                                                             "category":  "Keamanan Siber",
                                                             "title":  "Operasi Keamanan Terkelola",
                                                             "description":  "Jelajahi pemantauan berkelanjutan dan dukungan keamanan.",
-                                                            "price":  "SAR â€” 2.090"
+                                                            "price":  "SAR — 2.090"
                                                         }
                                 }
                   },
@@ -260,12 +260,12 @@
                                              },
                                 "message":  {
                                                 "label":  "Pesan",
-                                                "placeholder":  "Ceritakan tujuan atau kebutuhan Andaâ€¦"
+                                                "placeholder":  "Ceritakan tujuan atau kebutuhan Anda…"
                                             },
                                 "submit":  "Mari bicara",
                                 "terms":  "Dengan mengirim, Anda menyetujui \u003cterms\u003eKetentuan\u003c/terms\u003e dan \u003cprivacy\u003eKebijakan Privasi\u003c/privacy\u003e kami"
                             },
-                   "copyright":  "Â© {year} Emarvision. Hak cipta dilindungi.",
+                   "copyright":  "© {year} Emarvision. Hak cipta dilindungi.",
                    "crVat":  "",
                    "termsLink":  "Syarat \u0026 Ketentuan",
                    "privacyLink":  "Privasi",
@@ -290,19 +290,19 @@
                                               "description":  "Platform pembelajaran online berbasis WordPress untuk kursus dan peserta didik."
                                           },
                                    "05":  {
-                                              "title":  "TempmailX â€” Layanan Email Sementara",
+                                              "title":  "TempmailX — Layanan Email Sementara",
                                               "description":  "Layanan email sekali pakai yang menjaga kotak masuk asli Anda bebas dari spam."
                                           },
                                    "06":  {
-                                              "title":  "HostPro â€” Website Bisnis Hosting \u0026 Domain",
+                                              "title":  "HostPro — Website Bisnis Hosting \u0026 Domain",
                                               "description":  "Website siap pakai bagi bisnis hosting dan domain untuk menjual layanan mereka secara online."
                                           },
                                    "07":  {
-                                              "title":  "ClippingPath â€” Situs Edit Foto \u0026 Penghapusan Latar Belakang",
+                                              "title":  "ClippingPath — Situs Edit Foto \u0026 Penghapusan Latar Belakang",
                                               "description":  "Website layanan untuk bisnis edit foto dan penghapusan latar belakang."
                                           },
                                    "08":  {
-                                              "title":  "TopUp â€” Toko Top-Up Gem \u0026 Voucher Game",
+                                              "title":  "TopUp — Toko Top-Up Gem \u0026 Voucher Game",
                                               "description":  "Toko top-up untuk menjual gem dan voucher game secara online."
                                           },
                                    "09":  {
@@ -310,11 +310,11 @@
                                               "description":  "Website profesional untuk klinik fisioterapi dan para pasiennya."
                                           },
                                    "10":  {
-                                              "title":  "XStore â€” Manajemen Toko",
+                                              "title":  "XStore — Manajemen Toko",
                                               "description":  "Software manajemen toko untuk menjaga produk, penjualan, dan stok tetap tertata."
                                           },
                                    "11":  {
-                                              "title":  "Cloth Store POS â€” Sistem Penjualan Toko Pakaian",
+                                              "title":  "Cloth Store POS — Sistem Penjualan Toko Pakaian",
                                               "description":  "Sistem point-of-sale yang dibuat untuk toko pakaian dan penjualan hariannya."
                                           },
                                    "12":  {
@@ -322,35 +322,35 @@
                                               "description":  "Website bagi agensi social media marketing untuk menampilkan layanan mereka."
                                           },
                                    "13":  {
-                                              "title":  "TechFire â€” Aplikasi Manajemen Agensi \u0026 Perusahaan Software",
+                                              "title":  "TechFire — Aplikasi Manajemen Agensi \u0026 Perusahaan Software",
                                               "description":  "Aplikasi manajemen bagi agensi dan perusahaan software untuk menjalankan pekerjaan mereka."
                                           },
                                    "14":  {
-                                              "title":  "TeamHub â€” Chat Tim \u0026 Manajemen Kerja",
+                                              "title":  "TeamHub — Chat Tim \u0026 Manajemen Kerja",
                                               "description":  "Chat tim dan manajemen kerja dalam satu tempat untuk staf Anda."
                                           },
                                    "15":  {
-                                              "title":  "KarentPay â€” Payment Gateway E-wallet",
+                                              "title":  "KarentPay — Payment Gateway E-wallet",
                                               "description":  "Payment gateway untuk pembayaran e-wallet, dibuat untuk bisnis fintech."
                                           },
                                    "16":  {
-                                              "title":  "Monitorfly â€” Pemantauan Karyawan \u0026 Proyek",
+                                              "title":  "Monitorfly — Pemantauan Karyawan \u0026 Proyek",
                                               "description":  "Pantau karyawan dan proyek dengan visibilitas yang jelas atas pekerjaan harian."
                                           },
                                    "17":  {
-                                              "title":  "LiveChat Desk â€” Sistem Live Chat \u0026 Tiket",
+                                              "title":  "LiveChat Desk — Sistem Live Chat \u0026 Tiket",
                                               "description":  "Live chat dan sistem tiket untuk mendukung pelanggan Anda."
                                           },
                                    "18":  {
-                                              "title":  "News Theme 1.0 â€” Portal Berita PHP",
+                                              "title":  "News Theme 1.0 — Portal Berita PHP",
                                               "description":  "Tema portal berita PHP untuk menerbitkan dan mengelola artikel."
                                           },
                                    "19":  {
-                                              "title":  "Newsroom AI â€” Portal Berita dengan Fitur AI",
+                                              "title":  "Newsroom AI — Portal Berita dengan Fitur AI",
                                               "description":  "Portal berita dengan fitur AI bawaan untuk mempercepat penerbitan."
                                           },
                                    "20":  {
-                                              "title":  "VisaCheck â€” Platform Pemrosesan Visa \u0026 Dokumen Perjalanan",
+                                              "title":  "VisaCheck — Platform Pemrosesan Visa \u0026 Dokumen Perjalanan",
                                               "description":  "Platform untuk memproses pengajuan visa dan dokumen perjalanan."
                                           },
                                    "21":  {
@@ -478,31 +478,31 @@
                                               "description":  "Integrasikan platform pembayaran CyberSource ke website Anda."
                                           },
                                    "52":  {
-                                              "title":  "QR \u0026 Barcode Master â€” Aplikasi Android",
+                                              "title":  "QR \u0026 Barcode Master — Aplikasi Android",
                                               "description":  "Aplikasi Android untuk memindai dan membuat kode QR serta barcode."
                                           },
                                    "53":  {
-                                              "title":  "Multi Calendar â€” Aplikasi Android",
+                                              "title":  "Multi Calendar — Aplikasi Android",
                                               "description":  "Aplikasi kalender Android yang mendukung berbagai kalender."
                                           },
                                    "54":  {
-                                              "title":  "Bhara Khujun â€” Marketplace Sewa Rumah \u0026 Properti",
+                                              "title":  "Bhara Khujun — Marketplace Sewa Rumah \u0026 Properti",
                                               "description":  "Marketplace untuk mencari dan mencantumkan rumah serta properti untuk disewakan."
                                           },
                                    "55":  {
-                                              "title":  "Scan2PC â€” Pemindai Barcode Ponsel \u0026 Penerima di Komputer",
+                                              "title":  "Scan2PC — Pemindai Barcode Ponsel \u0026 Penerima di Komputer",
                                               "description":  "Ubah ponsel Anda menjadi pemindai barcode yang mengirim hasil pindai ke komputer Anda."
                                           },
                                    "56":  {
-                                              "title":  "ChatCooker â€” Platform Chat AI",
+                                              "title":  "ChatCooker — Platform Chat AI",
                                               "description":  "Platform chat berbasis AI untuk percakapan dan bantuan."
                                           },
                                    "57":  {
-                                              "title":  "Inventory Manager â€” Sistem Inventaris Laravel",
+                                              "title":  "Inventory Manager — Sistem Inventaris Laravel",
                                               "description":  "Sistem inventaris berbasis Laravel untuk melacak stok dan produk Anda."
                                           },
                                    "58":  {
-                                              "title":  "BlackWolf â€” Toko Online PHP \u0026 Aplikasi Admin Android",
+                                              "title":  "BlackWolf — Toko Online PHP \u0026 Aplikasi Admin Android",
                                               "description":  "Toko online PHP dengan aplikasi admin Android untuk mengelolanya."
                                           },
                                    "59":  {
@@ -510,31 +510,31 @@
                                               "description":  "Terima pembayaran di toko WooCommerce Anda dengan gateway CyberSource."
                                           },
                                    "60":  {
-                                              "title":  "My Wallet â€” Aplikasi Keuangan Pribadi Offline",
+                                              "title":  "My Wallet — Aplikasi Keuangan Pribadi Offline",
                                               "description":  "Aplikasi keuangan pribadi yang berfungsi offline untuk mencatat uang Anda."
                                           },
                                    "61":  {
-                                              "title":  "AI Keyboard Pro â€” Keyboard Android",
+                                              "title":  "AI Keyboard Pro — Keyboard Android",
                                               "description":  "Keyboard Android dengan bantuan menulis berbasis AI."
                                           },
                                    "62":  {
-                                              "title":  "ReviewX â€” Platform Micro-Task \u0026 Ulasan",
+                                              "title":  "ReviewX — Platform Micro-Task \u0026 Ulasan",
                                               "description":  "Platform tempat pengguna menyelesaikan micro-task dan menulis ulasan."
                                           },
                                    "63":  {
-                                              "title":  "Orbit â€” File Manager Berbasis Browser",
+                                              "title":  "Orbit — File Manager Berbasis Browser",
                                               "description":  "File manager yang berjalan langsung di browser Anda."
                                           },
                                    "64":  {
-                                              "title":  "CryptoX â€” Platform Trading Kripto",
+                                              "title":  "CryptoX — Platform Trading Kripto",
                                               "description":  "Platform trading kripto untuk membeli, menjual, dan melacak aset."
                                           },
                                    "65":  {
-                                              "title":  "Barakah Markets â€” Marketplace Multi-Vendor",
+                                              "title":  "Barakah Markets — Marketplace Multi-Vendor",
                                               "description":  "Marketplace multi-vendor tempat banyak penjual dapat berjualan dalam satu toko."
                                           },
                                    "66":  {
-                                              "title":  "Bhumi Bonton â€” Aplikasi Perhitungan Bagian Tanah",
+                                              "title":  "Bhumi Bonton — Aplikasi Perhitungan Bagian Tanah",
                                               "description":  "Aplikasi untuk menghitung dan melacak bagian kepemilikan tanah."
                                           },
                                    "67":  {
@@ -546,7 +546,7 @@
                                               "description":  "Uji kecepatan situs Laravel Anda dan tingkatkan kinerjanya."
                                           },
                                    "69":  {
-                                              "title":  "Integrasi Payment Gateway â€” mada, Apple Pay, Tabby \u0026 STC Pay",
+                                              "title":  "Integrasi Payment Gateway — mada, Apple Pay, Tabby \u0026 STC Pay",
                                               "description":  "Hubungkan platform Anda dengan mada, Apple Pay, Tabby, dan STC Pay."
                                           },
                                    "70":  {
@@ -554,35 +554,35 @@
                                               "description":  "Persyaratan penagihan dan integrasi yang berfokus pada Arab Saudi."
                                           },
                                    "71":  {
-                                              "title":  "Mawaeed â€” Sistem Booking WordPress",
+                                              "title":  "Mawaeed — Sistem Booking WordPress",
                                               "description":  "Sistem booking WordPress untuk janji temu dan reservasi."
                                           },
                                    "72":  {
-                                              "title":  "Atelier â€” Situs Portofolio Next.js",
+                                              "title":  "Atelier — Situs Portofolio Next.js",
                                               "description":  "Situs portofolio Next.js untuk menampilkan karya Anda."
                                           },
                                    "73":  {
-                                              "title":  "LaunchDeck â€” 12 Template Landing Page",
+                                              "title":  "LaunchDeck — 12 Template Landing Page",
                                               "description":  "12 template landing page untuk meluncurkan kampanye Anda lebih cepat."
                                           },
                                    "74":  {
-                                              "title":  "PulseFit â€” Aplikasi Kebugaran Android \u0026 Wear OS",
+                                              "title":  "PulseFit — Aplikasi Kebugaran Android \u0026 Wear OS",
                                               "description":  "Aplikasi kebugaran untuk Android dan Wear OS."
                                           },
                                    "75":  {
-                                              "title":  "Tawsil â€” Paket Aplikasi Pengiriman Flutter",
+                                              "title":  "Tawsil — Paket Aplikasi Pengiriman Flutter",
                                               "description":  "Paket aplikasi Flutter untuk bisnis pengiriman."
                                           },
                                    "76":  {
-                                              "title":  "Rassid POS â€” Sistem Penjualan Android Offline",
+                                              "title":  "Rassid POS — Sistem Penjualan Android Offline",
                                               "description":  "Sistem penjualan Android offline untuk toko."
                                           },
                                    "77":  {
-                                              "title":  "TenantKit â€” Template SaaS Multi-Tenant Laravel",
+                                              "title":  "TenantKit — Template SaaS Multi-Tenant Laravel",
                                               "description":  "Template SaaS multi-tenant Laravel untuk meluncurkan layanan software Anda sendiri."
                                           },
                                    "78":  {
-                                              "title":  "Souq â€” Toko Multi-Vendor Laravel",
+                                              "title":  "Souq — Toko Multi-Vendor Laravel",
                                               "description":  "Toko multi-vendor Laravel untuk menjalankan marketplace online."
                                           },
                                    "79":  {
@@ -606,19 +606,19 @@
                                               "description":  "Siapkan TURN server di DigitalOcean untuk panggilan real-time."
                                           },
                                    "84":  {
-                                              "title":  "WebViewPro â€” Aplikasi Android WebView dengan Enkripsi C++",
+                                              "title":  "WebViewPro — Aplikasi Android WebView dengan Enkripsi C++",
                                               "description":  "Aplikasi Android WebView dengan enkripsi C++."
                                           },
                                    "85":  {
-                                              "title":  "Pilot Chat â€” Solusi Pesan \u0026 Panggilan Real-Time",
+                                              "title":  "Pilot Chat — Solusi Pesan \u0026 Panggilan Real-Time",
                                               "description":  "Solusi pesan dan panggilan real-time."
                                           },
                                    "86":  {
-                                              "title":  "SwiftPOS PHP â€” Software Ritel \u0026 E-commerce",
+                                              "title":  "SwiftPOS PHP — Software Ritel \u0026 E-commerce",
                                               "description":  "Software ritel dan e-commerce berbasis PHP untuk menjalankan bisnis Anda."
                                           },
                                    "87":  {
-                                              "title":  "OmniSync Pro â€” Toko Laravel \u0026 ERP POS Android",
+                                              "title":  "OmniSync Pro — Toko Laravel \u0026 ERP POS Android",
                                               "description":  "Toko Laravel dengan aplikasi POS Android dan fitur ERP."
                                           },
                                    "88":  {
