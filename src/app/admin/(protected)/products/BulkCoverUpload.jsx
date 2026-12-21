@@ -165,7 +165,7 @@ export default function BulkCoverUpload({ products }) {
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+        accept="image/jpeg,image/png,image/webp,image/gif"
         multiple
         className="hidden"
         onChange={selectFiles}

@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
+import { getAdminUploadRequestSizeError, logAdminImageProviderFailure, validateAdminImageFile } from "@/app/lib/adminImageValidation";
 
 export async function POST(request) {
   const { error } = await requireAdmin();
@@ -11,11 +12,11 @@ export async function POST(request) {
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
   if (!cloudName || !apiKey || !apiSecret) {
-    return NextResponse.json(
-      { error: "Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET to .env.local" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Image upload is unavailable." }, { status: 500 });
   }
+
+  const requestSizeError = getAdminUploadRequestSizeError(request.headers.get("content-length"));
+  if (requestSizeError) return NextResponse.json({ error: requestSizeError }, { status: 400 });
 
   const formData = await request.formData();
   const file = formData.get("file");
@@ -24,10 +25,8 @@ export async function POST(request) {
     return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
   }
 
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
-  if (!allowedTypes.includes(file.type)) {
-    return NextResponse.json({ error: "Only image files are allowed" }, { status: 400 });
-  }
+  const validationError = await validateAdminImageFile(file);
+  if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
 
   const timestamp = Math.round(Date.now() / 1000);
   const folder = "emarvision/products";
@@ -43,16 +42,18 @@ export async function POST(request) {
   uploadForm.append("signature", signature);
   uploadForm.append("folder", folder);
 
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    { method: "POST", body: uploadForm }
-  );
-
-  if (!res.ok) {
-    const err = await res.json();
-    return NextResponse.json({ error: err.error?.message ?? "Upload failed" }, { status: 500 });
+  try {
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      { method: "POST", body: uploadForm }
+    );
+    if (!res.ok) {
+      return NextResponse.json(logAdminImageProviderFailure(res.status), { status: 500 });
+    }
+    const data = await res.json();
+    return NextResponse.json({ url: data.secure_url });
+  } catch {
+    console.error("Admin image upload provider failed.");
+    return NextResponse.json({ error: "Image upload failed." }, { status: 500 });
   }
-
-  const data = await res.json();
-  return NextResponse.json({ url: data.secure_url });
 }
