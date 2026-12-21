@@ -4,8 +4,9 @@ import { createHash } from "crypto";
 import { getAdminUploadRequestSizeError, logAdminImageProviderFailure, validateAdminImageFile } from "@/app/lib/adminImageValidation";
 
 export async function POST(request) {
-  const { error } = await requireAdmin();
-  if (error) return error;
+  try {
+    const { error } = await requireAdmin();
+    if (error) return error;
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
@@ -18,7 +19,12 @@ export async function POST(request) {
   const requestSizeError = getAdminUploadRequestSizeError(request.headers.get("content-length"));
   if (requestSizeError) return NextResponse.json({ error: requestSizeError }, { status: 400 });
 
-  const formData = await request.formData();
+  let formData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "Request must contain valid form data." }, { status: 400 });
+  }
   const file = formData.get("file");
 
   if (!file || typeof file === "string") {
@@ -42,7 +48,6 @@ export async function POST(request) {
   uploadForm.append("signature", signature);
   uploadForm.append("folder", folder);
 
-  try {
     const res = await fetch(
       `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
       { method: "POST", body: uploadForm }

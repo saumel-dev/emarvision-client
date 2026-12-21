@@ -5,7 +5,7 @@ import path from "node:path";
 const projectRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export async function resolve(specifier, context, nextResolve) {
-  if (context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/")) {
+  if (context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",
       "@/app/lib/db": "./test/mocks/admin-product-db.js",
