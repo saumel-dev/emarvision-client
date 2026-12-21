@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, UserCircle } from "lucide-react";
 import ClientActions from "./ClientActions";
 import SearchInput from "@/Components/admin/SearchInput";
+import { clientSearchTerm, escapeSearchRegex } from "@/app/lib/clientSearch";
 
 const statusStyle = {
   active: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25",
@@ -14,16 +15,17 @@ const statusStyle = {
 
 export default async function ClientsPage({ searchParams }) {
   const sp = await searchParams;
-  const q = sp?.q?.trim() ?? "";
+  const q = clientSearchTerm(sp?.q);
 
   await connectDB();
 
+  const safeQuery = escapeSearchRegex(q);
   const filter = q
     ? { $or: [
-        { name: { $regex: q, $options: "i" } },
-        { company: { $regex: q, $options: "i" } },
-        { email: { $regex: q, $options: "i" } },
-        { region: { $regex: q, $options: "i" } },
+        { name: { $regex: safeQuery, $options: "i" } },
+        { company: { $regex: safeQuery, $options: "i" } },
+        { email: { $regex: safeQuery, $options: "i" } },
+        { region: { $regex: safeQuery, $options: "i" } },
       ]}
     : {};
 

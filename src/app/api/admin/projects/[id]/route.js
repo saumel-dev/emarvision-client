@@ -2,29 +2,31 @@ import { connectDB } from "@/app/lib/db";
 import Project from "@/app/lib/models/Project";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
+import { isValidAdminObjectId, validateProjectInput } from "@/app/lib/adminCrmValidation";
 
 export async function PUT(request, { params }) {
   const { error } = await requireAdmin();
   if (error) return error;
 
   const { id } = await params;
-  const body = await request.json();
-
-  const update = {};
-  const fields = ["title", "serviceType", "status", "startDate", "dueDate", "value", "description"];
-  for (const f of fields) {
-    if (body[f] !== undefined) update[f] = body[f];
+  if (!isValidAdminObjectId(id)) return NextResponse.json({ error: "Invalid project ID." }, { status: 400 });
+  let body;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
-  if (update.value) update.value = Number(update.value);
-  if (update.startDate) update.startDate = new Date(update.startDate);
-  if (update.dueDate) update.dueDate = new Date(update.dueDate);
+  const validation = validateProjectInput(body);
+  if (validation.error) return NextResponse.json({ error: validation.error }, { status: 400 });
 
-  await connectDB();
-  const project = await Project.findByIdAndUpdate(id, update, {
-    returnDocument: "after",
-  }).lean();
-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json(project);
+  try {
+    await connectDB();
+    const project = await Project.findByIdAndUpdate(id, validation.value, {
+      returnDocument: "after", runValidators: true,
+    }).lean();
+    if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json(project);
+  } catch {
+    return NextResponse.json({ error: "Could not save project." }, { status: 500 });
+  }
 }
 
 export async function DELETE(_, { params }) {
@@ -32,8 +34,13 @@ export async function DELETE(_, { params }) {
   if (error) return error;
 
   const { id } = await params;
-  await connectDB();
-  const project = await Project.findByIdAndDelete(id);
-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ success: true });
+  if (!isValidAdminObjectId(id)) return NextResponse.json({ error: "Invalid project ID." }, { status: 400 });
+  try {
+    await connectDB();
+    const project = await Project.findByIdAndDelete(id);
+    if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Could not delete project." }, { status: 500 });
+  }
 }
