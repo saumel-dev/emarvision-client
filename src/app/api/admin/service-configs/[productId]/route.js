@@ -19,6 +19,9 @@ export async function GET(request, { params }) {
     if (error) return error;
 
     const { productId } = await params;
+    if (typeof productId !== "string" || !productId.trim() || productId.length > 200) {
+      return NextResponse.json({ error: "Invalid service ID." }, { status: 400 });
+    }
     await connectDB();
     const product = await getService(productId);
     if (!product) return NextResponse.json({ error: "Service not found" }, { status: 404 });
@@ -45,6 +48,9 @@ export async function PUT(request, { params }) {
     if (error) return error;
 
     const { productId } = await params;
+    if (typeof productId !== "string" || !productId.trim() || productId.length > 200) {
+      return NextResponse.json({ error: "Invalid service ID." }, { status: 400 });
+    }
     let body;
     try {
       body = await request.json();

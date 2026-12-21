@@ -1,4 +1,13 @@
 const ServiceConfig = {
-  findOne() { return { select() { return { lean: async () => null }; } }; },
+  findOneAndUpdate(_filter, update) {
+    const state = globalThis.__adminServiceMock;
+    if (update.$setOnInsert) state.config ??= update.$setOnInsert;
+    return { lean: async () => state.config };
+  },
+  async updateOne(_filter, update) {
+    globalThis.__adminServiceMock.config = { ...globalThis.__adminServiceMock.config, ...update.$set };
+    return { matchedCount: 1 };
+  },
+  findOne() { return { lean: async () => globalThis.__adminServiceMock.config }; },
 };
 export default ServiceConfig;
