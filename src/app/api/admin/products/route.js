@@ -2,51 +2,39 @@ import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
+import { validateProductInput } from "@/app/lib/productInputValidation";
 
 export async function GET() {
   const { error } = await requireAdmin();
   if (error) return error;
 
-  await connectDB();
-  const products = await Product.find({}).sort({ productId: 1 }).lean();
-  return NextResponse.json(products);
+  try {
+    await connectDB();
+    const products = await Product.find({}).sort({ productId: 1 }).lean();
+    return NextResponse.json(products);
+  } catch {
+    return NextResponse.json({ error: "Could not load products." }, { status: 500 });
+  }
 }
 
 export async function POST(request) {
   const { error } = await requireAdmin();
   if (error) return error;
 
-  const body = await request.json();
-  const { productId, category, price, titleEn } = body;
-  const itemType = body.itemType;
-  if (!["product", "service"].includes(itemType)) return NextResponse.json({ error: "Invalid item type" }, { status: 400 });
-
-  if (!productId || !category || price == null || !titleEn) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
+  const validation = validateProductInput(body, { create: true });
+  if (validation.error) return NextResponse.json({ error: validation.error }, { status: 400 });
 
-  await connectDB();
-  const product = await Product.create({
-    productId,
-    itemType,
-    category,
-    price: Number(price),
-    oldPrice: body.oldPrice ? Number(body.oldPrice) : null,
-    visible: body.visible !== false,
-    coverImage: body.coverImage ?? "",
-    discountType: body.discountType ?? "none",
-    discountValue: body.discountValue ? Number(body.discountValue) : 0,
-    titleEn,
-    titleAr: body.titleAr ?? "",
-    titleBn: body.titleBn ?? "",
-    titleHi: body.titleHi ?? "",
-    titleId: body.titleId ?? "",
-    descriptionEn: body.descriptionEn ?? "",
-    descriptionAr: body.descriptionAr ?? "",
-    descriptionBn: body.descriptionBn ?? "",
-    descriptionHi: body.descriptionHi ?? "",
-    descriptionId: body.descriptionId ?? "",
-  });
-
-  return NextResponse.json(product, { status: 201 });
+  try {
+    await connectDB();
+    const product = await Product.create(validation.value);
+    return NextResponse.json(product, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Could not save product." }, { status: 500 });
+  }
 }

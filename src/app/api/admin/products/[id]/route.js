@@ -4,18 +4,28 @@ import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
+import { isValidProductObjectId, validateProductInput } from "@/app/lib/productInputValidation";
+
+async function productResponse(product) {
+  if (product.itemType !== "service") return NextResponse.json(product);
+  const config = await ServiceConfig.findOne({ productId: product.productId }).select("pricing").lean();
+  return NextResponse.json({ ...product, price: getServiceCatalogPrice(config?.pricing, product.price) });
+}
 
 export async function GET(request, { params }) {
   const { error } = await requireAdmin();
   if (error) return error;
 
   const { id } = await params;
-  await connectDB();
-  const product = await Product.findById(id).lean();
-  if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (product.itemType !== "service") return NextResponse.json(product);
-  const config = await ServiceConfig.findOne({ productId: product.productId }).select("pricing").lean();
-  return NextResponse.json({ ...product, price: getServiceCatalogPrice(config?.pricing, product.price) });
+  if (!isValidProductObjectId(id)) return NextResponse.json({ error: "Invalid product ID." }, { status: 400 });
+  try {
+    await connectDB();
+    const product = await Product.findById(id).lean();
+    if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return await productResponse(product);
+  } catch {
+    return NextResponse.json({ error: "Could not load product." }, { status: 500 });
+  }
 }
 
 export async function PUT(request, { params }) {
@@ -23,35 +33,27 @@ export async function PUT(request, { params }) {
   if (error) return error;
 
   const { id } = await params;
-  const body = await request.json();
-
-  const stringFields = [
-    "category", "coverImage", "discountType",
-    "titleEn", "titleAr", "titleBn", "titleHi", "titleId",
-    "descriptionEn", "descriptionAr", "descriptionBn", "descriptionHi", "descriptionId",
-  ];
-
-  const update = {};
-  if (body.itemType !== undefined) {
-    if (!["product", "service"].includes(body.itemType)) return NextResponse.json({ error: "Invalid item type" }, { status: 400 });
-    update.itemType = body.itemType;
+  if (!isValidProductObjectId(id)) return NextResponse.json({ error: "Invalid product ID." }, { status: 400 });
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
-  for (const f of stringFields) {
-    if (body[f] !== undefined) update[f] = body[f];
-  }
-  if (body.price !== undefined) update.price = Number(body.price);
-  if (body.oldPrice !== undefined) update.oldPrice = body.oldPrice ? Number(body.oldPrice) : null;
-  if (body.discountValue !== undefined) update.discountValue = Number(body.discountValue) || 0;
-  if (body.visible !== undefined) update.visible = Boolean(body.visible);
+  const validation = validateProductInput(body);
+  if (validation.error) return NextResponse.json({ error: validation.error }, { status: 400 });
 
-  await connectDB();
-  const product = await Product.findByIdAndUpdate(id, update, {
-    returnDocument: "after",
-  }).lean();
-  if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (product.itemType !== "service") return NextResponse.json(product);
-  const config = await ServiceConfig.findOne({ productId: product.productId }).select("pricing").lean();
-  return NextResponse.json({ ...product, price: getServiceCatalogPrice(config?.pricing, product.price) });
+  try {
+    await connectDB();
+    const product = await Product.findByIdAndUpdate(id, validation.value, {
+      returnDocument: "after",
+      runValidators: true,
+    }).lean();
+    if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return await productResponse(product);
+  } catch {
+    return NextResponse.json({ error: "Could not save product." }, { status: 500 });
+  }
 }
 
 export async function DELETE(request, { params }) {
@@ -59,8 +61,13 @@ export async function DELETE(request, { params }) {
   if (error) return error;
 
   const { id } = await params;
-  await connectDB();
-  const product = await Product.findByIdAndDelete(id);
-  if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ success: true });
+  if (!isValidProductObjectId(id)) return NextResponse.json({ error: "Invalid product ID." }, { status: 400 });
+  try {
+    await connectDB();
+    const product = await Product.findByIdAndDelete(id);
+    if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Could not delete product." }, { status: 500 });
+  }
 }
