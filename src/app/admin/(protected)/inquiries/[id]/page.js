@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Inquiry from "@/app/lib/models/Inquiry";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -23,6 +24,7 @@ function StatusBadge({ status }) {
 }
 
 export default async function InquiryDetailPage({ params }) {
+  await requireAdminPage();
   const { id } = await params;
   await connectDB();
   const inq = await Inquiry.findById(id).lean();

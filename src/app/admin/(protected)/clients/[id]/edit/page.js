@@ -1,9 +1,11 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Client from "@/app/lib/models/Client";
 import { notFound } from "next/navigation";
 import ClientForm from "../../ClientForm";
 
 export default async function EditClientPage({ params }) {
+  await requireAdminPage();
   const { id } = await params;
   await connectDB();
   const client = await Client.findById(id).lean();

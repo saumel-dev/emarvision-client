@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Product from "@/app/lib/models/Product";
 import { categories } from "@/data/products";
 import enMessages from "../../../../../messages/en.json";
@@ -26,6 +27,7 @@ function escapeRegex(value) {
 }
 
 export default async function ProductsPage({ searchParams }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const q = sp?.q?.trim() ?? "";
   const itemType = sp?.type === "service" ? "service" : "product";

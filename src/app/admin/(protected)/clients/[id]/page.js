@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Client from "@/app/lib/models/Client";
 import Project from "@/app/lib/models/Project";
 import { notFound } from "next/navigation";
@@ -45,6 +46,7 @@ function ProgressSteps({ status }) {
 }
 
 export default async function ClientDetailPage({ params }) {
+  await requireAdminPage();
   const { id } = await params;
   await connectDB();
 

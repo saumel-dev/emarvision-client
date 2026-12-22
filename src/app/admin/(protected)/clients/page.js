@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Client from "@/app/lib/models/Client";
 import Project from "@/app/lib/models/Project";
 import Link from "next/link";
@@ -14,6 +15,7 @@ const statusStyle = {
 };
 
 export default async function ClientsPage({ searchParams }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const q = clientSearchTerm(sp?.q);
 

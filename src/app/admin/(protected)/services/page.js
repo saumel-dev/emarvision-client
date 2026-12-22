@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BriefcaseBusiness, Settings2 } from "lucide-react";
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
@@ -8,6 +9,7 @@ import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 export const dynamic = "force-dynamic";
 
 export default async function ServicesPage() {
+  await requireAdminPage();
   await connectDB();
   const services = await Product.find({ itemType: "service" }).sort({ productId: 1 }).lean();
   const configs = await ServiceConfig.find({ productId: { $in: services.map((service) => service.productId) } }).select("productId description.status pricing").lean();

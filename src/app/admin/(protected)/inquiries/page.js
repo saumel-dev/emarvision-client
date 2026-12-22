@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Inquiry from "@/app/lib/models/Inquiry";
 import Link from "next/link";
 import InquiryStatusPicker from "./InquiryStatusPicker";
@@ -25,6 +26,7 @@ function StatusBadge({ status }) {
 }
 
 export default async function InquiriesPage({ searchParams }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const filter = sp?.status ?? "";
   const q = sp?.q?.trim() ?? "";

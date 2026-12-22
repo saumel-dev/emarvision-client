@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Link from "next/link";
 import Product from "@/app/lib/models/Product";
 import Inquiry from "@/app/lib/models/Inquiry";
@@ -44,6 +45,7 @@ function KpiCard({ label, value, sub, color = "brand" }) {
 }
 
 export default async function DashboardPage() {
+  await requireAdminPage();
   await connectDB();
 
   const thirtyDaysAgo = new Date();

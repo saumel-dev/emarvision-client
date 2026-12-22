@@ -1,4 +1,5 @@
 import { connectDB } from "@/app/lib/db";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
@@ -8,6 +9,7 @@ import { notFound } from "next/navigation";
 import ProductForm from "../../ProductForm";
 
 export default async function EditProductPage({ params }) {
+  await requireAdminPage();
   const { id } = await params;
   await connectDB();
   const product = await Product.findById(id).lean();
