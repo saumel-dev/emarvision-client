@@ -6,6 +6,7 @@ import { cleanSection } from "@/app/lib/serviceConfigValidation";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
+import { safeLog } from "@/app/lib/safeLog";
 
 async function getService(productId) {
   const product = await Product.findOne({ productId, itemType: "service" }).select("productId titleEn category price").lean();
@@ -37,7 +38,7 @@ export async function GET(request, { params }) {
       config,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Service config GET failed:", error);
+    safeLog(console.error, "Service config GET failed:", error);
     return NextResponse.json({ error: "Could not load service settings." }, { status: 500 });
   }
 }
@@ -101,7 +102,7 @@ export async function PUT(request, { params }) {
 
     return NextResponse.json(config, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Service config PUT failed:", error);
+    safeLog(console.error, "Service config PUT failed:", error);
     const status = error?.name === "ValidationError" ? 400 : 500;
     return NextResponse.json({ error: status === 400 ? "Service settings failed validation." : "Could not save service settings." }, { status });
   }

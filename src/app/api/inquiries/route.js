@@ -2,6 +2,7 @@ import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import Product from "@/app/lib/models/Product";
 import { NextResponse } from "next/server";
+import { safeLog } from "@/app/lib/safeLog";
 import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 import { after } from "next/server";
 import { sendInquiryAutoReply } from "@/app/lib/applicationEmail";
@@ -48,7 +49,7 @@ export async function POST(request) {
     autoReplyStatus: "pending",
   });
 
-  after(() => sendInquiryAutoReply(inquiry._id.toString(), requestAddress(request)).catch(() => console.error("Inquiry auto-reply task failed", { inquiryId: inquiry._id.toString(), reason: "Unexpected email task error" })));
+  after(() => sendInquiryAutoReply(inquiry._id.toString(), requestAddress(request)).catch((error) => safeLog(console.error, "Inquiry auto-reply task failed", error)));
 
   return NextResponse.json({ success: true, id: inquiry._id }, { status: 201 });
 }

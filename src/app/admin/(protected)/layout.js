@@ -4,6 +4,7 @@ import { auth, connectAuthDB } from "@/app/lib/auth";
 import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import AdminShell from "@/Components/admin/AdminShell";
+import { safeLog } from "@/app/lib/safeLog";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function ProtectedAdminLayout({ children }) {
     const requestHeaders = new Headers(await headers());
     session = await auth.api.getSession({ headers: requestHeaders });
   } catch (error) {
-    console.error("Admin session lookup failed:", error);
+    safeLog(console.error, "Admin session lookup failed:", error);
     redirect("/admin/login");
   }
 

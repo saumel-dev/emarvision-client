@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { safeLog } from "@/app/lib/safeLog";
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
@@ -94,7 +95,7 @@ export async function POST(request) {
       if (uploadIds.length) await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, consumedBy: trackingCode }, { $set: { consumedBy: null } });
       throw error;
     }
-    after(() => sendApplicationEmails(application._id.toString()).catch(() => console.error("Application email task failed", { applicationId: application._id.toString(), reason: "Unexpected email task error" })));
+    after(() => sendApplicationEmails(application._id.toString()).catch((error) => safeLog(console.error, "Application email task failed", error)));
     return NextResponse.json({ success: true, trackingCode: config.tracking?.enabled ? application.trackingCode : undefined, payment: { method: selectedMethod, status: application.payment.status, amount: price.deposit, currency: price.currency }, bankDetails: selectedMethod === "bankTransfer" ? config.payment.bankDetails : undefined }, { status: 201 });
   } catch { return NextResponse.json({ error: "Application could not be submitted. Check the entered details and try again." }, { status: 400 }); }
 }
