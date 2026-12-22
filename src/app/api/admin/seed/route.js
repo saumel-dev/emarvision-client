@@ -11,6 +11,7 @@ import { getItemType } from "@/data/productTypes";
 import { NextResponse } from "next/server";
 
 export async function POST() {
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Not found" }, { status: 404 });
   const { error } = await requireAdmin();
   if (error) return error;
 

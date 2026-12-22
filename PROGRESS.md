@@ -26,7 +26,7 @@ B5b admin validation: clients, projects, inquiries.
 ## In progress (UNCOMMITTED, UNVERIFIED when Codex hit its limit)
 B5c: admin applications, policies, company, seed (production guard: seed must return 404 when NODE_ENV=production).
 Last known failure: test/adminApplicationsPoliciesCompanySeed.test.js expected 409 but got 200 (applications email route test).
-First job of the new session: read-only assessment (git status, git diff --stat, lint/test/build), then finish ONLY what is missing.
+First job of the new session: read-only assessment (git status, git diff --stat, **lint**/test/build), then finish ONLY what is missing.
 
 ## Remaining batches (after B5c)
 B6 auth/authorization tests (test DB guard *_test) | B7 PII/log audit | B8 private documents (signed URLs, deletion, retention) | B9 secrets hygiene |

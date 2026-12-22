@@ -24,9 +24,13 @@ function validate(body) {
 export async function GET() {
   const { error } = await requireAdmin();
   if (error) return error;
-  await connectDB();
-  const company = await Company.findOne({ key: "default" }).lean();
-  return NextResponse.json(Object.fromEntries(fields.map((field) => [field, company?.[field] || ""])), { headers: { "Cache-Control": "no-store" } });
+  try {
+    await connectDB();
+    const company = await Company.findOne({ key: "default" }).lean();
+    return NextResponse.json(Object.fromEntries(fields.map((field) => [field, company?.[field] || ""])), { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Could not load company details." }, { status: 500 });
+  }
 }
 
 export async function PUT(request) {
@@ -36,8 +40,12 @@ export async function PUT(request) {
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   const problem = validate(body);
   if (problem) return NextResponse.json({ error: problem }, { status: 400 });
-  await connectDB();
-  const update = Object.fromEntries(fields.map((field) => [field, body[field].trim()]));
-  const company = await Company.findOneAndUpdate({ key: "default" }, { $set: update, $setOnInsert: { key: "default" } }, { upsert: true, new: true, runValidators: true }).lean();
-  return NextResponse.json(Object.fromEntries(fields.map((field) => [field, company[field] || ""])));
+  try {
+    await connectDB();
+    const update = Object.fromEntries(fields.map((field) => [field, body[field].trim()]));
+    const company = await Company.findOneAndUpdate({ key: "default" }, { $set: update, $setOnInsert: { key: "default" } }, { upsert: true, new: true, runValidators: true }).lean();
+    return NextResponse.json(Object.fromEntries(fields.map((field) => [field, company[field] || ""])));
+  } catch {
+    return NextResponse.json({ error: "Could not save company details." }, { status: 500 });
+  }
 }

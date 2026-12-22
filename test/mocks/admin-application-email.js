@@ -1,5 +1,11 @@
 export async function sendInquiryAutoReply() {
-  const value = globalThis.__adminInquiryMock.mailResult;
+  const value = globalThis.__adminInquiryMock?.mailResult;
   if (value instanceof Error) throw value;
   return value || { status: "sent", reason: "" };
 }
+export async function sendApplicationEmails() {
+  const value = globalThis.__adminApplicationMock.emailResult;
+  if (value instanceof Error) throw value;
+  return value || { status: "sent", reason: "" };
+}
+export async function sendStageEmail() {}

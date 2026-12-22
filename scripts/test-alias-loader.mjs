@@ -5,7 +5,7 @@ import path from "node:path";
 const projectRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export async function resolve(specifier, context, nextResolve) {
-  if (context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/") || context.parentURL?.includes("/src/app/api/admin/clients/") || context.parentURL?.includes("/src/app/api/admin/projects/") || context.parentURL?.includes("/src/app/api/admin/inquiries/")) {
+  if (context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/") || context.parentURL?.includes("/src/app/api/admin/clients/") || context.parentURL?.includes("/src/app/api/admin/projects/") || context.parentURL?.includes("/src/app/api/admin/inquiries/") || context.parentURL?.includes("/src/app/api/admin/applications/") || context.parentURL?.includes("/src/app/api/admin/policies/") || context.parentURL?.includes("/src/app/api/admin/company/") || context.parentURL?.includes("/src/app/api/admin/seed/")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",
       "@/app/lib/db": "./test/mocks/admin-product-db.js",
@@ -23,6 +23,18 @@ export async function resolve(specifier, context, nextResolve) {
       "@/app/lib/rateLimit": "./test/mocks/admin-rate-limit.js",
       "@/app/lib/applicationEmail": "./test/mocks/admin-application-email.js",
       mongoose: "./test/mocks/admin-mongoose.js",
+      "@/app/lib/models/Application": "./test/mocks/admin-application-model.js",
+      "@/app/lib/cloudinarySignedUrl": "./test/mocks/admin-cloudinary-signed.js",
+      "@/app/lib/policies": "./test/mocks/admin-policies.js",
+      "@/app/lib/models/Policy": "./test/mocks/admin-policy-model.js",
+      "@/app/lib/models/Company": "./test/mocks/admin-company-model.js",
+      "@/data/products": "./test/mocks/admin-seed-data.js",
+      "@/data/productTypes": "./test/mocks/admin-seed-data.js",
+      "../../../../../messages/en.json": "./test/mocks/admin-seed-data.js",
+      "../../../../../messages/ar.json": "./test/mocks/admin-seed-data.js",
+      "../../../../../messages/bn.json": "./test/mocks/admin-seed-data.js",
+      "../../../../../messages/hi.json": "./test/mocks/admin-seed-data.js",
+      "../../../../../messages/id.json": "./test/mocks/admin-seed-data.js",
     };
     if (mocks[specifier]) {
       const target = new URL(mocks[specifier], new URL("../", import.meta.url));
