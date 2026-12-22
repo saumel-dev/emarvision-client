@@ -1,0 +1,41 @@
+# PROGRESS (handoff for any new session)
+
+Project: Emarvision (Next.js 16, MongoDB/Mongoose, Better Auth, Cloudinary, Nodemailer, next-intl, Vercel).
+Branch: launch/fixes (NEVER merge/push to main without owner approval; Vercel may deploy main live).
+Goal: fix every AUDIT.md item (red/orange/yellow) in small batches, then hand over to client.
+
+## Working rules
+- Read AUDIT.md and AGENTS.md first. Write a short plan and WAIT for approval before editing.
+- Do NOT run git add/commit/push. The owner commits.
+- Never read or print .env/.env.local values or any secret.
+- Non-ASCII files (messages/*.json, Bangla/Arabic/Hindi text): never write with PowerShell Get-Content/Set-Content/Out-File/redirect (it corrupted encoding before). Use apply_patch only. Do not touch messages/ unless the batch says so.
+- Keep success response shapes, status codes and URLs unchanged. No new dependencies without approval.
+- Save usage: do not print whole files; read only the needed ranges (rg, line ranges).
+- After each batch run: npm run lint, npm test, npm run build.
+
+## Decisions (defaults until client answers)
+Service application + inquiry only (no product sale); SAR, Saudi Arabia; payment = bank transfer + pay-later only; no booking slots; no customer accounts; no analytics; 5 locales kept; legal text = drafts with [CLIENT_INPUT], needs lawyer/client approval.
+
+## Done (committed on launch/fixes)
+B0 backup; B1 test alias loader + quote route generic error; B2 deps (cross-spawn, semver; minimatch 11 skipped, dev-only);
+B3 admin image upload hardening (4MB, magic bytes, no SVG, generic provider errors);
+B4 security headers (CSP Report-Only, HSTS 1y no preload); messages/*.json encoding restored (UTF-8);
+B5a admin validation: products, categories, service-configs, bulk-images, upload;
+B5b admin validation: clients, projects, inquiries.
+
+## In progress (UNCOMMITTED, UNVERIFIED when Codex hit its limit)
+B5c: admin applications, policies, company, seed (production guard: seed must return 404 when NODE_ENV=production).
+Last known failure: test/adminApplicationsPoliciesCompanySeed.test.js expected 409 but got 200 (applications email route test).
+First job of the new session: read-only assessment (git status, git diff --stat, lint/test/build), then finish ONLY what is missing.
+
+## Remaining batches (after B5c)
+B6 auth/authorization tests (test DB guard *_test) | B7 PII/log audit | B8 private documents (signed URLs, deletion, retention) | B9 secrets hygiene |
+B10 duplicate-submit/idempotency | B11 404/error/loading UX | B12 SEO | B13 a11y/RTL/i18n (+ MANUAL_TEST.md) | B14 email | B15 contact/policy links |
+B16 admin gaps (applications CSV, admin users, audit log) | B17 pagination/limits | B18 caching/images | B19 integration tests | B20 code cleanup |
+B21 CI/monitoring | B22 country/currency/VAT | B25 legal/company info (drafts only) | B29 README/docs | B31 launch checklist.
+
+## Known leftovers for the client handoff
+minimatch moderate advisory (dev/lint only; npm audit --omit=dev = 0); bn/ar/hi/id miss 2 keys vs en;
+inquiries export unbounded (B17); bulk image update and client delete are not transactional;
+service-config productId has no format check; CSP is Report-Only; client-IP source for rate limit unverified on Vercel (check proxy/CDN);
+Codex tests use mocks, no live DB/SMTP/Cloudinary run yet; manual browser QA not yet done.
