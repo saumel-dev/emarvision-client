@@ -6,8 +6,13 @@ export async function GET() {
   const { error } = await requireAdmin();
   if (error) return error;
 
-  await connectDB();
-  const inquiries = await Inquiry.find({}).sort({ createdAt: -1 }).lean();
+  let inquiries;
+  try {
+    await connectDB();
+    inquiries = await Inquiry.find({}).sort({ createdAt: -1 }).lean();
+  } catch {
+    return Response.json({ error: "Could not export inquiries." }, { status: 500 });
+  }
 
   const cols = ["Name", "Company", "Email", "Phone", "Interest", "Message", "Status", "Date"];
   const escape = (v) => `"${(v ?? "").toString().replace(/"/g, '""').replace(/\n/g, " ")}"`;

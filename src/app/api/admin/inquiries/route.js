@@ -8,10 +8,16 @@ export async function GET(request) {
   if (error) return error;
 
   const { searchParams } = new URL(request.url);
-  const status = searchParams.get("status");
-  const page = Math.max(1, Number(searchParams.get("page") ?? 1));
+  const requestedStatus = searchParams.get("status");
+  if (requestedStatus && !["new", "in_progress", "closed"].includes(requestedStatus)) {
+    return NextResponse.json({ error: "Invalid inquiry status." }, { status: 400 });
+  }
+  const requestedPage = Number(searchParams.get("page") ?? 1);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const status = requestedStatus;
   const limit = 20;
 
+  try {
   await connectDB();
   const filter = status ? { status } : {};
   const [inquiries, total] = await Promise.all([
@@ -24,4 +30,7 @@ export async function GET(request) {
   ]);
 
   return NextResponse.json({ inquiries, total, page, pages: Math.ceil(total / limit) });
+  } catch {
+    return NextResponse.json({ error: "Could not load inquiries." }, { status: 500 });
+  }
 }
