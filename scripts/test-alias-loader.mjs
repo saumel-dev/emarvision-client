@@ -5,6 +5,26 @@ import path from "node:path";
 const projectRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export async function resolve(specifier, context, nextResolve) {
+  if (context.parentURL?.includes("/src/app/api/auth/") || context.parentURL?.includes("/src/app/api/admin/setup/") || context.parentURL?.includes("/src/app/api/admin/reset-admin/") || context.parentURL?.endsWith("/src/app/api/applications/route.js") || context.parentURL?.endsWith("/src/app/api/applications/quote/route.js")) {
+    const mocks = {
+      "next/server": "./test/mocks/next-server.js",
+      "@/app/lib/auth": "./test/mocks/security-auth.js",
+      "@/app/lib/db": "./test/mocks/security-db.js",
+      "@/app/lib/rateLimit": "./test/mocks/security-rate-limit.js",
+      "@/app/lib/models/RateLimitBucket": "./test/mocks/security-rate-limit.js",
+      "@/app/lib/models/Product": "./test/mocks/security-product.js",
+      "@/app/lib/models/ServiceConfig": "./test/mocks/security-service-config.js",
+      "@/app/lib/models/Application": "./test/mocks/security-application.js",
+      "@/app/lib/models/ApplicationUpload": "./test/mocks/security-application-upload.js",
+      "@/app/lib/applicationEmail": "./test/mocks/admin-application-email.js",
+      "next/headers": "./test/mocks/security-next-headers.js",
+      mongoose: "./test/mocks/admin-mongoose.js",
+    };
+    if (mocks[specifier]) {
+      const target = new URL(mocks[specifier], new URL("../", import.meta.url));
+      return { url: target.href, shortCircuit: true };
+    }
+  }
   if (context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/") || context.parentURL?.includes("/src/app/api/admin/clients/") || context.parentURL?.includes("/src/app/api/admin/projects/") || context.parentURL?.includes("/src/app/api/admin/inquiries/") || context.parentURL?.includes("/src/app/api/admin/applications/") || context.parentURL?.includes("/src/app/api/admin/policies/") || context.parentURL?.includes("/src/app/api/admin/company/") || context.parentURL?.includes("/src/app/api/admin/seed/")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",

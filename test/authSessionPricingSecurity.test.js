@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { POST as authPost } from "../src/app/api/auth/[...all]/route.js";
+import { POST as setupPost } from "../src/app/api/admin/setup/route.js";
+import { POST as resetAdminPost } from "../src/app/api/admin/reset-admin/route.js";
+import { POST as createApplication } from "../src/app/api/applications/route.js";
+import { POST as quoteApplication } from "../src/app/api/applications/quote/route.js";
+
+function request(url, data = {}, headers = {}) {
+  return { url, headers: new Headers(headers), json: async () => data };
+}
+async function responseBody(response) { return response.json(); }
+function resetMocks() {
+  globalThis.__securityRateCalls = 0;
+  globalThis.__securityRateKeys = [];
+  globalThis.__securityRateCounts = new Map();
+  globalThis.__securityDbCalls = 0;
+  globalThis.__securityProduct = { productId: "svc", titleEn: "Service" };
+  globalThis.__securityConfig = {
+    description: { status: "active" },
+    applicationForm: { enabled: true, fields: [] },
+    pricing: { enabled: true, mode: "fixed", basePrice: 100, currency: "SAR" },
+    payment: { enabled: true, collection: "deposit", deposit: { type: "percentage", value: 25 }, methods: { bankTransfer: true } },
+    tracking: { enabled: true, stages: [{ key: "received" }] },
+  };
+  delete globalThis.__securitySavedApplication;
+}
+
+test("auth sign-in has an 8-per-minute mock rate limit scoped only to email sign-in routes", async () => {
+  resetMocks();
+  const login = () => authPost(request("https://www.emarvision.com/api/auth/sign-in/email", {}, { "x-forwarded-for": "198.51.100.8, 10.0.0.2" }));
+  for (let i = 0; i < 8; i += 1) assert.notEqual((await login()).status, 429);
+  assert.equal((await login()).status, 429);
+  assert.ok(globalThis.__securityRateKeys.every((key) => key === "login:198.51.100.8"));
+  const before = globalThis.__securityRateCalls;
+  assert.notEqual((await authPost(request("https://www.emarvision.com/api/auth/sign-out"))).status, 429);
+  assert.equal(globalThis.__securityRateCalls, before);
+});
+
+test("admin setup/reset return production 404 before reading secret or touching DB; development secret guard remains active", async () => {
+  resetMocks();
+  const priorNodeEnv = process.env.NODE_ENV;
+  const priorSecret = process.env.ADMIN_SETUP_SECRET;
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.ADMIN_SETUP_SECRET;
+    const shouldNotReadJson = { url: "http://localhost/api/admin/setup", headers: new Headers(), json: async () => assert.fail("production guard must precede body/secret access") };
+    assert.equal((await setupPost(shouldNotReadJson)).status, 404);
+    shouldNotReadJson.url = "http://localhost/api/admin/reset-admin";
+    assert.equal((await resetAdminPost(shouldNotReadJson)).status, 404);
+    assert.equal(globalThis.__securityDbCalls, 0);
+    assert.equal(globalThis.__securityRateCalls, 0);
+
+    process.env.NODE_ENV = "development";
+    process.env.ADMIN_SETUP_SECRET = "test-only-secret";
+    assert.equal((await setupPost(request("http://localhost/api/admin/setup", { email: "admin@example.test", password: "not-real", name: "Mock", secret: "wrong" }))).status, 403);
+    assert.equal((await resetAdminPost(request("http://localhost/api/admin/reset-admin", { secret: "wrong" }))).status, 403);
+    assert.equal(globalThis.__securityDbCalls, 0);
+  } finally {
+    if (priorNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = priorNodeEnv;
+    if (priorSecret === undefined) delete process.env.ADMIN_SETUP_SECRET; else process.env.ADMIN_SETUP_SECRET = priorSecret;
+  }
+});
+
+test("application POST ignores all client price fields and persists server-calculated total/deposit", async () => {
+  resetMocks();
+  const response = await createApplication(request("http://localhost/api/applications", {
+    productId: "svc", applicant: { name: "Test Customer", email: "customer@example.test" }, consent: true, answers: [],
+    paymentMethod: "bankTransfer", amount: 1, total: 2, price: 3, deposit: 4,
+  }));
+  assert.equal(response.status, 201);
+  const result = await responseBody(response);
+  assert.equal(result.payment.amount, 25);
+  assert.equal(globalThis.__securitySavedApplication.service.pricing.total, 100);
+  assert.equal(globalThis.__securitySavedApplication.payment.amount, 25);
+});
+
+test("application quote ignores client amount/total/price/deposit and returns server calculation", async () => {
+  resetMocks();
+  const response = await quoteApplication(request("http://localhost/api/applications/quote", {
+    productId: "svc", amount: 1, total: 2, price: 3, deposit: 4,
+  }));
+  assert.equal(response.status, 200);
+  assert.deepEqual((await responseBody(response)).amount, {
+    quoteRequested: false, base: 100, vat: 0, fee: 0, total: 100, deposit: 25, currency: "SAR",
+  });
+});
