@@ -79,3 +79,6 @@ Replaced physical direction-sensitive utility classes in public/shared surfaces 
 
 ## B13c Manual browser QA checklist
 Created `MANUAL_TEST.md` with B1–B13 browser checks for five locales, mobile/RTL/keyboard, public application/upload/double-submit/tracking/inquiry/email, read-only admin checks, 404, sitemap and robots. It starts with a warning that local may use a real database and limits all data-changing steps to an isolated TEST environment, synthetic TEST data and TEST mailbox/files; it contains no secrets and instructs testers not to modify/delete real customer, policy or document data. No application code changed. Browser execution remains pending because no browser page was shared.
+
+## B14a Application email reliability
+Failure logs now include only a generic reason (no record ID, email, name, message or SMTP values). SMTP sends retry at most once and only for connection-stage failures (`CONN`); auth/delivery failures are not retried. Missing `ADMIN_NOTIFY_EMAIL` emits a warning, and admin-notification failure no longer changes a successfully delivered customer-email status. Application submission remains successful independently of background email delivery. Added mock-transport retry/no-retry tests; no live email sent. Verification: `npm run lint`, `npm test` (109/109), and `npm run build` passed.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildApplicationEmail, buildInquiryEmail, checkInquiryEmailRateLimit, smtpConfig } from "../src/app/lib/applicationEmail.js";
+import { buildApplicationEmail, buildInquiryEmail, checkInquiryEmailRateLimit, sendMail, smtpConfig } from "../src/app/lib/applicationEmail.js";
 
 function application(locale = "en") {
   return { applicant: { name: "A <B> & C", email: "customer@example.com", locale }, service: { name: "Service <script>" }, createdAt: "2026-12-10T00:00:00.000Z", trackingCode: "EMV-2026-ABCDEF123456", payment: { method: "deferred" } };
@@ -60,4 +60,25 @@ test("enforces inquiry recipient and IP rate-limit windows", async () => {
   assert.deepEqual(calls.map((call) => [call.limit, call.windowMs]), [[1, 3600000], [2, 86400000], [5, 3600000]]);
   const limited = await checkInquiryEmailRateLimit("person@example.com", "198.51.100.10", async (key) => !key.includes("recipient-hour"));
   assert.deepEqual(limited, { allowed: false, reason: "Recipient hourly limit reached" });
+});
+
+test("retries SMTP connection failures at most once and closes mock transports", async () => {
+  let attempts = 0; let closes = 0;
+  const result = await sendMail({}, {}, () => ({
+    async sendMail() { attempts += 1; if (attempts === 1) throw Object.assign(new Error("private error"), { code: "ECONNECTION", command: "CONN" }); return { accepted: true }; },
+    close() { closes += 1; },
+  }));
+  assert.deepEqual(result, { accepted: true });
+  assert.equal(attempts, 2);
+  assert.equal(closes, 2);
+});
+
+test("does not retry SMTP errors after connection establishment", async () => {
+  let attempts = 0; let closes = 0;
+  await assert.rejects(sendMail({}, {}, () => ({
+    async sendMail() { attempts += 1; throw Object.assign(new Error("private error"), { code: "EAUTH", command: "AUTH" }); },
+    close() { closes += 1; },
+  })));
+  assert.equal(attempts, 1);
+  assert.equal(closes, 1);
 });

@@ -62,9 +62,18 @@ export function smtpConfig() {
   return { host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 10000 };
 }
 function reason(error) { if (error?.responseCode === 535 || error?.code === "EAUTH") return "SMTP authentication failed"; if (error?.code === "ETIMEDOUT" || error?.code === "ESOCKET") return "SMTP connection timed out"; if (error?.responseCode === 552) return "SMTP mailbox limit reached"; return "SMTP delivery failed"; }
-function logFailure(id, why, label = "Application email") { console.error(label + " failed", { recordId: String(id), reason: why }); }
+function logFailure(_id, why, label = "Application email") { console.error(label + " failed", { reason: why }); }
 
-export async function sendMail(config, message) { const transporter = nodemailer.createTransport(config); try { return await transporter.sendMail(message); } finally { transporter.close(); } }
+function isConnectionFailure(error) { return error?.command === "CONN" && ["ECONNECTION", "ETIMEDOUT", "ESOCKET"].includes(error?.code); }
+
+export async function sendMail(config, message, transportFactory = nodemailer.createTransport) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const transporter = transportFactory(config);
+    try { return await transporter.sendMail(message); }
+    catch (error) { if (attempt === 1 || !isConnectionFailure(error)) throw error; }
+    finally { transporter.close(); }
+  }
+}
 
 export async function sendApplicationEmails(applicationId) {
   await connectDB();
@@ -84,9 +93,11 @@ export async function sendApplicationEmails(applicationId) {
     await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: emailAddress(application.applicant.email), replyTo: emailAddress(process.env.EMAIL_REPLY_TO) || undefined, subject: email.subject, html: email.html, text: email.text });
     await Application.updateOne({ _id: applicationId }, { $set: { emailStatus: "sent", emailStatusReason: "", emailSentAt: new Date() } });
     const admin = emailAddress(process.env.ADMIN_NOTIFY_EMAIL);
-    if (admin) {
+    if (!admin) console.warn("Application admin notification is not configured");
+    else {
       const adminUrl = `${String(process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/$/, "")}/admin/applications/${applicationId}`;
-      await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: admin, subject: safeHeader(`New application: ${application.service?.name || "Service"}`), text: `Service: ${application.service?.name || ""}\nName: ${application.applicant?.name || ""}\nTracking code: ${application.trackingCode}\nAdmin: ${adminUrl}` });
+      try { await sendMail(config, { from: safeHeader(process.env.EMAIL_FROM || config.auth.user), to: admin, subject: safeHeader(`New application: ${application.service?.name || "Service"}`), text: `Service: ${application.service?.name || ""}\nName: ${application.applicant?.name || ""}\nTracking code: ${application.trackingCode}\nAdmin: ${adminUrl}` }); }
+      catch (error) { logFailure(applicationId, reason(error), "Application admin notification"); }
     }
     return { status: "sent" };
   } catch (error) { const why = reason(error); await Application.updateOne({ _id: applicationId }, { $set: { emailStatus: "failed", emailStatusReason: why } }); logFailure(applicationId, why); return { status: "failed", reason: why }; }
