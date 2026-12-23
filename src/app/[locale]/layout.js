@@ -13,6 +13,9 @@ import { routing, rtlLocales } from "@/i18n/routing";
 import "../globals.css";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
+import { SITE_URL } from "@/app/lib/seo";
+
+export const metadata = { metadataBase: new URL(SITE_URL) };
 
 // English / Indonesian fonts
 const geist = Geist({

@@ -49,12 +49,13 @@ test("unknown locale paths use the localized not-found boundary without shadowin
 
 test("loading fallbacks are below the locale layout and do not stream before apply notFound", async () => {
   const localeLoading = new URL("../src/app/[locale]/loading.js", import.meta.url);
-  const servicesLoading = await readFile(new URL("../src/app/[locale]/services/loading.js", import.meta.url), "utf8");
   const trackLoading = await readFile(new URL("../src/app/[locale]/track/loading.js", import.meta.url), "utf8");
   const applyPage = await readFile(new URL("../src/app/[locale]/apply/[productId]/page.js", import.meta.url), "utf8");
+  const serviceDetail = await readFile(new URL("../src/Components/ServiceDetail.jsx", import.meta.url), "utf8");
 
   await assert.rejects(readFile(localeLoading, "utf8"), { code: "ENOENT" });
-  assert.match(servicesLoading, /role="status"/);
+  await assert.rejects(readFile(new URL("../src/app/[locale]/services/loading.js", import.meta.url), "utf8"), { code: "ENOENT" });
+  assert.match(serviceDetail, /t\("loading"\)/);
   assert.match(trackLoading, /role="status"/);
   assert.match(applyPage, /notFound\(\)/);
 });

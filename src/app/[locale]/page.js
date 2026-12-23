@@ -10,6 +10,13 @@ import Solutions from "@/Components/Solutions";
 import Stats from "@/Components/Stats";
 import Trust from "@/Components/Trust";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { createPageMetadata } from "@/app/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "SEO" });
+  return createPageMetadata({ locale, title: t("homeTitle"), description: t("homeDescription"), imageAlt: t("imageAlt") });
+}
 
 export default async function HomePage({ params }) {
   const { locale } = await params;
