@@ -27,6 +27,8 @@ B5b admin validation: clients, projects, inquiries.
 B5c admin validation: applications, policies, company; seed returns 404 in production.
 B6a admin route authorization static test; B6b page-level admin guard (requireAdminPage); B6c auth/session/setup/price tests (mock-based).
 Auth review: cookies httpOnly+sameSite=lax, signup disabled, min password 8, session 7d, trustedOrigins ok (emarvision.com).
+B7 safeLog (PII masking in logs). B8 private documents: 300s signed URLs, admin delete (per-document deletedAt), cleanup scripts (dry-run default, NOT yet run), ApplicationUpload TTL index removed (orphan records now persist; revisit in B17).
+Next: B9 secrets hygiene.
 
 ## Known leftovers (added)
 Auth/rate-limit/cookies verified only with mocks: re-check on the live HTTPS deployment (B31). requestAddress() trusts first x-forwarded-for (check proxy/CDN). Set a strong admin password before launch. Real test-DB integration tests are planned in B19.
