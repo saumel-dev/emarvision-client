@@ -22,5 +22,8 @@ const InquirySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+InquirySchema.index({ createdAt: -1 }, { name: "inquiries_createdAt_desc" });
+InquirySchema.index({ status: 1, createdAt: -1 }, { name: "inquiries_status_createdAt_desc" });
+
 export default mongoose.models.Inquiry ||
   mongoose.model("Inquiry", InquirySchema);

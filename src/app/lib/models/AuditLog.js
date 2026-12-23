@@ -9,4 +9,6 @@ const AuditLogSchema = new mongoose.Schema({
   after: { type: String, default: "" },
 }, { timestamps: { createdAt: true, updatedAt: false } });
 
+AuditLogSchema.index({ createdAt: -1, _id: -1 }, { name: "auditlogs_createdAt_id_desc" });
+
 export default mongoose.models.AuditLog || mongoose.model("AuditLog", AuditLogSchema);
