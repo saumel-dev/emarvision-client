@@ -663,5 +663,14 @@
         "package": "Package",
         "required": "Required",
         "optional": "Optional"
+    },
+    "PublicStatus": {
+        "notFoundTitle": "Page not found",
+        "notFoundDescription": "The page you are looking for may have moved or does not exist.",
+        "errorTitle": "Something went wrong",
+        "errorDescription": "Please try again, or return to the home page.",
+        "retry": "Try again",
+        "home": "Home",
+        "loading": "Loading page…"
     }
 }

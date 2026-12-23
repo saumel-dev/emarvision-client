@@ -50,6 +50,10 @@ B10 duplicate-submit/idempotency | B11 404/error/loading UX | B12 SEO | B13 a11y
 B16 admin gaps (applications CSV, admin users, audit log) | B17 pagination/limits | B18 caching/images | B19 integration tests | B20 code cleanup |
 B21 CI/monitoring | B22 country/currency/VAT | B25 legal/company info (drafts only) | B29 README/docs | B31 launch checklist.
 
+## Done (continued)
+B11a public 404/error/loading UX: added localized not-found and public error states for en/ar/bn/hi/id; Arabic direction follows the existing locale layout. Added locale catch-all that calls `notFound()` for unknown public paths, with no route changes to existing locale pages; `/admin` bypass and `/api` matcher exclusion remain intact. Global error has context-free retry/home fallback and no error details. Loading UI lives under services and track only, not at locale root, so async invalid application IDs can return 404 before streaming. Added status-copy, safe-error, catch-all, route-isolation and loading-placement tests. Verification: lint, tests (83/83), build passed. Production HTTP HTML check confirmed localized 404 copy for `/ar|bn|hi|id|en/abc-test`, `lang="ar" dir="rtl"` for Arabic, 404 for invalid `/en/apply/...`, and 200 for `/en` and `/admin/login`. Browser visual review remains outstanding. B11b admin UX remains separate.
+B11a follow-up: replaced unsupported `bg-primary` utility with the existing `bg-brand` CTA style, including hover/focus/transition/reduced-motion/mobile states. Global error imports `globals.css` so its button styles are available. Locale-external 404 pages such as `/admin/abc` still need review in B11b.
+
 ## Known leftovers for the client handoff
 minimatch moderate advisory (dev/lint only; npm audit --omit=dev = 0); bn/ar/hi/id miss 2 keys vs en;
 inquiries export unbounded (B17); bulk image update and client delete are not transactional;

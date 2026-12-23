@@ -661,5 +661,14 @@
                           "package":  "Paket",
                           "required":  "Wajib",
                           "optional":  "Opsional"
-                      }
+                      },
+    "PublicStatus": {
+        "notFoundTitle": "Halaman tidak ditemukan",
+        "notFoundDescription": "Halaman yang Anda cari mungkin telah dipindahkan atau tidak ada.",
+        "errorTitle": "Terjadi kesalahan",
+        "errorDescription": "Silakan coba lagi atau kembali ke halaman utama.",
+        "retry": "Coba lagi",
+        "home": "Beranda",
+        "loading": "Memuat halaman…"
+    }
 }

@@ -661,5 +661,14 @@
                           "package":  "প্যাকেজ",
                           "required":  "আবশ্যক",
                           "optional":  "ঐচ্ছিক"
-                      }
+                      },
+    "PublicStatus": {
+        "notFoundTitle": "পৃষ্ঠা পাওয়া যায়নি",
+        "notFoundDescription": "আপনি যে পৃষ্ঠাটি খুঁজছেন সেটি সরানো হয়েছে বা আর নেই।",
+        "errorTitle": "সমস্যা হয়েছে",
+        "errorDescription": "আবার চেষ্টা করুন, অথবা হোম পেজে ফিরে যান।",
+        "retry": "আবার চেষ্টা",
+        "home": "হোম",
+        "loading": "পেজ লোড হচ্ছে…"
+    }
 }

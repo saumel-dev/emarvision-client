@@ -661,5 +661,14 @@
                           "package":  "पैकेज",
                           "required":  "आवश्यक",
                           "optional":  "वैकल्पिक"
-                      }
+                      },
+    "PublicStatus": {
+        "notFoundTitle": "पेज नहीं मिला",
+        "notFoundDescription": "आप जिस पेज को ढूँढ रहे हैं, वह हटाया जा चुका है या मौजूद नहीं है।",
+        "errorTitle": "कुछ गड़बड़ हुई",
+        "errorDescription": "फिर से कोशिश करें या होम पेज पर लौटें।",
+        "retry": "फिर से कोशिश करें",
+        "home": "होम",
+        "loading": "पेज लोड हो रहा है…"
+    }
 }
