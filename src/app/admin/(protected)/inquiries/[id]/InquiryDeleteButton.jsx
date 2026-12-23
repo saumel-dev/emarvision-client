@@ -3,20 +3,33 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { adminUiException, storeAdminFlash } from "@/app/lib/adminUiErrors";
 
 export default function InquiryDeleteButton({ id }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleDelete = async () => {
     if (!confirm("Delete this inquiry? This cannot be undone.")) return;
     setLoading(true);
-    await fetch(`/api/admin/inquiries/${id}`, { method: "DELETE" });
-    router.push("/admin/inquiries");
-    router.refresh();
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/inquiries/${id}`, { method: "DELETE" });
+      if (!response.ok) throw adminUiException(response.status, await response.json(), "Could not delete inquiry. Please try again.");
+      storeAdminFlash("Inquiry deleted successfully.");
+      router.push("/admin/inquiries");
+      router.refresh();
+    } catch (deleteError) {
+      setError(deleteError.safeForAdmin ? deleteError.message : "Could not delete inquiry. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
+    <div className="space-y-2">
+    {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
     <button
       onClick={handleDelete}
       disabled={loading}
@@ -25,5 +38,6 @@ export default function InquiryDeleteButton({ id }) {
       <Trash2 size={14} />
       {loading ? "Deleting…" : "Delete"}
     </button>
+    </div>
   );
 }

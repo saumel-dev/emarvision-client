@@ -29,3 +29,13 @@ export function storeAdminFlash(message) {
     }
   }
 }
+
+export function confirmAdminRemoval(event) {
+  const button = event.target.closest?.("button");
+  const label = button?.getAttribute("aria-label") || button?.textContent || "";
+  if (!/\b(remove|delete)\b/i.test(label)) return;
+  if (!window.confirm(`Remove this item? This cannot be undone.`)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { adminLoginError, adminUiError, adminUiException } from "../src/app/lib/adminUiErrors.js";
+import { adminLoginError, adminUiError, adminUiException, confirmAdminRemoval } from "../src/app/lib/adminUiErrors.js";
 
 test("admin UI only preserves validation and conflict messages", () => {
   assert.equal(adminUiError(400, { error: "Name is required." }, "Try again."), "Name is required.");
@@ -50,6 +50,61 @@ test("application, policy and category actions expose progress and completion fe
   assert.match(policy, /Saved/);
   assert.match(productForm, /Category added successfully/);
   assert.match(productForm, /disabled=\{!newCategory\.trim\(\) \|\| addingCategory\}/);
+});
+
+test("cancelled admin removal prevents the destructive click handler", () => {
+  const previousWindow = globalThis.window;
+  let prevented = false;
+  let stopped = false;
+  globalThis.window = { confirm: () => false };
+  try {
+    confirmAdminRemoval({
+      target: { closest: () => ({ getAttribute: () => "Remove section", textContent: "" }) },
+      preventDefault: () => { prevented = true; },
+      stopPropagation: () => { stopped = true; },
+    });
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+  assert.equal(prevented, true);
+  assert.equal(stopped, true);
+});
+
+test("protected admin errors are generic and expose a retry action", async () => {
+  for (const file of [
+    "../src/app/admin/error.js",
+    "../src/app/admin/(protected)/error.js",
+    "../src/app/admin/(protected)/services/error.js",
+    "../src/app/admin/(protected)/services/[productId]/error.js",
+  ]) {
+    const source = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.match(source, /onClick=\{retry\}/);
+    assert.doesNotMatch(source, /error\.(?:message|stack)/);
+  }
+});
+
+test("policy and service editor removal actions are guarded by confirmation", async () => {
+  const policy = await readFile(new URL("../src/app/admin/(protected)/policies/PolicyEditor.jsx", import.meta.url), "utf8");
+  const services = await readFile(new URL("../src/app/admin/(protected)/services/[productId]/ServiceConfigEditor.jsx", import.meta.url), "utf8");
+  assert.match(policy, /onClickCapture=\{confirmAdminRemoval\}/);
+  assert.match(services, /onClickCapture=\{confirmAdminRemoval\}/);
+  assert.match(policy, /maxLength=\{2000\}/);
+  assert.match(policy, /maxLength=\{1000\}/);
+  assert.match(policy, /maxLength=\{12000\}/);
+  assert.match(policy, /No policies are configured yet/);
+  const offer = await readFile(new URL("../src/app/admin/(protected)/products/OfferButton.jsx", import.meta.url), "utf8");
+  assert.match(offer, /confirm\("Remove this offer/);
+});
+
+test("client-side protected data loads offer a retry path", async () => {
+  const applications = await readFile(new URL("../src/Components/admin/ApplicationsList.jsx", import.meta.url), "utf8");
+  const applicationDetails = await readFile(new URL("../src/Components/admin/ApplicationDetails.jsx", import.meta.url), "utf8");
+  const company = await readFile(new URL("../src/app/admin/(protected)/settings/CompanyForm.jsx", import.meta.url), "utf8");
+  assert.match(applications, /Could not load applications/);
+  assert.match(applications, /setReloadToken/);
+  assert.match(applicationDetails, /onClick=\{\(\)=>\{setError\(""\);load\(\);\}\}/);
+  assert.match(company, /onClick=\{load\}/);
 });
 
 test("admin login uses one credentials message and a separate rate-limit message", () => {

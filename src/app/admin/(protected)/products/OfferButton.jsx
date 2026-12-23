@@ -49,6 +49,7 @@ export default function OfferButton({ id, discountType = "none", discountValue =
 
   const removeOffer = (e) => {
     e.stopPropagation();
+    if (!window.confirm("Remove this offer? This cannot be undone.")) return;
     save("none", 0);
   };
 

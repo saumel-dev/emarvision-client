@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowUp, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import { SERVICE_LANGUAGES, localizedString } from "@/app/lib/serviceConfigDefaults";
-import { adminUiException } from "@/app/lib/adminUiErrors";
+import { adminUiException, confirmAdminRemoval } from "@/app/lib/adminUiErrors";
 import { calculateServiceDisplayPrice, getServicePriceBase } from "@/app/lib/servicePricing";
 
 const tabs = [
@@ -68,7 +68,16 @@ export default function ServiceConfigEditor({ product, initialConfig }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const update = (section, changes) => setConfig((current) => ({ ...current, [section]: { ...current[section], ...changes } }));
+  const update = (section, changes) => {
+    const limits = { gallery: 30, faqs: 50, items: 50, packages: 10, fields: 50, stages: 30 };
+    const exceeded = Object.entries(changes).find(([key, value]) => Array.isArray(value) && limits[key] && value.length > limits[key]);
+    if (exceeded) {
+      setError(`${exceeded[0]} cannot contain more than ${limits[exceeded[0]]} items.`);
+      setMessage("");
+      return;
+    }
+    setConfig((current) => ({ ...current, [section]: { ...current[section], ...changes } }));
+  };
   const updateAt = (section, path, value) => setConfig((current) => {
     const next = structuredClone(current[section]);
     let target = next;
@@ -81,6 +90,14 @@ export default function ServiceConfigEditor({ product, initialConfig }) {
   const save = async () => {
     setSaving(true); setMessage(""); setError("");
     try {
+      if (tab === "applicationForm" && config.applicationForm.fields.some((field) => ["select", "radio", "checkbox"].includes(field.type) && field.options.length === 0)) {
+        setError("Each choice field needs at least one option.");
+        return;
+      }
+      if (tab === "documents" && config.documents.items.some((item) => item.allowedTypes.length === 0)) {
+        setError("Each document needs at least one allowed file type.");
+        return;
+      }
       const response = await fetch(`/api/admin/service-configs/${encodeURIComponent(product.productId)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ section: tab, data: config[tab] }) });
       const data = await readApiResponse(response, "Could not save this section.");
       setConfig(data); setMessage(`${tabs.find(([key]) => key === tab)?.[1]} saved successfully.`);
@@ -90,6 +107,7 @@ export default function ServiceConfigEditor({ product, initialConfig }) {
 
   const uploadGallery = async (event) => {
     const file = event.target.files?.[0]; if (!file) return;
+    if (config.description.gallery.length >= 30) { setError("Gallery cannot contain more than 30 images."); return; }
     setMessage("Uploading image…"); setError("");
     const body = new FormData(); body.append("file", file);
     try { const response = await fetch("/api/admin/upload", { method: "POST", body }); const data = await readApiResponse(response, "Image upload failed."); if (typeof data.url !== "string") throw new Error("Image upload response did not include an image URL."); update("description", { gallery: [...config.description.gallery, { url: data.url, alt: localizedString() }] }); setMessage("Image uploaded. Save Description to keep it."); } catch { setError("Image upload failed. Please try again."); }
@@ -107,12 +125,17 @@ export default function ServiceConfigEditor({ product, initialConfig }) {
 
   const renderTracking = () => <SectionCard number={6} title="Tracking"><div className="space-y-5"><Toggle checked={config.tracking.enabled} onChange={(value) => update("tracking", { enabled: value })} label="Enable tracking stages" /><LanguageTabs language={language} setLanguage={setLanguage} />{config.tracking.stages.map((stage, index) => <div key={index} className="flex items-start gap-3 rounded-xl border border-white/10 p-4"><div className="min-w-0 flex-1"><label className={label}>Stage name ({language})</label><LocalizedInput value={stage.name} onChange={(value) => updateAt("tracking", ["stages", index, "name"], value)} language={language} /><label className="mt-3 block"><span className={label}>Internal key</span><input value={stage.key} onChange={(event) => updateAt("tracking", ["stages", index, "key"], event.target.value)} className={input} /></label><div className="mt-3"><Toggle checked={stage.visibleToCustomer} onChange={(value) => updateAt("tracking", ["stages", index, "visibleToCustomer"], value)} label="Visible to customer later" /></div></div><MoveButtons index={index} length={config.tracking.stages.length} onMove={(from, to) => move("tracking", "stages", from, to)} /><button type="button" disabled={config.tracking.stages.length === 1} onClick={() => update("tracking", { stages: config.tracking.stages.filter((_, i) => i !== index) })} className="p-2 text-white/40 hover:text-red-400 disabled:opacity-20" aria-label="Remove stage"><Trash2 size={16} /></button></div>)}<button type="button" onClick={() => update("tracking", { stages: [...config.tracking.stages, { key: `stage-${config.tracking.stages.length + 1}`, name: localizedString(), visibleToCustomer: true }] })} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5"><Plus size={16} /> Add stage</button></div></SectionCard>;
 
-  const content = <>{tab === "payment" && (!config.payment.enabled || (!config.payment.methods.bankTransfer && !config.payment.methods.deferred)) && <p className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-xs text-red-300">Warning: no customer payment method is enabled. Enable Bank transfer or Pay later before making a priced application live.</p>}{({ description: renderDescription, documents: renderDocuments, pricing: renderPricing, applicationForm: renderApplicationForm, payment: renderPayment, tracking: renderTracking }[tab]())}</>;
+  const sectionEmptyHint = tab === "pricing" && config.pricing.packages.length === 0
+    ? "No packages configured. The base price will be used."
+    : tab === "documents" && config.documents.items.length === 0
+      ? "No document requirements configured."
+      : "";
+  const content = <>{sectionEmptyHint && <p className="mb-4 rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/45">{sectionEmptyHint}</p>}{tab === "payment" && (!config.payment.enabled || (!config.payment.methods.bankTransfer && !config.payment.methods.deferred)) && <p className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-xs text-red-300">Warning: no customer payment method is enabled. Enable Bank transfer or Pay later before making a priced application live.</p>}{({ description: renderDescription, documents: renderDocuments, pricing: renderPricing, applicationForm: renderApplicationForm, payment: renderPayment, tracking: renderTracking }[tab]())}</>;
   const isLive = tab === "description" ? config.description.enabled && config.description.status === "active"
     : tab === "documents" ? config.documents.enabled
       : tab === "pricing" ? config.pricing.enabled
         : tab === "applicationForm" ? config.applicationForm.enabled
           : tab === "payment" ? config.payment.enabled && (config.payment.methods.bankTransfer || config.payment.methods.deferred)
             : tab === "tracking" ? config.tracking.enabled : false;
-  return <div className="p-6 lg:p-8"><div className="mb-6 flex flex-wrap items-start justify-between gap-4"><div><Link href="/admin/services" className="mb-3 inline-flex items-center gap-1 text-sm text-white/50 hover:text-white"><ArrowLeft size={15} /> Services</Link><h1 className="font-heading text-2xl font-normal text-white">{product.titleEn}</h1><p className="mt-1 text-sm text-white/50">Service {product.productId} · {product.category}</p></div><button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"><Save size={16} />{saving ? "Saving…" : "Save section"}</button></div>{(message || error) && <p role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${error ? "border-red-500/20 bg-red-500/10 text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"}`}>{error || message}</p>}<div className="mb-5 flex gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#1D1929] p-2">{tabs.map(([key, title]) => <button key={key} type="button" onClick={() => { setTab(key); setMessage(""); setError(""); }} className={`shrink-0 rounded-xl px-4 py-2.5 text-sm ${tab === key ? "bg-brand text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>{title}</button>)}</div><p className="mb-4 text-xs text-white/50">{isLive ? "Live on website" : "Saved only, not shown to customers yet"}</p>{content}</div>;
+  return <div className="p-6 lg:p-8" onClickCapture={confirmAdminRemoval}><div className="mb-6 flex flex-wrap items-start justify-between gap-4"><div><Link href="/admin/services" className="mb-3 inline-flex items-center gap-1 text-sm text-white/50 hover:text-white"><ArrowLeft size={15} /> Services</Link><h1 className="font-heading text-2xl font-normal text-white">{product.titleEn}</h1><p className="mt-1 text-sm text-white/50">Service {product.productId} · {product.category}</p></div><button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"><Save size={16} />{saving ? "Saving…" : "Save section"}</button></div>{(message || error) && <p role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${error ? "border-red-500/20 bg-red-500/10 text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"}`}>{error || message}</p>}<div className="mb-5 flex gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#1D1929] p-2">{tabs.map(([key, title]) => <button key={key} type="button" onClick={() => { setTab(key); setMessage(""); setError(""); }} className={`shrink-0 rounded-xl px-4 py-2.5 text-sm ${tab === key ? "bg-brand text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>{title}</button>)}</div><p className="mb-4 text-xs text-white/50">{isLive ? "Live on website" : "Saved only, not shown to customers yet"}</p>{content}</div>;
 }
