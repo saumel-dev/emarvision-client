@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
-import { createPageMetadata } from "@/app/lib/seo";
+import { createPageMetadata, localizedAlternates, ORGANIZATION_JSON_LD, serializeJsonLd } from "@/app/lib/seo";
 
 async function getPublicService(productId) {
   try {
@@ -35,9 +35,29 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ServiceDetailPage({ params }) {
-  const { productId } = await params;
+  const { locale, productId } = await params;
   const result = await getPublicService(productId);
   if (result.available && !result.product) notFound();
   if (!result.available) return <main className="min-h-[60vh] bg-[#090710] px-5 py-20 text-center text-white">Service details are temporarily unavailable.</main>;
-  return <ServiceDetail productId={productId} />;
+  const suffix = ({ en: "En", ar: "Ar", bn: "Bn", hi: "Hi", id: "Id" })[locale];
+  const name = result.product[`title${suffix}`] || result.product.titleEn;
+  const description = result.config?.description?.enabled
+    ? localized(result.config.description.short, locale) || result.product[`description${suffix}`]
+    : result.product[`description${suffix}`];
+  const serviceUrl = localizedAlternates(`${locale}/services/${encodeURIComponent(productId)}`).canonical;
+  const serviceJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${serviceUrl}#service`,
+    name,
+    ...(description ? { description } : {}),
+    url: serviceUrl,
+    provider: { "@id": ORGANIZATION_JSON_LD["@id"] },
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }} />
+      <ServiceDetail productId={productId} />
+    </>
+  );
 }

@@ -10,7 +10,7 @@ import Solutions from "@/Components/Solutions";
 import Stats from "@/Components/Stats";
 import Trust from "@/Components/Trust";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { createPageMetadata } from "@/app/lib/seo";
+import { createPageMetadata, ORGANIZATION_JSON_LD, serializeJsonLd } from "@/app/lib/seo";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -25,7 +25,9 @@ export default async function HomePage({ params }) {
   const t = await getTranslations("Home");
 
   return (
-    <main>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ORGANIZATION_JSON_LD) }} />
+      <main>
       <Hero></Hero>
       <Stats></Stats>
       {/* <Services></Services> */}
@@ -37,6 +39,7 @@ export default async function HomePage({ params }) {
       <Categories></Categories>
       <Trust></Trust>
       <Faq></Faq>
-    </main>
+      </main>
+    </>
   );
 }

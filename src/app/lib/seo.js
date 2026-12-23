@@ -31,3 +31,27 @@ export function createPageMetadata({ locale, path = "", title, description, imag
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
+
+export function buildSitemapUrls(locales, serviceIds = []) {
+  const homeUrls = locales.map((locale) => `${SITE_URL}/${locale}`);
+  const serviceUrls = serviceIds.flatMap((productId) => locales.map((locale) => `${SITE_URL}/${locale}/services/${encodeURIComponent(productId)}`));
+  return [...new Set([...homeUrls, ...serviceUrls])];
+}
+
+export function serializeJsonLd(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+export const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: "Emarvision",
+  url: SITE_URL,
+  logo: `${SITE_URL}/assets/logo.svg`,
+};
