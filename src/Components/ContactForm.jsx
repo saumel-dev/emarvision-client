@@ -369,14 +369,14 @@ export default function ContactForm({ className = "" }) {
       <p className="mt-9 text-base font-normal leading-[26px] tracking-[-0.005em] text-white/60 uppercase">
         {t.rich("form.terms", {
           terms: (chunks) => (
-            <a href="#" className="underline-offset-4 hover:underline">
+            <button type="button" onClick={(event) => window.dispatchEvent(new CustomEvent("open-policy-dialog", { detail: { slug: "terms", opener: event.currentTarget } }))} className="underline-offset-4 hover:underline">
               {chunks}
-            </a>
+            </button>
           ),
           privacy: (chunks) => (
-            <a href="#" className="underline-offset-4 hover:underline">
+            <button type="button" onClick={(event) => window.dispatchEvent(new CustomEvent("open-policy-dialog", { detail: { slug: "privacy", opener: event.currentTarget } }))} className="underline-offset-4 hover:underline">
               {chunks}
-            </a>
+            </button>
           ),
         })}
       </p>

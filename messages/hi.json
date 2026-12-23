@@ -285,7 +285,10 @@
                    "formSending": "भेजा जा रहा है…",
                    "formSent": "संदेश भेज दिया गया! हम जल्द संपर्क करेंगे।",
                    "formError": "कुछ गलत हुआ। ईमेल और फ़ोन जाँचकर फिर कोशिश करें।",
-                   "closePolicy": "नीति बंद करें"
+                   "closePolicy": "नीति बंद करें",
+                   "policyLoading": "नीति लोड हो रही है…",
+                   "policyUnavailable": "यह नीति अभी नहीं दिखाई जा सकती।",
+                   "retryPolicy": "फिर से कोशिश करें"
                },
     "Products":  {
                      "items":  {

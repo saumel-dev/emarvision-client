@@ -285,7 +285,10 @@
                    "formSending": "Mengirim…",
                    "formSent": "Pesan terkirim! Kami akan segera menghubungi Anda.",
                    "formError": "Terjadi kesalahan. Periksa email dan telepon lalu coba lagi.",
-                   "closePolicy": "Tutup kebijakan"
+                   "closePolicy": "Tutup kebijakan",
+                   "policyLoading": "Memuat kebijakan…",
+                   "policyUnavailable": "Kebijakan ini tidak dapat ditampilkan saat ini.",
+                   "retryPolicy": "Coba lagi"
                },
     "Products":  {
                      "items":  {

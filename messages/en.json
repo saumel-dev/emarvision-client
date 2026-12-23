@@ -285,7 +285,10 @@
         "formSending": "Sending…",
         "formSent": "Message sent! We’ll be in touch soon.",
         "formError": "Something went wrong. Please check your email and phone and try again.",
-        "closePolicy": "Close policy"
+        "closePolicy": "Close policy",
+        "policyLoading": "Loading policy…",
+        "policyUnavailable": "This policy is not available to display right now.",
+        "retryPolicy": "Try again"
     },
     "Products": {
         "items": {
