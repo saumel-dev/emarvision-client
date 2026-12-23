@@ -12,7 +12,7 @@ const ApplicationUploadSchema = new mongoose.Schema({
   version: { type: Number, required: true },
   bytes: { type: Number, required: true },
   consumedBy: { type: String, default: null, index: true },
-  expiresAt: { type: Date, default: () => new Date(Date.now() + 24 * 60 * 60 * 1000), index: { expires: 0 } },
+  expiresAt: { type: Date, default: () => new Date(Date.now() + 24 * 60 * 60 * 1000) },
 }, { timestamps: true });
 
 export default mongoose.models.ApplicationUpload || mongoose.model("ApplicationUpload", ApplicationUploadSchema);

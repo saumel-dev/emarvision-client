@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { GET as listApplications } from "../src/app/api/admin/applications/route.js";
 import { GET as getApplication, PATCH as patchApplication } from "../src/app/api/admin/applications/[id]/route.js";
-import { GET as getDocument } from "../src/app/api/admin/applications/[id]/document/route.js";
+import { DELETE as deleteApplicationDocuments, GET as getDocument } from "../src/app/api/admin/applications/[id]/document/route.js";
 import { POST as sendApplicationEmail } from "../src/app/api/admin/applications/[id]/email/route.js";
 import { GET as getPolicies, PUT as updatePolicy } from "../src/app/api/admin/policies/route.js";
 import { GET as getCompany, PUT as updateCompany } from "../src/app/api/admin/company/route.js";
@@ -70,7 +70,56 @@ test("application document route keeps signed URL response while validating ID a
   globalThis.__adminApplicationMock.byId[id] = { documents: [asset], payment: {} };
   const response = await getDocument(req(null, false, "http://localhost/api/admin/applications/test/document?key=0"), ctx());
   assert.equal(response.status, 200);
-  assert.deepEqual(await body(response), { url: "https://res.cloudinary.com/mock/s--signature--/private-document.pdf", name: "document.pdf" });
+  assert.deepEqual(await body(response), { url: "https://api.cloudinary.com/v1_1/mock/raw/download?signature=mock", name: "document.pdf" });
+});
+
+test("application document deletion is admin-only, scoped to one application, and records per-asset partial results", async () => {
+  reset();
+  assert.equal((await deleteApplicationDocuments(req(null), ctx("bad"))).status, 400);
+  globalThis.__adminProductMock.authResult = { error: new Response(null, { status: 401 }) };
+  assert.equal((await deleteApplicationDocuments(req(null), ctx())).status, 401);
+  globalThis.__adminProductMock.authResult = { error: new Response(null, { status: 403 }) };
+  assert.equal((await deleteApplicationDocuments(req(null), ctx())).status, 403);
+  globalThis.__adminProductMock.authResult = { session: { user: { id: "admin" } } };
+  const app = appRecord();
+  app.documents = [
+    { publicId: "owned-success", resourceType: "raw", format: "pdf" },
+    { publicId: "owned-failure", resourceType: "image", format: "jpg" },
+  ];
+  app.payment.bankSlip = { publicId: "owned-slip", resourceType: "raw", format: "pdf" };
+  app.save = async () => { globalThis.__adminApplicationMock.saveCount = (globalThis.__adminApplicationMock.saveCount || 0) + 1; };
+  globalThis.__adminApplicationMock.byId[id] = app;
+  globalThis.__adminApplicationMock.byId["fedcba987654321001234567"] = { documents: [{ publicId: "foreign-document", resourceType: "raw", format: "pdf" }], payment: {} };
+  globalThis.__adminApplicationMock.cloudDeleteResults = { "owned-failure": new Error("provider detail") };
+  const response = await deleteApplicationDocuments(req(null), ctx());
+  assert.equal(response.status, 200);
+  const result = await body(response);
+  assert.deepEqual(result.deleted, ["0", "bankSlip"]);
+  assert.deepEqual(result.failed, [{ key: "1", error: "Could not delete this Cloudinary document or save its deletion status." }]);
+  assert.ok(app.documents[0].deletedAt instanceof Date);
+  assert.equal(app.documents[1].deletedAt, undefined);
+  assert.ok(app.payment.bankSlip.deletedAt instanceof Date);
+  assert.deepEqual(globalThis.__adminApplicationMock.cloudDeletes, ["owned-success", "owned-failure", "owned-slip"]);
+  assert.equal(globalThis.__adminApplicationMock.byId["fedcba987654321001234567"].documents[0].deletedAt, undefined);
+  assert.equal(globalThis.__adminApplicationMock.saveCount, 2);
+});
+
+test("application document delete leaves DB untouched when every Cloudinary delete fails; deleted assets cannot get URLs", async () => {
+  reset();
+  globalThis.__adminProductMock.authResult = { session: { user: { id: "admin" } } };
+  const app = appRecord();
+  app.documents = [{ publicId: "fail-only", resourceType: "raw", format: "pdf" }];
+  app.save = async () => { throw new Error("must not save"); };
+  globalThis.__adminApplicationMock.byId[id] = app;
+  globalThis.__adminApplicationMock.cloudDeleteResults = { "fail-only": new Error("provider detail") };
+  const failed = await deleteApplicationDocuments(req(null), ctx());
+  assert.equal(failed.status, 502);
+  assert.equal(app.documents[0].deletedAt, undefined);
+  assert.equal((await body(failed)).failed[0].key, "0");
+  app.documents[0].deletedAt = new Date();
+  const urlResponse = await getDocument(req(null, false, "http://localhost/api/admin/applications/test/document?key=0"), ctx());
+  assert.equal(urlResponse.status, 410);
+  assert.deepEqual(await body(urlResponse), { error: "This document has been deleted." });
 });
 
 test("application email preserves existing 404/409/502 and response fields", async () => {

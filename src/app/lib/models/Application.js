@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const AnswerSchema = new mongoose.Schema({ fieldId: { type: String, required: true }, label: { type: String, required: true }, type: { type: String, required: true }, value: { type: mongoose.Schema.Types.Mixed } }, { _id: false });
-const DocumentSchema = new mongoose.Schema({ requirementId: String, name: String, publicId: String, resourceType: String, format: String, version: Number, bytes: Number }, { _id: false });
+const DocumentSchema = new mongoose.Schema({ requirementId: String, name: String, publicId: String, resourceType: String, format: String, version: Number, bytes: Number, deletedAt: { type: Date, default: null } }, { _id: false });
 const HistorySchema = new mongoose.Schema({ stage: { type: String, required: true }, changedAt: { type: Date, default: Date.now }, changedBy: { type: String, required: true }, customerNote: { type: String, default: "" }, internalNote: { type: String, default: "" } }, { _id: true });
 
 const ApplicationSchema = new mongoose.Schema({
