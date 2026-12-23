@@ -28,7 +28,10 @@ B5c admin validation: applications, policies, company; seed returns 404 in produ
 B6a admin route authorization static test; B6b page-level admin guard (requireAdminPage); B6c auth/session/setup/price tests (mock-based).
 Auth review: cookies httpOnly+sameSite=lax, signup disabled, min password 8, session 7d, trustedOrigins ok (emarvision.com).
 B7 safeLog (PII masking in logs). B8 private documents: 300s signed URLs, admin delete (per-document deletedAt), cleanup scripts (dry-run default, NOT yet run), ApplicationUpload TTL index removed (orphan records now persist; revisit in B17).
-Next: B9 secrets hygiene.
+Next: B10 duplicate-submit/idempotency.
+
+## Done (continued)
+B9 secrets hygiene: audited all local/remote-tracking refs and tags for suspicious filenames and secret patterns without printing values; verified client/server secret boundaries and environment variable coverage; normalized `.env.example` to empty values with purpose/requiredness comments; confirmed actual env files are ignored and `.env.example` is tracked. No secret values or personal information recorded. Rotate any credentials later confirmed to have been live in an exposed history entry; see the B9 handoff report for pattern findings. No history rewrite performed.
 
 ## Known leftovers (added)
 Auth/rate-limit/cookies verified only with mocks: re-check on the live HTTPS deployment (B31). requestAddress() trusts first x-forwarded-for (check proxy/CDN). Set a strong admin password before launch. Real test-DB integration tests are planned in B19.
@@ -37,7 +40,7 @@ Auth/rate-limit/cookies verified only with mocks: re-check on the live HTTPS dep
 No test runs the REAL ensurePolicies filter for [CLIENT_INPUT] clauses (loader remaps the module to a mock). Behavior was verified by reading the code. Revisit in B19/B25.
 
 ## Remaining batches (after B5c)
-B6 auth/authorization tests (test DB guard *_test) | B7 PII/log audit | B8 private documents (signed URLs, deletion, retention) | B9 secrets hygiene |
+B6 auth/authorization tests (test DB guard *_test) | B7 PII/log audit | B8 private documents (signed URLs, deletion, retention) |
 B10 duplicate-submit/idempotency | B11 404/error/loading UX | B12 SEO | B13 a11y/RTL/i18n (+ MANUAL_TEST.md) | B14 email | B15 contact/policy links |
 B16 admin gaps (applications CSV, admin users, audit log) | B17 pagination/limits | B18 caching/images | B19 integration tests | B20 code cleanup |
 B21 CI/monitoring | B22 country/currency/VAT | B25 legal/company info (drafts only) | B29 README/docs | B31 launch checklist.
