@@ -8,6 +8,7 @@ import { POST as sendApplicationEmail } from "../src/app/api/admin/applications/
 import { GET as getPolicies, PUT as updatePolicy } from "../src/app/api/admin/policies/route.js";
 import { GET as getCompany, PUT as updateCompany } from "../src/app/api/admin/company/route.js";
 import { POST as seedProducts } from "../src/app/api/admin/seed/route.js";
+import { flushAfterQueue } from "./mocks/next-server.js";
 
 const id = "0123456789abcdef01234567";
 function req(data, malformed = false, url = "http://localhost/api/admin/applications") {
@@ -22,6 +23,9 @@ function appRecord() {
   };
 }
 function reset() {
+  globalThis.__deferAfter = true;
+  globalThis.__afterQueue = [];
+  globalThis.__adminAuditLogMock = { entries: [] };
   globalThis.__adminProductMock = {};
   globalThis.__adminApplicationMock = { byId: {} };
   globalThis.__adminServiceMock = { config: { tracking: { stages: [{ key: "draft", name: { en: "Draft" } }, { key: "done", name: { en: "Done" } }] } } };
@@ -51,7 +55,7 @@ test("application CSV export enforces admin auth and shares all filters without 
   globalThis.__adminProductMock.authResult = { error: new Response(null, { status: 403 }) };
   assert.equal((await exportApplications(req(null))).status, 403);
 
-  globalThis.__adminProductMock.authResult = { session: { user: { role: "admin" } } };
+  globalThis.__adminProductMock.authResult = { session: { user: { id, role: "admin" } } };
   globalThis.__adminApplicationMock.total = 1;
   globalThis.__adminApplicationMock.list = [{
     trackingCode: "EV-1", createdAt: "2025-01-01T00:00:00.000Z", service: { name: "Service", pricing: { currency: "SAR" } },
@@ -61,6 +65,9 @@ test("application CSV export enforces admin auth and shares all filters without 
   const url = "http://localhost/api/admin/applications/export?q=app&service=svc&stage=review&payment=pending";
   const exported = await exportApplications(req(null, false, url));
   assert.equal(exported.status, 200);
+  assert.equal(globalThis.__adminAuditLogMock.entries.length, 0);
+  await flushAfterQueue();
+  assert.deepEqual(globalThis.__adminAuditLogMock.entries, [{ actorId: id, action: "applications_exported", resourceType: "applications_export", recordId: "", before: "", after: "" }]);
   assert.equal(exported.headers.get("cache-control"), "no-store, max-age=0");
   const csvBytes = new Uint8Array(await exported.arrayBuffer());
   assert.deepEqual([...csvBytes.slice(0, 3)], [0xef, 0xbb, 0xbf]);
@@ -83,10 +90,11 @@ test("application CSV export enforces admin auth and shares all filters without 
 
 test("application CSV export rejects over 5,000 rows and neutralizes formula-leading cells", async () => {
   reset();
-  globalThis.__adminProductMock.authResult = { session: { user: { role: "admin" } } };
+  globalThis.__adminProductMock.authResult = { session: { user: { id, role: "admin" } } };
   globalThis.__adminApplicationMock.total = 5001;
   const tooMany = await exportApplications(req(null));
   assert.equal(tooMany.status, 413);
+  assert.equal(globalThis.__afterQueue.length, 0);
   assert.match((await body(tooMany)).error, /Please narrow your filters/);
   assert.equal(globalThis.__adminApplicationMock.list, undefined);
 
@@ -96,6 +104,7 @@ test("application CSV export rejects over 5,000 rows and neutralizes formula-lea
     applicant: { name: "-name", phone: "+966123", email: "\t=1+1" }, stage: "=stage", payment: { status: "+paid", amount: -10 },
   }];
   const csv = await (await exportApplications(req(null))).text();
+  assert.equal(globalThis.__afterQueue.length, 1);
   assert.match(csv, /"'=SUM\(1,1\)"/);
   assert.match(csv, /"'\+966123"/);
   assert.match(csv, /"'@cmd"/);

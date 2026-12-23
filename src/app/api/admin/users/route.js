@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { auth, authDB } from "@/app/lib/auth";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { createAdminUserManagement } from "@/app/lib/adminUserManagement";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 export const maxDuration = 20;
 
@@ -44,6 +45,7 @@ export async function PATCH(request) {
     } else {
       await users.activate({ userId: body.userId, headers: requestHeaders });
     }
+    scheduleAuditLog({ actorId: String(session.user.id), action: body.action === "deactivate" ? "admin_deactivated" : "admin_activated", resourceType: "admin_user", recordId: body.userId });
     return NextResponse.json({ ok: true });
   } catch (error) {
     const statusByCode = {

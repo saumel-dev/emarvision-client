@@ -3,6 +3,7 @@ import Project from "@/app/lib/models/Project";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 import { isValidAdminObjectId, validateProjectInput } from "@/app/lib/adminCrmValidation";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 export async function PUT(request, { params }) {
   const { error } = await requireAdmin();
@@ -30,7 +31,7 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(_, { params }) {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
 
   const { id } = await params;
@@ -39,6 +40,7 @@ export async function DELETE(_, { params }) {
     await connectDB();
     const project = await Project.findByIdAndDelete(id);
     if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    scheduleAuditLog({ actorId: String(session?.user?.id || ""), action: "record_deleted", resourceType: "project", recordId: String(project._id) });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Could not delete project." }, { status: 500 });

@@ -85,3 +85,6 @@ Failure logs now include only a generic reason (no record ID, email, name, messa
 
 ## B14b Email setup documentation
 Added `docs/EMAIL_SETUP.md` with email-related environment variable names and purposes only, the default-off stage notification behavior, admin resend steps, and an SPF/DKIM/DMARC checklist that requires exact DNS values from the email provider. No code, environment files, credentials, or DNS records changed.
+
+## B15–B16 handoff (current)
+B0–B15, B16a (applications CSV export) and B16b (admin user list/deactivate) are complete and committed; latest earlier report: `npm test` 125/125, lint and build passed. B16c(a) now adds the AuditLog model, best-effort after-response writer, and successful-event logging for application stage/payment changes, document deletion, both CSV exports, admin activate/deactivate, and all existing admin DELETE handlers. B16c(b) read-only paginated UI/API is not included and remains pending. Current verification: `npm run lint`, `npm test` (129/129), and `npm run build` passed. No new dependency, install, migration, real-database test, response/URL change, or git staging/commit/push. Work remains on `launch/fixes` in this folder; never read `.env` or secrets; use `apply_patch` for Bangla/Arabic/Hindi files.

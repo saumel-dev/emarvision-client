@@ -4,6 +4,7 @@ import { connectDB } from "@/app/lib/db";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import Application from "@/app/lib/models/Application";
 import { deleteAuthenticatedAsset, signedAuthenticatedDownloadUrl } from "@/app/lib/cloudinarySignedUrl";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 export async function GET(request, { params }) {
   const { error } = await requireAdmin(); if (error) return error;
@@ -25,7 +26,7 @@ export async function GET(request, { params }) {
 }
 
 export async function DELETE(_request, { params }) {
-  const { error } = await requireAdmin(); if (error) return error;
+  const { error, session } = await requireAdmin(); if (error) return error;
   const { id } = await params;
   if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid application ID." }, { status: 400 });
   try {
@@ -48,6 +49,7 @@ export async function DELETE(_request, { params }) {
       }
     }
     if (!deleted.length && failed.length) return NextResponse.json({ error: "Could not delete any application documents.", deleted, failed }, { status: 502 });
+    for (const key of deleted) scheduleAuditLog({ actorId: String(session?.user?.id || ""), action: "application_document_deleted", resourceType: "document", recordId: String(application._id) });
     return NextResponse.json({ success: true, deleted, failed });
   } catch {
     return NextResponse.json({ error: "Could not delete application documents." }, { status: 500 });

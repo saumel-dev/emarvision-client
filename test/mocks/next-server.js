@@ -1,2 +1,14 @@
 export const NextResponse = { json: (body, init) => Response.json(body, init) };
-export async function after(callback) { await callback(); }
+export async function after(callback) {
+  if (globalThis.__deferAfter) {
+    (globalThis.__afterQueue ??= []).push(callback);
+    return;
+  }
+  await callback();
+}
+
+export async function flushAfterQueue() {
+  const callbacks = globalThis.__afterQueue || [];
+  globalThis.__afterQueue = [];
+  await Promise.all(callbacks.map((callback) => callback()));
+}

@@ -3,6 +3,7 @@ import Inquiry from "@/app/lib/models/Inquiry";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 import { isValidAdminObjectId } from "@/app/lib/adminCrmValidation";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 export async function GET(request, { params }) {
   const { error } = await requireAdmin();
@@ -52,7 +53,7 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
 
   const { id } = await params;
@@ -61,6 +62,7 @@ export async function DELETE(request, { params }) {
     await connectDB();
     const inquiry = await Inquiry.findByIdAndDelete(id);
     if (!inquiry) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    scheduleAuditLog({ actorId: String(session?.user?.id || ""), action: "record_deleted", resourceType: "inquiry", recordId: String(inquiry._id) });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Could not delete inquiry." }, { status: 500 });

@@ -5,6 +5,7 @@ import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 import { isValidProductObjectId, validateProductInput } from "@/app/lib/productInputValidation";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 async function productResponse(product) {
   if (product.itemType !== "service") return NextResponse.json(product);
@@ -57,7 +58,7 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
 
   const { id } = await params;
@@ -66,6 +67,7 @@ export async function DELETE(request, { params }) {
     await connectDB();
     const product = await Product.findByIdAndDelete(id);
     if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    scheduleAuditLog({ actorId: String(session?.user?.id || ""), action: "record_deleted", resourceType: "product", recordId: String(product._id) });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Could not delete product." }, { status: 500 });

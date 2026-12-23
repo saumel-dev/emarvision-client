@@ -2,12 +2,13 @@ import { connectDB } from "@/app/lib/db";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import Application from "@/app/lib/models/Application";
 import { buildApplicationFilter, escapeCsvCell, formatRiyadhDate } from "@/app/lib/applicationFilters";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 const MAX_EXPORT_ROWS = 5000;
 const COLUMNS = ["Tracking code", "Date (Asia/Riyadh)", "Service", "Name", "Phone", "Email", "Stage", "Payment status", "Amount", "Currency"];
 
 export async function GET(request) {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
 
   const query = buildApplicationFilter(new URL(request.url).searchParams);
@@ -33,6 +34,7 @@ export async function GET(request) {
       application.stage, application.payment?.status, application.payment?.amount, application.service?.pricing?.currency,
     ].map(escapeCsvCell).join(","));
 
+    scheduleAuditLog({ actorId: String(session?.user?.id || ""), action: "applications_exported", resourceType: "applications_export" });
     return new Response(`\uFEFF${[COLUMNS.map(escapeCsvCell).join(","), ...rows].join("\r\n")}`, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",

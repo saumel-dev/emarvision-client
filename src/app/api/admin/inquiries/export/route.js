@@ -1,9 +1,10 @@
 import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import { requireAdmin } from "@/app/lib/requireAdmin";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 export async function GET() {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
 
   let inquiries;
@@ -28,6 +29,7 @@ export async function GET() {
   const csv = [cols.join(","), ...rows].join("\n");
   const filename = `inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
 
+  scheduleAuditLog({ actorId: String(session?.user?.id || ""), action: "inquiries_exported", resourceType: "inquiries_export" });
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

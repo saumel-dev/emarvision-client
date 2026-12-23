@@ -5,6 +5,13 @@ import path from "node:path";
 const projectRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export async function resolve(specifier, context, nextResolve) {
+  if (context.parentURL?.endsWith("/src/app/lib/auditLog.js")) {
+    const mocks = { "@/app/lib/models/AuditLog": "./test/mocks/admin-audit-log.js", "next/server": "./test/mocks/next-server.js" };
+    if (mocks[specifier]) {
+      const target = new URL(mocks[specifier], new URL("../", import.meta.url));
+      return { url: target.href, shortCircuit: true };
+    }
+  }
   if (context.parentURL?.includes("/src/app/api/auth/") || context.parentURL?.includes("/src/app/api/admin/setup/") || context.parentURL?.includes("/src/app/api/admin/reset-admin/") || context.parentURL?.endsWith("/src/app/api/applications/route.js") || context.parentURL?.endsWith("/src/app/api/applications/quote/route.js")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",
@@ -50,6 +57,7 @@ export async function resolve(specifier, context, nextResolve) {
       "@/app/lib/policies": "./test/mocks/admin-policies.js",
       "@/app/lib/models/Policy": "./test/mocks/admin-policy-model.js",
       "@/app/lib/models/Company": "./test/mocks/admin-company-model.js",
+      "@/app/lib/models/AuditLog": "./test/mocks/admin-audit-log.js",
       "@/data/products": "./test/mocks/admin-seed-data.js",
       "@/data/productTypes": "./test/mocks/admin-seed-data.js",
       "../../../../../messages/en.json": "./test/mocks/admin-seed-data.js",

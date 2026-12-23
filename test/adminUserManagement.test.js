@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { createAdminUserManagement, isUserDisabled } from "../src/app/lib/adminUserManagement.js";
 import { GET, PATCH, maxDuration } from "../src/app/api/admin/users/route.js";
+import { flushAfterQueue } from "./mocks/next-server.js";
 
 function memoryHarness(initialUsers, { clock = () => new Date() } = {}) {
   const data = initialUsers.map((user) => ({ ...user }));
@@ -167,6 +168,9 @@ test("admin user API returns 401/403 before listing or mutating users", async ()
 });
 
 test("admin user API lists and toggles only after admin authorization", async () => {
+  globalThis.__deferAfter = true;
+  globalThis.__afterQueue = [];
+  globalThis.__adminAuditLogMock = { entries: [] };
   const h = memoryHarness([{ _id: "a", role: "admin", name: "A", email: "a@example.test" }, { _id: "b", role: "admin", name: "B", email: "b@example.test" }]);
   globalThis.__adminUserMock = {
     users: h.users,
@@ -186,4 +190,11 @@ test("admin user API lists and toggles only after admin authorization", async ()
   const changed = await PATCH({ json: async () => ({ userId: "a", action: "deactivate" }) });
   assert.equal(changed.status, 200);
   assert.equal(h.data.find((user) => user._id === "a").banned, true);
+  assert.equal(globalThis.__adminAuditLogMock.entries.length, 0);
+  await flushAfterQueue();
+  assert.deepEqual(globalThis.__adminAuditLogMock.entries, [{ actorId: "b", action: "admin_deactivated", resourceType: "admin_user", recordId: "a", before: "", after: "" }]);
+  const activated = await PATCH({ json: async () => ({ userId: "a", action: "activate" }) });
+  assert.equal(activated.status, 200);
+  await flushAfterQueue();
+  assert.equal(globalThis.__adminAuditLogMock.entries[1].action, "admin_activated");
 });

@@ -4,6 +4,7 @@ import { GET as listInquiries } from "../src/app/api/admin/inquiries/route.js";
 import { GET as getInquiry, PATCH as patchInquiry, DELETE as deleteInquiry } from "../src/app/api/admin/inquiries/[id]/route.js";
 import { POST as sendInquiryEmail } from "../src/app/api/admin/inquiries/[id]/email/route.js";
 import { GET as exportInquiries } from "../src/app/api/admin/inquiries/export/route.js";
+import { flushAfterQueue } from "./mocks/next-server.js";
 
 const id = "0123456789abcdef01234567";
 function req(data, malformed = false, url = "http://localhost/api/admin/inquiries") {
@@ -12,6 +13,9 @@ function req(data, malformed = false, url = "http://localhost/api/admin/inquirie
 function ctx(value = id) { return { params: Promise.resolve({ id: value }) }; }
 async function body(response) { return response.json(); }
 function reset() {
+  globalThis.__deferAfter = true;
+  globalThis.__afterQueue = [];
+  globalThis.__adminAuditLogMock = { entries: [] };
   globalThis.__adminProductMock = {};
   globalThis.__adminInquiryMock = { byId: {} };
 }
@@ -84,5 +88,14 @@ test("inquiry export requires admin and returns a generic JSON error on DB failu
   const failed = await exportInquiries();
   assert.equal(failed.status, 500);
   assert.deepEqual(await body(failed), { error: "Could not export inquiries." });
+  assert.equal(globalThis.__afterQueue.length, 0);
+
+  delete globalThis.__adminInquiryMock.dbError;
+  globalThis.__adminProductMock.authResult = { session: { user: { id, role: "admin" } } };
+  const exported = await exportInquiries();
+  assert.equal(exported.status, 200);
+  assert.equal(globalThis.__adminAuditLogMock.entries.length, 0);
+  await flushAfterQueue();
+  assert.deepEqual(globalThis.__adminAuditLogMock.entries, [{ actorId: id, action: "inquiries_exported", resourceType: "inquiries_export", recordId: "", before: "", after: "" }]);
 });
 

@@ -6,6 +6,7 @@ import Application from "@/app/lib/models/Application";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { after } from "next/server";
 import { sendStageEmail } from "@/app/lib/applicationEmail";
+import { scheduleAuditLog } from "@/app/lib/auditLog";
 
 export async function GET(_request, { params }) {
   const { error } = await requireAdmin(); if (error) return error;
@@ -46,6 +47,8 @@ export async function PATCH(request, { params }) {
   if (!stageKeys.has(stage)) return NextResponse.json({ error: "Choose a valid service stage." }, { status: 400 });
   const customerNote = allowed.customerNote === undefined ? "" : allowed.customerNote.trim();
   const internalNote = allowed.internalNote === undefined ? "" : allowed.internalNote.trim();
+  const previousStage = application.stage;
+  const previousPaymentStatus = application.payment.status;
   let customerNoteHistoryId = null;
   if (allowed.stage !== undefined || allowed.customerNote !== undefined || allowed.internalNote !== undefined) {
     application.stage = stage;
@@ -62,6 +65,8 @@ export async function PATCH(request, { params }) {
     application.payment.verifiedAt = new Date();
   }
   await application.save();
+  if (previousStage !== application.stage) scheduleAuditLog({ actorId: String(session.user.id), action: "application_stage_changed", resourceType: "application", recordId: String(application._id), before: previousStage, after: application.stage });
+  if (previousPaymentStatus !== application.payment.status) scheduleAuditLog({ actorId: String(session.user.id), action: "application_payment_status_changed", resourceType: "application", recordId: String(application._id), before: previousPaymentStatus, after: application.payment.status });
   if (customerNoteHistoryId && customerNote && process.env.EMAIL_NOTIFY_CUSTOMER_STAGE === "true") after(() => sendStageEmail(application._id.toString(), customerNoteHistoryId.toString()));
   return NextResponse.json({ success: true, application });
   } catch {
