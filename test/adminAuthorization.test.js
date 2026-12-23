@@ -130,6 +130,10 @@ test("requireAdmin returns 401 without a session, 403 for a non-admin, and the a
   const forbidden = await requireAdmin();
   assert.equal(forbidden.error.status, 403);
 
+  session = { user: { role: "admin", banned: true } };
+  const banned = await requireAdmin();
+  assert.equal(banned.error.status, 403);
+
   session = { user: { role: "admin", email: "admin@example.test" } };
   const allowed = await requireAdmin();
   assert.equal(allowed.error, undefined);

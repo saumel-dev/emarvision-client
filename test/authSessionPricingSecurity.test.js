@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { POST as authPost } from "../src/app/api/auth/[...all]/route.js";
+import { GET as authGet, POST as authPost, DELETE as authDelete, OPTIONS as authOptions, PATCH as authPatch, PUT as authPut } from "../src/app/api/auth/[...all]/route.js";
 import { POST as setupPost } from "../src/app/api/admin/setup/route.js";
 import { POST as resetAdminPost } from "../src/app/api/admin/reset-admin/route.js";
 import { POST as createApplication } from "../src/app/api/applications/route.js";
@@ -12,6 +12,8 @@ function request(url, data = {}, headers = {}) {
 async function responseBody(response) { return response.json(); }
 function resetMocks() {
   globalThis.__securityRateCalls = 0;
+  globalThis.__securityAuthDbCalls = 0;
+  globalThis.__securityAuthRequests = [];
   globalThis.__securityRateKeys = [];
   globalThis.__securityRateCounts = new Map();
   globalThis.__securityDbCalls = 0;
@@ -35,6 +37,31 @@ test("auth sign-in has an 8-per-minute mock rate limit scoped only to email sign
   const before = globalThis.__securityRateCalls;
   assert.notEqual((await authPost(request("https://www.emarvision.com/api/auth/sign-out"))).status, 429);
   assert.equal(globalThis.__securityRateCalls, before);
+});
+
+test("all Better Auth admin HTTP endpoints are blocked before auth/database handling", async () => {
+  resetMocks();
+  const endpoints = ["ban-user", "unban-user", "set-role", "remove-user", "admin-update-user", "set-user-password", "impersonate-user", "list-users"];
+  for (const endpoint of endpoints) {
+    for (const [method, call] of [["GET", authGet], ["POST", authPost], ["PUT", authPut], ["PATCH", authPatch], ["DELETE", authDelete], ["OPTIONS", authOptions]]) {
+      const response = await call(request(`https://www.emarvision.com/api/auth/admin/${endpoint}`));
+      assert.equal(response.status, 403, `${method} ${endpoint} is blocked`);
+    }
+  }
+  assert.equal(globalThis.__securityAuthRequests.length, 0);
+  assert.equal(globalThis.__securityAuthDbCalls || 0, 0);
+  assert.equal(globalThis.__securityRateCalls, 0);
+});
+
+test("email login, logout, session, and password-change HTTP routes remain available", async () => {
+  resetMocks();
+  for (const pathname of ["/api/auth/sign-in/email", "/api/auth/sign-out", "/api/auth/change-password"]) {
+    assert.equal((await authPost(request(`https://www.emarvision.com${pathname}`))).status, 200);
+  }
+  assert.equal((await authGet(request("https://www.emarvision.com/api/auth/get-session"))).status, 200);
+  assert.deepEqual(globalThis.__securityAuthRequests, [
+    "/api/auth/sign-in/email", "/api/auth/sign-out", "/api/auth/change-password", "/api/auth/get-session",
+  ]);
 });
 
 test("admin setup/reset return production 404 before reading secret or touching DB; development secret guard remains active", async () => {

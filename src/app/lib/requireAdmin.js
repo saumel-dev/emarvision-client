@@ -8,7 +8,7 @@ export async function requireAdmin() {
   if (!session?.user) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
-  if (session.user.role !== "admin") {
+  if (session.user.role !== "admin" || session.user.banned === true) {
     return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
   return { session };

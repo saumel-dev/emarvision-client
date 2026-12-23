@@ -25,13 +25,15 @@ export async function resolve(specifier, context, nextResolve) {
       return { url: target.href, shortCircuit: true };
     }
   }
-  if (context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/") || context.parentURL?.includes("/src/app/api/admin/clients/") || context.parentURL?.includes("/src/app/api/admin/projects/") || context.parentURL?.includes("/src/app/api/admin/inquiries/") || context.parentURL?.includes("/src/app/api/admin/applications/") || context.parentURL?.includes("/src/app/api/admin/policies/") || context.parentURL?.includes("/src/app/api/admin/company/") || context.parentURL?.includes("/src/app/api/admin/seed/")) {
+  if (context.parentURL?.includes("/src/app/api/admin/users/") || context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/") || context.parentURL?.includes("/src/app/api/admin/clients/") || context.parentURL?.includes("/src/app/api/admin/projects/") || context.parentURL?.includes("/src/app/api/admin/inquiries/") || context.parentURL?.includes("/src/app/api/admin/applications/") || context.parentURL?.includes("/src/app/api/admin/policies/") || context.parentURL?.includes("/src/app/api/admin/company/") || context.parentURL?.includes("/src/app/api/admin/seed/")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",
       "@/app/lib/db": "./test/mocks/admin-product-db.js",
       "@/app/lib/models/Product": "./test/mocks/admin-product-model.js",
       "@/app/lib/models/ServiceConfig": "./test/mocks/admin-service-model.js",
       "@/app/lib/requireAdmin": "./test/mocks/admin-auth.js",
+      "@/app/lib/auth": "./test/mocks/admin-user-auth.js",
+      "next/headers": "./test/mocks/security-next-headers.js",
       "@/app/lib/servicePricing": "./test/mocks/admin-service-pricing.js",
       "@/app/lib/models/Category": "./test/mocks/admin-category-model.js",
       "@/app/lib/serviceConfigDefaults": "./test/mocks/admin-service-config-defaults.js",

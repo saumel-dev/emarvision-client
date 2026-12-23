@@ -8,6 +8,7 @@ if (!global._authMongoClient) {
 }
 const client = global._authMongoClient;
 const db = client.db("emarvision");
+export const authDB = db;
 
 // Reuse one connection per serverless instance and make every auth entry point
 // await it before touching the adapter. MongoClient.connect() is idempotent

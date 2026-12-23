@@ -19,7 +19,7 @@ export default async function ProtectedAdminLayout({ children }) {
     redirect("/admin/login");
   }
 
-  if (!session?.user || session.user.role !== "admin") {
+  if (!session?.user || session.user.role !== "admin" || session.user.banned === true) {
     redirect("/admin/login");
   }
 
