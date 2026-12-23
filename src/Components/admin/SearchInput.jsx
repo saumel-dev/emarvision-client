@@ -24,20 +24,23 @@ export default function SearchInput({ placeholder = "Search…", className = "" 
 
   return (
     <div className={`relative ${className}`}>
-      <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+      <Search size={14} aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-white/30" />
       <input
         type="text"
+        aria-label={placeholder}
         value={value}
         onChange={(e) => { setValue(e.target.value); apply(e.target.value); }}
         placeholder={placeholder}
-        className={`h-9 w-full rounded-xl border border-white/10 bg-white/5 pl-9 pr-8 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-brand/50 focus:bg-white/[0.07] ${
+        className={`h-9 w-full rounded-xl border border-white/10 bg-white/5 ps-9 pe-8 text-sm text-white placeholder-white/30 transition-colors focus:border-brand/50 focus:bg-white/[0.07] ${
           pending ? "opacity-60" : ""
         }`}
       />
       {value && (
         <button
+          type="button"
+          aria-label="Clear search"
           onClick={() => { setValue(""); apply(""); }}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60"
+          className="absolute end-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60"
         >
           <X size={12} />
         </button>

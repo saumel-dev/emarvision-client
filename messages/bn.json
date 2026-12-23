@@ -22,7 +22,9 @@
                    "closeMenu":  "মেনু বন্ধ করুন",
                    "language":  "ভাষা পরিবর্তন করুন",
                    "track": "ট্র্যাক",
-                   "trackApplication": "আবেদন ট্র্যাক করুন"
+                   "trackApplication": "আবেদন ট্র্যাক করুন",
+                   "switchToLight": "লাইট মোডে যান",
+                   "switchToDark": "ডার্ক মোডে যান"
                },
     "Stats":  {
                   "productsValue":  "88",
@@ -282,7 +284,8 @@
                    "trackApplication": "আবেদন ট্র্যাক করুন",
                    "formSending": "পাঠানো হচ্ছে…",
                    "formSent": "বার্তা পাঠানো হয়েছে! শিগগিরই যোগাযোগ করব।",
-                   "formError": "সমস্যা হয়েছে। ইমেইল ও ফোন যাচাই করে আবার চেষ্টা করুন।"
+                   "formError": "সমস্যা হয়েছে। ইমেইল ও ফোন যাচাই করে আবার চেষ্টা করুন।",
+                   "closePolicy": "নীতি বন্ধ করুন"
                },
     "Products":  {
                      "items":  {

@@ -8,7 +8,7 @@ import { useLocale } from "next-intl";
 const serviceIds = ["01", "02", "03", "04", "05", "06", "07", "08", "09"];
 
 const inputClass =
-  "block w-full bg-transparent text-base font-normal leading-[26px] tracking-[-0.005em] text-white outline-none placeholder:text-white/70";
+  "block w-full min-w-0 bg-transparent text-base font-normal leading-[26px] tracking-[-0.005em] text-white placeholder:text-white/70";
 
 // Shows the dotted arrow icon in black (the file itself is white)
 const dotMask = {
@@ -130,7 +130,7 @@ function CategorySelect({ id, name, value, onChange, placeholder, options }) {
   };
 
   return (
-    <div ref={rootRef} className="relative">
+      <div ref={rootRef} className="relative min-w-0">
       <button
         type="button"
         id={id}
@@ -151,7 +151,7 @@ function CategorySelect({ id, name, value, onChange, placeholder, options }) {
         onKeyUp={(e) => {
           if (e.key === " ") e.preventDefault();
         }}
-        className={`flex w-full items-center justify-between gap-3 text-start text-base font-normal leading-[26px] tracking-[-0.005em] outline-none ${selected ? "text-white" : "text-white/70"
+        className={`flex w-full items-center justify-between gap-3 text-start text-base font-normal leading-[26px] tracking-[-0.005em] ${selected ? "text-white" : "text-white/70"
           }`}
       >
         <span>{selected ? selected.label : placeholder}</span>
@@ -263,6 +263,7 @@ export default function ContactForm({ className = "" }) {
   return (
     <form
       onSubmit={handleSubmit}
+      aria-describedby={status === "error" ? "contact-form-error" : undefined}
       className={`w-full max-w-[550px] ${className}`}
     >
       {serviceReference?.title && <p className="mb-4 rounded-xl bg-white/10 px-4 py-3 text-white">{t("form.interest.label")}: {serviceReference.title}</p>}
@@ -296,6 +297,7 @@ export default function ContactForm({ className = "" }) {
           type="email"
           required
           autoComplete="email"
+          dir="ltr"
           placeholder={t("form.email.placeholder")}
           className={inputClass}
         />
@@ -307,6 +309,7 @@ export default function ContactForm({ className = "" }) {
           name="phone"
           type="tel"
           autoComplete="tel"
+          dir="ltr"
           placeholder={t("form.phone.placeholder")}
           className={inputClass}
         />
@@ -332,7 +335,7 @@ export default function ContactForm({ className = "" }) {
           className={`${inputClass} field-sizing-content resize-none`}
         />
       </Field>
-      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[10000px] h-px w-px" />
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -start-[10000px] h-px w-px" />
 
       {/* Submit button */}
       <div className="mt-12">
@@ -351,12 +354,12 @@ export default function ContactForm({ className = "" }) {
           )}
         </button>
         {status === "success" && (
-          <p className="mt-4 text-sm text-white/80">
+          <p role="status" className="mt-4 text-sm text-white/80">
             {t("formSent")}
           </p>
         )}
         {status === "error" && (
-          <p className="mt-4 text-sm text-red-300">
+          <p id="contact-form-error" role="alert" className="mt-4 text-sm text-red-300">
             {t("formError")}
           </p>
         )}

@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
                 required
                 autoComplete="email"
                 placeholder="admin@emarvision.com"
-                className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors"
+                className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:ring-1 focus:ring-brand/40 transition-colors"
               />
             </div>
 
@@ -101,7 +101,7 @@ export default function AdminLoginPage() {
                 required
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors"
+                className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:ring-1 focus:ring-brand/40 transition-colors"
               />
             </div>
 

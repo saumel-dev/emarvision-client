@@ -13,8 +13,8 @@ const tabs = [
   ["applicationForm", "Application Form"], ["payment", "Payment"], ["tracking", "Tracking"],
 ];
 const fieldTypes = ["short_text", "long_text", "number", "email", "phone", "select", "radio", "checkbox", "date", "file"];
-const input = "h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-brand/60 focus:ring-1 focus:ring-brand/40";
-const area = "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-brand/60 focus:ring-1 focus:ring-brand/40";
+const input = "h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/30 transition focus:border-brand/60 focus:ring-1 focus:ring-brand/40";
+const area = "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/30 transition focus:border-brand/60 focus:ring-1 focus:ring-brand/40";
 const label = "mb-1.5 block text-xs font-medium uppercase tracking-wide text-white/60";
 
 async function readApiResponse(response, fallbackMessage) {

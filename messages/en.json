@@ -22,7 +22,9 @@
         "closeMenu": "Close menu",
         "language": "Change language",
         "track": "Track",
-        "trackApplication": "Track application"
+        "trackApplication": "Track application",
+        "switchToLight": "Switch to light mode",
+        "switchToDark": "Switch to dark mode"
     },
     "Stats": {
         "productsValue": "88",
@@ -282,7 +284,8 @@
         "trackApplication": "Track application",
         "formSending": "Sending…",
         "formSent": "Message sent! We’ll be in touch soon.",
-        "formError": "Something went wrong. Please check your email and phone and try again."
+        "formError": "Something went wrong. Please check your email and phone and try again.",
+        "closePolicy": "Close policy"
     },
     "Products": {
         "items": {

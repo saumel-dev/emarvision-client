@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { adminUiError, confirmAdminRemoval } from "@/app/lib/adminUiErrors";
 
-const input = "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none";
+const input = "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60";
 
 export default function PolicyEditor() {
   const [policies, setPolicies] = useState([]);

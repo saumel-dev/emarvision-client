@@ -22,7 +22,9 @@
                    "closeMenu":  "Tutup menu",
                    "language":  "Ganti bahasa",
                    "track": "Lacak",
-                   "trackApplication": "Lacak aplikasi"
+                   "trackApplication": "Lacak aplikasi",
+                   "switchToLight": "Beralih ke mode terang",
+                   "switchToDark": "Beralih ke mode gelap"
                },
     "Stats":  {
                   "productsValue":  "88",
@@ -282,7 +284,8 @@
                    "trackApplication": "Lacak aplikasi",
                    "formSending": "Mengirim…",
                    "formSent": "Pesan terkirim! Kami akan segera menghubungi Anda.",
-                   "formError": "Terjadi kesalahan. Periksa email dan telepon lalu coba lagi."
+                   "formError": "Terjadi kesalahan. Periksa email dan telepon lalu coba lagi.",
+                   "closePolicy": "Tutup kebijakan"
                },
     "Products":  {
                      "items":  {

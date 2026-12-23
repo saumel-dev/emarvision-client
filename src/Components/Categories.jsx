@@ -200,7 +200,7 @@ function CategoriesSection() {
               onChange={(e) => onSearch(e.target.value)}
               placeholder={t("searchPlaceholder")}
               aria-label={t("searchLabel")}
-              className="h-12 w-full rounded-full border border-white/10 bg-[#1D1929] ps-11 pe-11 text-sm text-white transition-colors placeholder:text-white/50 hover:border-white/20 focus:border-brand-light/50 focus:outline-none"
+              className="h-12 w-full rounded-full border border-white/10 bg-[#1D1929] ps-11 pe-11 text-sm text-white transition-colors placeholder:text-white/50 hover:border-white/20 focus:border-brand-light/50"
             />
             {searching && (
               <button

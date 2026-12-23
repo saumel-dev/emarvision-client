@@ -139,7 +139,7 @@ export default function Navbar() {
         {/* Right side: language dropdown, Request button (desktop), burger (mobile) */}
         <div className="flex items-center gap-3 justify-self-end">
           <LanguageSwitcher />
-          <ThemeToggle className="hidden lg:inline-flex" />
+          <ThemeToggle className="hidden lg:inline-flex" labels={{ light: t("switchToLight"), dark: t("switchToDark") }} />
           <Link href="/track" className="hidden text-xs uppercase text-white transition-colors hover:text-brand sm:inline-flex">{t("track")}</Link>
 
           <a

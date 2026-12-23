@@ -22,7 +22,9 @@
                    "closeMenu":  "إغلاق القائمة",
                    "language":  "تغيير اللغة",
                    "track": "تتبع",
-                   "trackApplication": "تتبع الطلب"
+                   "trackApplication": "تتبع الطلب",
+                   "switchToLight": "التبديل إلى الوضع الفاتح",
+                   "switchToDark": "التبديل إلى الوضع الداكن"
                },
     "Stats":  {
                   "productsValue":  "88",
@@ -282,7 +284,8 @@
                    "trackApplication": "تتبع الطلب",
                    "formSending": "جارٍ الإرسال…",
                    "formSent": "تم إرسال الرسالة! سنتواصل معك قريبًا.",
-                   "formError": "حدث خطأ. تحقق من البريد الإلكتروني ورقم الهاتف وحاول مرة أخرى."
+                   "formError": "حدث خطأ. تحقق من البريد الإلكتروني ورقم الهاتف وحاول مرة أخرى.",
+                   "closePolicy": "إغلاق السياسة"
                },
     "Products":  {
                      "items":  {

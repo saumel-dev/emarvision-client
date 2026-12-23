@@ -140,7 +140,7 @@ export default function OfferButton({ id, discountType = "none", discountValue =
                 placeholder={type === "percentage" ? "e.g. 20" : "e.g. 500"}
                 required
                 autoFocus
-                className="h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none"
+                className="h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60"
               />
               <span className="shrink-0 text-sm font-medium text-white/60">
                 {type === "percentage" ? "%" : "SAR"}

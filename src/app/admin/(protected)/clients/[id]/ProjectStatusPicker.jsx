@@ -53,7 +53,7 @@ export default function ProjectStatusPicker({ id, current }) {
         value={value}
         onChange={handleChange}
         disabled={loading}
-        className={`rounded-lg border px-2 py-1 text-xs font-medium outline-none transition-colors ${colorMap[value] ?? colorMap.pending} disabled:opacity-50`}
+        className={`rounded-lg border px-2 py-1 text-xs font-medium transition-colors ${colorMap[value] ?? colorMap.pending} disabled:opacity-50`}
       >
         {OPTIONS.map((option) => (
           <option key={option.value} value={option.value} className="bg-[#1D1929] text-white">

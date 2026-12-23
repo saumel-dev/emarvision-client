@@ -46,7 +46,7 @@ export default function InquiryStatusPicker({ id, current }) {
         value={value}
         onChange={handleChange}
         disabled={loading}
-        className="cursor-pointer rounded-lg border border-white/10 bg-[#241A38] px-2 py-1 text-xs text-white/60 focus:outline-none focus:border-brand/40 disabled:opacity-50"
+        className="cursor-pointer rounded-lg border border-white/10 bg-[#241A38] px-2 py-1 text-xs text-white/60 focus:border-brand/40 disabled:opacity-50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value} className="bg-[#1D1929] text-white">

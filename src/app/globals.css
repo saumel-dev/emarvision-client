@@ -41,6 +41,16 @@ body {
   font-family: var(--app-body-font);
 }
 
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #ac96f4;
+  outline-offset: 3px;
+}
+
+input[type="email"],
+input[type="tel"] {
+  direction: ltr;
+}
+
 .policy-dialog {
   position: fixed;
   inset: 0;

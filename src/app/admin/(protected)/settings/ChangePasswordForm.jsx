@@ -6,7 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { adminUiError } from "@/app/lib/adminUiErrors";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 pr-11 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors";
+  "h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 pe-11 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:ring-1 focus:ring-brand/40 transition-colors";
 
 function PasswordField({ id, label, value, onChange, placeholder }) {
   const [show, setShow] = useState(false);
@@ -27,9 +27,9 @@ function PasswordField({ id, label, value, onChange, placeholder }) {
         />
         <button
           type="button"
+          aria-label={show ? "Hide password" : "Show password"}
           onClick={() => setShow((v) => !v)}
           className="absolute inset-y-0 end-3 flex items-center text-white/30 hover:text-white/70"
-          tabIndex={-1}
         >
           {show ? <EyeOff size={15} /> : <Eye size={15} />}
         </button>

@@ -22,7 +22,9 @@
                    "closeMenu":  "मेनू बंद करें",
                    "language":  "भाषा बदलें",
                    "track": "ट्रैक करें",
-                   "trackApplication": "आवेदन ट्रैक करें"
+                   "trackApplication": "आवेदन ट्रैक करें",
+                   "switchToLight": "लाइट मोड पर जाएँ",
+                   "switchToDark": "डार्क मोड पर जाएँ"
                },
     "Stats":  {
                   "productsValue":  "88",
@@ -282,7 +284,8 @@
                    "trackApplication": "आवेदन ट्रैक करें",
                    "formSending": "भेजा जा रहा है…",
                    "formSent": "संदेश भेज दिया गया! हम जल्द संपर्क करेंगे।",
-                   "formError": "कुछ गलत हुआ। ईमेल और फ़ोन जाँचकर फिर कोशिश करें।"
+                   "formError": "कुछ गलत हुआ। ईमेल और फ़ोन जाँचकर फिर कोशिश करें।",
+                   "closePolicy": "नीति बंद करें"
                },
     "Products":  {
                      "items":  {
