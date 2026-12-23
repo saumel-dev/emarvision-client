@@ -16,6 +16,7 @@ import {
   BriefcaseBusiness,
   ClipboardList,
   ShieldCheck,
+  ScrollText,
 } from "lucide-react";
 import { signOut } from "@/app/lib/auth-client";
 
@@ -60,6 +61,7 @@ export default function Sidebar({ user, newInquiries = 0, onClose }) {
     { href: "/admin/policies", label: "Policies", icon: FileText },
     { href: "/admin/inquiries", label: "Inquiries", icon: MessageSquare, badge: newInquiries },
     { href: "/admin/users", label: "Admin users", icon: ShieldCheck },
+    { href: "/admin/audit-logs", label: "Audit log", icon: ScrollText },
     { href: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
