@@ -82,3 +82,6 @@ Created `MANUAL_TEST.md` with B1–B13 browser checks for five locales, mobile/R
 
 ## B14a Application email reliability
 Failure logs now include only a generic reason (no record ID, email, name, message or SMTP values). SMTP sends retry at most once and only for connection-stage failures (`CONN`); auth/delivery failures are not retried. Missing `ADMIN_NOTIFY_EMAIL` emits a warning, and admin-notification failure no longer changes a successfully delivered customer-email status. Application submission remains successful independently of background email delivery. Added mock-transport retry/no-retry tests; no live email sent. Verification: `npm run lint`, `npm test` (109/109), and `npm run build` passed.
+
+## B14b Email setup documentation
+Added `docs/EMAIL_SETUP.md` with email-related environment variable names and purposes only, the default-off stage notification behavior, admin resend steps, and an SPF/DKIM/DMARC checklist that requires exact DNS values from the email provider. No code, environment files, credentials, or DNS records changed.
