@@ -2,32 +2,39 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminUiException } from "@/app/lib/adminUiErrors";
 
 export default function VisibilityToggle({ id, visible }) {
   const [state, setState] = useState(visible);
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState("");
   const router = useRouter();
 
   const toggle = async () => {
     if (loading) return;
     setLoading(true);
+    setFeedback("Updating visibility…");
     const next = !state;
     setState(next);
     try {
-      await fetch(`/api/admin/products/${id}`, {
+      const response = await fetch(`/api/admin/products/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ visible: next }),
       });
+      if (!response.ok) throw adminUiException(response.status, await response.json(), "Could not update product visibility. Please try again.");
+      setFeedback(next ? "Product is visible." : "Product is hidden.");
       router.refresh();
-    } catch {
+    } catch (error) {
       setState(!next);
+      setFeedback(error.safeForAdmin ? error.message : "Could not update product visibility. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
+    <div className="flex flex-col items-center gap-1">
     <button
       onClick={toggle}
       disabled={loading}
@@ -42,5 +49,7 @@ export default function VisibilityToggle({ id, visible }) {
         }`}
       />
     </button>
+    {feedback && <span role="status" className={`text-[10px] ${feedback.startsWith("Could not") || feedback.startsWith("অনুমতি") || feedback.startsWith("আবার") ? "text-red-300" : "text-emerald-300"}`}>{feedback}</span>}
+    </div>
   );
 }

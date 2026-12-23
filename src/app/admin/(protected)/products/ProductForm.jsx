@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { adminUiError, adminUiException } from "@/app/lib/adminUiErrors";
+import { adminUiError, adminUiException, storeAdminFlash } from "@/app/lib/adminUiErrors";
 import Image from "next/image";
 
 const categoryOptions = [
@@ -60,6 +60,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [categories, setCategories] = useState(initialCategories);
   const [newCategory, setNewCategory] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
@@ -74,6 +75,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
   const addCategory = async () => {
     setAddingCategory(true);
     setError("");
+    setFeedback("");
     try {
       const response = await fetch("/api/admin/categories", {
         method: "POST",
@@ -85,6 +87,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
       setCategories((items) => [...items.filter((item) => item.slug !== result.slug), result]);
       setForm((current) => ({ ...current, category: result.slug }));
       setNewCategory("");
+      setFeedback("Category added successfully.");
     } catch (err) {
       setError(err.safeForAdmin ? err.message : "Could not add category. Please try again.");
     } finally {
@@ -104,20 +107,27 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
     setUploading(true);
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    if (res.ok) {
-      const data = await res.json();
-      setForm((f) => ({ ...f, coverImage: data.url }));
-    } else {
-      setError("Image upload failed");
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      if (res.ok) {
+        const data = await res.json();
+        setForm((f) => ({ ...f, coverImage: data.url }));
+      } else {
+        const data = await res.json();
+        setError(adminUiError(res.status, data, "Image upload failed. Please try again."));
+      }
+    } catch {
+      setError("Image upload failed. Please try again.");
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError("");
+    setFeedback("");
 
     const payload = {
       ...form,
@@ -130,18 +140,23 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
     const url = mode === "edit" ? `/api/admin/products/${pid}` : "/api/admin/products";
     const method = mode === "edit" ? "PUT" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (res.ok) {
-      router.push(`/admin/products?type=${form.itemType}`);
-      router.refresh();
-    } else {
-      const data = await res.json();
-      setError(adminUiError(response.status, data, "Could not save product. Please try again."));
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        storeAdminFlash(mode === "edit" ? "Product updated successfully." : "Product created successfully.");
+        router.push(`/admin/products?type=${form.itemType}`);
+        router.refresh();
+      } else {
+        const data = await res.json();
+        setError(adminUiError(res.status, data, "Could not save product. Please try again."));
+        setSaving(false);
+      }
+    } catch {
+      setError("Could not save product. Please try again.");
       setSaving(false);
     }
   };
@@ -389,6 +404,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
           {error}
         </p>
       )}
+      {feedback && <p role="status" className="text-sm text-emerald-300">{feedback}</p>}
 
 
       <div className="flex items-center gap-3 pt-2">

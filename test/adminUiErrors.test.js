@@ -6,12 +6,50 @@ import { adminLoginError, adminUiError, adminUiException } from "../src/app/lib/
 test("admin UI only preserves validation and conflict messages", () => {
   assert.equal(adminUiError(400, { error: "Name is required." }, "Try again."), "Name is required.");
   assert.equal(adminUiError(409, { error: "This item already exists." }, "Try again."), "This item already exists.");
-  assert.equal(adminUiError(401, { error: "secret details" }, "Try again."), "Try again.");
+  assert.equal(adminUiError(401, { error: "secret details" }, "Try again."), "আবার login করুন।");
   assert.equal(adminUiError(404, { error: "stack information" }, "Try again."), "Try again.");
   assert.equal(adminUiError(500, { error: "database internals" }, "Try again."), "Try again.");
+  assert.equal(adminUiError(401, { error: "private" }, "Try again."), "আবার login করুন।");
+  assert.equal(adminUiError(403, { error: "private" }, "Try again."), "অনুমতি নেই।");
+  assert.equal(adminUiError(413, { error: "private" }, "Try again."), "ফাইল বেশি বড়।");
   assert.equal(adminUiError(400, { error: { message: "not a string" } }, "Try again."), "Try again.");
   assert.equal(adminUiException(400, { error: "Invalid field." }, "Try again.").safeForAdmin, true);
   assert.equal(adminUiException(500, { error: "secret" }, "Try again.").safeForAdmin, false);
+  assert.equal(adminUiException(413, { error: "private" }, "Try again.").message, "ফাইল বেশি বড়।");
+  assert.equal(adminUiException(413, { error: "private" }, "Try again.").safeForAdmin, true);
+});
+
+test("save redirects preserve a one-time admin success message", async () => {
+  const shell = await readFile(new URL("../src/Components/admin/AdminShell.jsx", import.meta.url), "utf8");
+  const productForm = await readFile(new URL("../src/app/admin/(protected)/products/ProductForm.jsx", import.meta.url), "utf8");
+  const clientForm = await readFile(new URL("../src/app/admin/(protected)/clients/ClientForm.jsx", import.meta.url), "utf8");
+  assert.match(shell, /admin-ui-flash/);
+  assert.match(productForm, /storeAdminFlash\(/);
+  assert.match(clientForm, /storeAdminFlash\(/);
+});
+
+test("status controls disable while saving and restore the previous value on failure", async () => {
+  for (const file of [
+    "../src/app/admin/(protected)/inquiries/InquiryStatusPicker.jsx",
+    "../src/app/admin/(protected)/clients/[id]/ProjectStatusPicker.jsx",
+    "../src/app/admin/(protected)/products/VisibilityToggle.jsx",
+  ]) {
+    const source = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.match(source, /disabled=\{(?:loading)/);
+    assert.match(source, /setValue\(previous\)|setState\(!next\)/);
+  }
+});
+
+test("application, policy and category actions expose progress and completion feedback", async () => {
+  const application = await readFile(new URL("../src/Components/admin/ApplicationDetails.jsx", import.meta.url), "utf8");
+  const policy = await readFile(new URL("../src/app/admin/(protected)/policies/PolicyEditor.jsx", import.meta.url), "utf8");
+  const productForm = await readFile(new URL("../src/app/admin/(protected)/products/ProductForm.jsx", import.meta.url), "utf8");
+  assert.match(application, /Updating application/);
+  assert.match(application, /Application updated successfully/);
+  assert.match(policy, /disabled=\{saving\}/);
+  assert.match(policy, /Saved/);
+  assert.match(productForm, /Category added successfully/);
+  assert.match(productForm, /disabled=\{!newCategory\.trim\(\) \|\| addingCategory\}/);
 });
 
 test("admin login uses one credentials message and a separate rate-limit message", () => {

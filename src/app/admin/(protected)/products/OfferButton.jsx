@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Tag, X, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { adminUiException } from "@/app/lib/adminUiErrors";
 
 export default function OfferButton({ id, discountType = "none", discountValue = 0 }) {
   const router = useRouter();
@@ -10,6 +11,7 @@ export default function OfferButton({ id, discountType = "none", discountValue =
   const [type, setType] = useState(discountType === "none" ? "percentage" : discountType);
   const [value, setValue] = useState(discountValue > 0 ? String(discountValue) : "");
   const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState("");
   const panelRef = useRef(null);
   const hasOffer = discountType !== "none" && discountValue > 0;
 
@@ -24,17 +26,25 @@ export default function OfferButton({ id, discountType = "none", discountValue =
 
   const save = async (nextType, nextValue) => {
     setSaving(true);
-    await fetch(`/api/admin/products/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        discountType: nextType,
-        discountValue: nextType === "none" ? 0 : Number(nextValue),
-      }),
-    });
-    setSaving(false);
-    setOpen(false);
-    router.refresh();
+    setFeedback("Saving offer…");
+    try {
+      const response = await fetch(`/api/admin/products/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          discountType: nextType,
+          discountValue: nextType === "none" ? 0 : Number(nextValue),
+        }),
+      });
+      if (!response.ok) throw adminUiException(response.status, await response.json(), "Could not update offer. Please try again.");
+      setFeedback("Offer updated successfully.");
+      setOpen(false);
+      router.refresh();
+    } catch (error) {
+      setFeedback(error.safeForAdmin ? error.message : "Could not update offer. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const removeOffer = (e) => {
@@ -49,10 +59,11 @@ export default function OfferButton({ id, discountType = "none", discountValue =
   };
 
   return (
-    <div className="relative inline-flex items-center gap-1" ref={panelRef}>
+    <div className="relative inline-flex flex-col items-start gap-1" ref={panelRef}>
       {/* Main offer button */}
       <button
         type="button"
+        disabled={saving}
         onClick={() => setOpen((v) => !v)}
         title={hasOffer ? "Edit offer" : "Set offer"}
         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
@@ -106,6 +117,7 @@ export default function OfferButton({ id, discountType = "none", discountValue =
                 <button
                   key={v}
                   type="button"
+                  disabled={saving}
                   onClick={() => setType(v)}
                   className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors ${
                     type === v ? "bg-brand text-white" : "text-white/50 hover:text-white"
@@ -144,6 +156,7 @@ export default function OfferButton({ id, discountType = "none", discountValue =
           </form>
         </div>
       )}
+      {feedback && <span role="status" className={`text-[10px] ${feedback.startsWith("Could not") || feedback.startsWith("অনুমতি") || feedback.startsWith("আবার") ? "text-red-300" : "text-emerald-300"}`}>{feedback}</span>}
     </div>
   );
 }

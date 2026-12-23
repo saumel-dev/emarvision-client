@@ -20,6 +20,7 @@ export default function AddProjectForm({ clientId }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [form, setForm] = useState({
     title: "", serviceType: "", status: "pending",
     startDate: "", dueDate: "", value: "", description: "",
@@ -32,6 +33,7 @@ export default function AddProjectForm({ clientId }) {
     if (!form.title.trim()) { setError("Title is required."); return; }
     setSaving(true);
     setError("");
+    setFeedback("");
     try {
       const res = await fetch(`/api/admin/clients/${clientId}/projects`, {
         method: "POST",
@@ -41,6 +43,7 @@ export default function AddProjectForm({ clientId }) {
       if (!res.ok) throw adminUiException(res.status, await res.json(), "Could not save project. Please try again.");
       setForm({ title: "", serviceType: "", status: "pending", startDate: "", dueDate: "", value: "", description: "" });
       setOpen(false);
+      setFeedback("Project added successfully.");
       router.refresh();
     } catch (err) {
       setError(err.safeForAdmin ? err.message : "Could not save project. Please try again.");
@@ -50,15 +53,14 @@ export default function AddProjectForm({ clientId }) {
   };
 
   if (!open) {
-    return (
+    return <div className="space-y-2">{feedback && <p role="status" className="text-sm text-emerald-300">{feedback}</p>}
       <button
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 rounded-xl bg-brand/20 border border-brand/30 px-4 py-2.5 text-sm font-medium text-brand-light transition-colors hover:bg-brand/30"
       >
         <Plus size={15} />
         Add project
-      </button>
-    );
+      </button></div>;
   }
 
   return (

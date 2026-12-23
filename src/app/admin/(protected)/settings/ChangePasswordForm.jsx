@@ -74,9 +74,7 @@ export default function ChangePasswordForm() {
     }
 
     if (res.error) {
-      setErrorMsg(res.error.status === 400 || res.error.status === 409
-        ? adminUiError(res.error.status, { error: res.error.message }, "Could not change password. Please try again.")
-        : "Could not change password. Please try again.");
+      setErrorMsg(adminUiError(res.error.status ?? res.error.statusCode, { error: res.error.message }, "Could not change password. Please try again."));
       setStatus("error");
     } else {
       setStatus("success");

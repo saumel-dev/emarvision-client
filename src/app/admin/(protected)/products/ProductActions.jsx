@@ -4,20 +4,31 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { adminUiException } from "@/app/lib/adminUiErrors";
 
 export default function ProductActions({ id }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
+  const [feedback, setFeedback] = useState("");
 
   const handleDelete = async () => {
     if (!confirm("Delete this product? This cannot be undone.")) return;
     setDeleting(true);
-    await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
-    router.refresh();
+    setFeedback("");
+    try {
+      const response = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+      if (!response.ok) throw adminUiException(response.status, await response.json(), "Could not delete product. Please try again.");
+      router.refresh();
+    } catch (error) {
+      setFeedback(error.safeForAdmin ? error.message : "Could not delete product. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
-    <div className="inline-flex items-center gap-1">
+    <div className="inline-flex flex-col items-end gap-1">
+      {feedback && <span role="status" className="text-[10px] text-red-300">{feedback}</span>}
       <Link
         href={`/admin/products/${id}/edit`}
         className="inline-flex size-8 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-white/5 hover:text-white"

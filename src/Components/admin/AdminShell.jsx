@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,6 +10,21 @@ import ThemeToggle from "@/Components/ThemeToggle";
 
 export default function AdminShell({ user, newInquiries, children }) {
   const [open, setOpen] = useState(false);
+  const [flash, setFlash] = useState("");
+  const pathname = usePathname();
+
+  useEffect(() => {
+    try {
+      const message = window.sessionStorage.getItem("admin-ui-flash");
+      if (message) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFlash(message);
+        window.sessionStorage.removeItem("admin-ui-flash");
+      }
+    } catch {
+      setFlash("");
+    }
+  }, [pathname]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#090710]">
@@ -55,6 +71,7 @@ export default function AdminShell({ user, newInquiries, children }) {
 
       {/* Page content */}
       <main className="admin-content relative flex-1 overflow-y-auto pt-14 lg:pt-0">
+        {flash && <p role="status" className="border-b border-emerald-500/20 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-300 lg:px-8">{flash}</p>}
         <header className="admin-topbar flex h-14 items-center justify-end border-b border-white/10 bg-[#1D1929] px-5 lg:px-8">
           <ThemeToggle />
         </header>

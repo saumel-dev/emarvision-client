@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { adminUiException } from "@/app/lib/adminUiErrors";
+import { adminUiException, storeAdminFlash } from "@/app/lib/adminUiErrors";
 
 const REGIONS = [
   "Riyadh", "Jeddah", "Makkah Al-Mukarramah", "Al-Madinah Al-Munawwarah",
@@ -82,6 +82,7 @@ export default function ClientForm({ initial = null }) {
         throw adminUiException(res.status, d, "Could not save client. Please try again.");
       }
       const saved = await res.json();
+      storeAdminFlash(isEdit ? "Client updated successfully." : "Client created successfully.");
       router.push(`/admin/clients/${saved._id ?? initial._id}`);
       router.refresh();
     } catch (err) {

@@ -10,6 +10,7 @@ export default function PolicyEditor() {
   const [slug, setSlug] = useState("");
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState("Loading policies…");
+  const [saving, setSaving] = useState(false);
 
   const load = async () => {
     const response = await fetch("/api/admin/policies", { cache: "no-store" });
@@ -26,6 +27,7 @@ export default function PolicyEditor() {
   const select = (value) => { setSlug(value); setDraft(policies.find((item) => item.slug === value)); };
   const updateSection = (index, changes) => setDraft((current) => ({ ...current, sections: current.sections.map((section, i) => i === index ? { ...section, ...changes } : section) }));
   const save = async () => {
+    setSaving(true);
     setStatus("Saving…");
     try {
       const response = await fetch("/api/admin/policies", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
@@ -34,6 +36,8 @@ export default function PolicyEditor() {
       setDraft(data); setPolicies((items) => items.map((item) => item.slug === data.slug ? data : item)); setStatus(`Saved · ${new Date(data.lastUpdated).toLocaleString()}`);
     } catch {
       setStatus("Could not save policy. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
   };
   if (!draft) return <p className="text-sm text-white/50">{status || "Loading…"}</p>;
@@ -41,7 +45,7 @@ export default function PolicyEditor() {
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-4">
       <select value={slug} onChange={(event) => select(event.target.value)} className={`${input} max-w-sm`} aria-label="Select policy">{policies.map((policy) => <option key={policy._id} value={policy.slug}>{policy.title}</option>)}</select>
       <span className="text-xs text-white/40">Last updated: {draft.lastUpdated ? new Date(draft.lastUpdated).toLocaleString() : "—"} · v{draft.version}</span>
-      <button onClick={save} className="ms-auto rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white hover:opacity-90">Save policy</button>
+      <button onClick={save} disabled={saving} className="ms-auto rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">{saving ? "Saving…" : "Save policy"}</button>
     </div>
     {status && <p role="status" className="text-sm text-brand-light">{status}</p>}
     <label className="block space-y-2 text-sm text-white/60">Policy title<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className={input} /></label>
