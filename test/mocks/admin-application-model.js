@@ -5,7 +5,10 @@ const Application = {
     const query = { select() { return query; }, sort() { return query; }, skip() { return query; }, limit() { return query; }, lean: async () => state.list || [] };
     return query;
   },
-  countDocuments: async () => globalThis.__adminApplicationMock.total || 0,
+  countDocuments: async (filter) => {
+    globalThis.__adminApplicationMock.countFilter = filter;
+    return globalThis.__adminApplicationMock.total || 0;
+  },
   findById(id) {
     const application = globalThis.__adminApplicationMock.byId?.[id] ?? null;
     const query = {

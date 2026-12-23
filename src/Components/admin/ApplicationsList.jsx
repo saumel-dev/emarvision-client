@@ -8,6 +8,8 @@ export default function ApplicationsList() {
   const [data, setData] = useState({ applications: [], services: [], stages: [], total: 0, pages: 1, page: 1 });
   const [filters, setFilters] = useState({ q: "", service: "", stage: "", payment: "", page: 1 });
   const [loadError, setLoadError] = useState(null);
+  const [exportError, setExportError] = useState("");
+  const [exporting, setExporting] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const filterKey = JSON.stringify(filters);
   const busy = data._key !== filterKey;
@@ -31,13 +33,42 @@ export default function ApplicationsList() {
 
   const set = (key, value) => setFilters((current) => ({ ...current, [key]: value, page: 1 }));
   const money = (amount, currency) => `${Number(amount || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${currency || ""}`;
+  const exportApplications = async () => {
+    setExportError("");
+    setExporting(true);
+    const params = new URLSearchParams(Object.entries(filters).filter(([key, value]) => key !== "page" && value));
+    try {
+      const response = await fetch(`/api/admin/applications/export?${params}`);
+      if (!response.ok) {
+        const value = await response.json().catch(() => ({}));
+        throw new Error(typeof value.error === "string" ? value.error : "Could not export applications. Please try again.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `applications-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (fetchError) {
+      setExportError(fetchError.message || "Could not export applications. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="p-6 lg:p-8">
-      <div className="mb-6">
-        <h1 className="font-heading text-2xl text-white">Applications</h1>
-        <p className="mt-1 text-sm text-white/50">{data.total} applications · newest first</p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl text-white">Applications</h1>
+          <p className="mt-1 text-sm text-white/50">{data.total} applications · newest first</p>
+        </div>
+        <button type="button" onClick={exportApplications} disabled={exporting} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white hover:bg-white/5 disabled:opacity-50">{exporting ? "Exporting…" : "Export CSV"}</button>
       </div>
+      {exportError && <div role="alert" className="mb-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{exportError}</div>}
       <div className="mb-5 grid gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-4 sm:grid-cols-2 xl:grid-cols-5">
         <input value={filters.q} onChange={(event) => set("q", event.target.value)} maxLength={100} placeholder="Tracking code, name, phone, email" className="h-10 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/35" />
         <select value={filters.service} onChange={(event) => set("service", event.target.value)} className="h-10 rounded-xl border border-white/10 bg-[#1D1929] px-3 text-sm text-white"><option value="">All services</option>{data.services.map((service) => <option key={service.productId} value={service.productId}>{service.titleEn}</option>)}</select>

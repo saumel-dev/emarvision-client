@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { GET as listApplications } from "../src/app/api/admin/applications/route.js";
+import { GET as exportApplications } from "../src/app/api/admin/applications/export/route.js";
 import { GET as getApplication, PATCH as patchApplication } from "../src/app/api/admin/applications/[id]/route.js";
 import { DELETE as deleteApplicationDocuments, GET as getDocument } from "../src/app/api/admin/applications/[id]/document/route.js";
 import { POST as sendApplicationEmail } from "../src/app/api/admin/applications/[id]/email/route.js";
@@ -41,6 +42,67 @@ test("applications GET defaults invalid page and escapes/caps search; DB errors 
   const failed = await listApplications(req(null));
   assert.equal(failed.status, 500);
   assert.deepEqual(await body(failed), { error: "Could not load applications." });
+});
+
+test("application CSV export enforces admin auth and shares all filters without changing list pagination", async () => {
+  reset();
+  globalThis.__adminProductMock.authResult = { error: new Response(null, { status: 401 }) };
+  assert.equal((await exportApplications(req(null, false, "http://localhost/api/admin/applications/export?q=A"))).status, 401);
+  globalThis.__adminProductMock.authResult = { error: new Response(null, { status: 403 }) };
+  assert.equal((await exportApplications(req(null))).status, 403);
+
+  globalThis.__adminProductMock.authResult = { session: { user: { role: "admin" } } };
+  globalThis.__adminApplicationMock.total = 1;
+  globalThis.__adminApplicationMock.list = [{
+    trackingCode: "EV-1", createdAt: "2025-01-01T00:00:00.000Z", service: { name: "Service", pricing: { currency: "SAR" } },
+    applicant: { name: "Applicant", phone: "+966500000000", email: "a@example.test" }, stage: "review", payment: { status: "pending", amount: 25 },
+    documents: [{ name: "private.pdf" }], answers: [{ value: "secret answer" }],
+  }];
+  const url = "http://localhost/api/admin/applications/export?q=app&service=svc&stage=review&payment=pending";
+  const exported = await exportApplications(req(null, false, url));
+  assert.equal(exported.status, 200);
+  assert.equal(exported.headers.get("cache-control"), "no-store, max-age=0");
+  const csvBytes = new Uint8Array(await exported.arrayBuffer());
+  assert.deepEqual([...csvBytes.slice(0, 3)], [0xef, 0xbb, 0xbf]);
+  const csv = new TextDecoder().decode(csvBytes);
+  assert.match(csv, /Date \(Asia\/Riyadh\)/);
+  assert.ok(csv.includes("\"'+966500000000\""));
+  assert.doesNotMatch(csv, /private\.pdf|secret answer/);
+  assert.deepEqual(globalThis.__adminApplicationMock.countFilter, globalThis.__adminApplicationMock.lastFilter);
+  assert.equal(globalThis.__adminApplicationMock.lastFilter.productId, "svc");
+  assert.equal(globalThis.__adminApplicationMock.lastFilter.stage, "review");
+  assert.equal(globalThis.__adminApplicationMock.lastFilter["payment.status"], "pending");
+  assert.equal(globalThis.__adminApplicationMock.lastFilter.$or[0].trackingCode.source, "app");
+  const listed = await listApplications(req(null, false, "http://localhost/api/admin/applications?page=2&service=svc&stage=review&payment=pending&q=app"));
+  assert.equal(listed.status, 200);
+  assert.equal(globalThis.__adminApplicationMock.lastFilter.productId, "svc");
+  assert.equal(globalThis.__adminApplicationMock.lastFilter.stage, "review");
+  assert.equal(globalThis.__adminApplicationMock.lastFilter["payment.status"], "pending");
+  assert.equal((await body(listed)).page, 2);
+});
+
+test("application CSV export rejects over 5,000 rows and neutralizes formula-leading cells", async () => {
+  reset();
+  globalThis.__adminProductMock.authResult = { session: { user: { role: "admin" } } };
+  globalThis.__adminApplicationMock.total = 5001;
+  const tooMany = await exportApplications(req(null));
+  assert.equal(tooMany.status, 413);
+  assert.match((await body(tooMany)).error, /Please narrow your filters/);
+  assert.equal(globalThis.__adminApplicationMock.list, undefined);
+
+  globalThis.__adminApplicationMock.total = 1;
+  globalThis.__adminApplicationMock.list = [{
+    trackingCode: "=SUM(1,1)", createdAt: "2025-01-01T00:00:00.000Z", service: { name: "@cmd", pricing: { currency: "SAR" } },
+    applicant: { name: "-name", phone: "+966123", email: "\t=1+1" }, stage: "=stage", payment: { status: "+paid", amount: -10 },
+  }];
+  const csv = await (await exportApplications(req(null))).text();
+  assert.match(csv, /"'=SUM\(1,1\)"/);
+  assert.match(csv, /"'\+966123"/);
+  assert.match(csv, /"'@cmd"/);
+  assert.match(csv, /"'\-name"/);
+  assert.match(csv, /"'\t=1\+1"/);
+  assert.match(csv, /"'\+paid"/);
+  assert.match(csv, /"'-10"/);
 });
 
 test("application GET/PATCH validate IDs and body, enforce configured stages/payment actions, and preserve success", async () => {
