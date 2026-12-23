@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 
@@ -32,6 +32,8 @@ export default function ApplicationWizard({ productId }) {
   const [method, setMethod] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const submittingRef = useRef(false);
+  const submissionKeyRef = useRef(null);
   const [result, setResult] = useState(null);
   const [uploading, setUploading] = useState({});
   const direction = locale === "ar" ? "rtl" : "ltr";
@@ -70,16 +72,20 @@ export default function ApplicationWizard({ productId }) {
   const next = (event) => { event.preventDefault(); setError(""); if (step === 0) { const form = event.currentTarget; if (!form.reportValidity()) return; } setStep((n) => Math.min(3, n + 1)); };
   const submit = async (event) => {
     event.preventDefault(); setError("");
-    const honeypot = event.currentTarget.elements.website?.value || "";
+    if (submittingRef.current) return;
     if (!applicant.email && !applicant.phone) { setError(`${t.email} / ${t.phone}`); return; }
     if (!consent) { setError(t.consent); return; }
+    const answers = (service.applicationForm.fields || []).map((field) => ({ value: values[field.id] ?? "" }));
+    const payload = { productId, locale, applicant, packageId, paymentMethod: currentQuote?.amount?.quoteRequested ? "none" : method, answers, uploads, bankSlipUploadId: slip?.uploadId, consent, website: event.currentTarget.elements.website?.value || "" };
+    const fingerprint = JSON.stringify(payload);
+    if (submissionKeyRef.current?.fingerprint !== fingerprint) submissionKeyRef.current = { fingerprint, key: crypto.randomUUID() };
+    submittingRef.current = true;
     setBusy(true);
     try {
-      const answers = (service.applicationForm.fields || []).map((field) => ({ value: values[field.id] ?? "" }));
-      const response = await fetch("/api/applications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, locale, applicant, packageId, paymentMethod: currentQuote?.amount?.quoteRequested ? "none" : method, answers, uploads, bankSlipUploadId: slip?.uploadId, consent, website: honeypot }) });
+      const response = await fetch("/api/applications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, idempotencyKey: submissionKeyRef.current.key }) });
       const data = await response.json(); if (!response.ok) throw new Error(data.error || t.error); setResult(data);
     } catch (e) { setError(e.message || t.error); }
-    finally { setBusy(false); }
+    finally { submittingRef.current = false; setBusy(false); }
   };
 
   if (!service && !error) return <main dir={direction} className="min-h-[60vh] px-5 py-32 text-center">{t.loading}</main>;

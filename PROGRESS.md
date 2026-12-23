@@ -31,10 +31,15 @@ B7 safeLog (PII masking in logs). B8 private documents: 300s signed URLs, admin 
 Next: B10 duplicate-submit/idempotency.
 
 ## Done (continued)
+B10 duplicate-submit/idempotency: ApplicationWizard keeps a UUID for an unchanged submitted payload, sends it on retry, and guards while submitting; Application stores a no-default optional idempotency key/hash/response snapshot behind the named unique sparse index; duplicate/concurrent requests replay the stored 201 response without another email; key reuse with different submitted information returns 409; upload-claim contention polls for the winning application and otherwise returns a processing 409; rollback filters by the request's own tracking-code claim. Added mock tests for repeated key, concurrency, changed information, create failure/retry, and upload claim contention. No migration or DB command was run. Mongoose autoIndex is not configured in `src/app/lib/db.js`; installed Mongoose defaults it to true, so a local dev connection to a real DB can create the model index automatically. For production, create `applications_idempotencyKey_unique` manually before deploy; see the B10 handoff/report for the exact command and autoIndex caveat.
+
+## Done (continued)
 B9 secrets hygiene: audited all local/remote-tracking refs and tags for suspicious filenames and secret patterns without printing values; verified client/server secret boundaries and environment variable coverage; normalized `.env.example` to empty values with purpose/requiredness comments; confirmed actual env files are ignored and `.env.example` is tracked. No secret values or personal information recorded. Rotate any credentials later confirmed to have been live in an exposed history entry; see the B9 handoff report for pattern findings. No history rewrite performed.
 
 ## Known leftovers (added)
 Auth/rate-limit/cookies verified only with mocks: re-check on the live HTTPS deployment (B31). requestAddress() trusts first x-forwarded-for (check proxy/CDN). Set a strong admin password before launch. Real test-DB integration tests are planned in B19.
+
+B31 DB index check: আগে `db.applications.getIndexes()` দিয়ে `idempotencyKey_1` থাকলে তার `unique` ও `sparse` option যাচাই করতে হবে। এটি সঠিক unique+sparse index হলে একই key pattern-এ নতুন নামের index যোগ করার চেষ্টা না করে maintenance window-তে DBA-র মাধ্যমে পুরনো index drop করে `applications_idempotencyKey_unique` নামে তৈরি ও যাচাই করতে হবে; ভুল option থাকলে আগে duplicate/legacy data ও impact পরীক্ষা করে তারপর অনুমোদিত DB change করতে হবে। কোনো index drop/create এই batch-এ চালানো হয়নি।
 
 ## Known leftovers (added)
 No test runs the REAL ensurePolicies filter for [CLIENT_INPUT] clauses (loader remaps the module to a mock). Behavior was verified by reading the code. Revisit in B19/B25.

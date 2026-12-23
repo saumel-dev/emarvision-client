@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { safeLog } from "@/app/lib/safeLog";
 import { connectDB } from "@/app/lib/db";
@@ -9,12 +9,54 @@ import ApplicationUpload from "@/app/lib/models/ApplicationUpload";
 import { calculateApplicationPrice } from "@/app/lib/applicationPricing";
 import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 import { cookies } from "next/headers";
-import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { sendApplicationEmails } from "@/app/lib/applicationEmail";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
+
+function stableValue(value) {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableValue(value[key])]));
+  return value;
+}
+
+function submittedInformationHash(body, productId, locale) {
+  const info = {
+    productId,
+    locale,
+    applicant: {
+      name: String(body.applicant?.name || "").trim(),
+      email: String(body.applicant?.email || "").trim().toLowerCase(),
+      phone: String(body.applicant?.phone || "").trim(),
+    },
+    packageId: String(body.packageId || ""),
+    paymentMethod: String(body.paymentMethod || ""),
+    answers: Array.isArray(body.answers) ? body.answers : null,
+    uploads: Array.isArray(body.uploads) ? body.uploads : [],
+    bankSlipUploadId: String(body.bankSlipUploadId || ""),
+    consent: body.consent === true,
+  };
+  return createHash("sha256").update(JSON.stringify(stableValue(info))).digest("hex");
+}
+
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function existingResult(idempotencyKey, informationHash) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const existing = await Application.findOne({ idempotencyKey }).lean();
+    if (existing) {
+      if (existing.idempotencyHash !== informationHash) return { conflict: true };
+      return { response: NextResponse.json(existing.idempotencyResponse, { status: 201 }) };
+    }
+    if (attempt < 3) await wait(20);
+  }
+  return null;
+}
+
+function inProgressResponse() {
+  return NextResponse.json({ error: "This application is still being processed. Please try again." }, { status: 409 });
+}
 
 function validAnswer(field, value) {
   if (field.required && (value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length))) throw new Error(`${field.label?.en || "A required field"} is required.`);
@@ -44,10 +86,18 @@ export async function POST(request) {
   const productId = String(body?.productId || "").slice(0, 80);
   const applicant = body?.applicant;
   const locale = ["en", "ar", "bn", "hi", "id"].includes(body?.locale) ? body.locale : "en";
+  const idempotencyKey = typeof body?.idempotencyKey === "string" && body.idempotencyKey.length ? body.idempotencyKey : undefined;
+  if (idempotencyKey && !/^[A-Za-z0-9_-]{20,128}$/.test(idempotencyKey)) return NextResponse.json({ error: "Invalid idempotency key." }, { status: 400 });
   if (!productId || !applicant || typeof applicant.name !== "string" || applicant.name.trim().length < 2 || applicant.name.length > 200 || (applicant.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicant.email)) || String(applicant.phone || "").length > 40 || (!applicant.email && !applicant.phone)) return NextResponse.json({ error: "Valid name and phone or email are required." }, { status: 400 });
   if (body.consent !== true) return NextResponse.json({ error: "Consent is required." }, { status: 400 });
   try {
     await connectDB();
+    const informationHash = idempotencyKey ? submittedInformationHash(body, productId, locale) : undefined;
+    if (idempotencyKey) {
+      const previous = await existingResult(idempotencyKey, informationHash);
+      if (previous?.conflict) return NextResponse.json({ error: "This submission key was already used for different information." }, { status: 409 });
+      if (previous?.response) return previous.response;
+    }
     const [product, config] = await Promise.all([Product.findOne({ productId, itemType: "service", visible: true }).select("productId titleEn titleAr titleBn titleHi titleId").lean(), ServiceConfig.findOne({ productId }).lean()]);
     if (!product || !config || config.description?.status !== "active" || (!config.applicationForm?.enabled && !config.documents?.enabled)) return NextResponse.json({ error: "This service is not accepting applications." }, { status: 404 });
     const price = calculateApplicationPrice(config, String(body.packageId || ""));
@@ -67,7 +117,15 @@ export async function POST(request) {
       if (!ownerToken) return NextResponse.json({ error: "Uploaded documents have expired. Please upload them again." }, { status: 400 });
       const ownerHash = createHash("sha256").update(ownerToken).digest("hex");
       uploads = await ApplicationUpload.find({ _id: { $in: uploadIds }, ownerHash, serviceId: productId, consumedBy: null, expiresAt: { $gt: new Date() } }).lean();
-      if (uploads.length !== uploadIds.length) return NextResponse.json({ error: "One or more uploaded documents are unavailable. Please upload them again." }, { status: 400 });
+      if (uploads.length !== uploadIds.length) {
+        if (idempotencyKey) {
+          const previous = await existingResult(idempotencyKey, informationHash);
+          if (previous?.response) return previous.response;
+          if (previous?.conflict) return NextResponse.json({ error: "This submission key was already used for different information." }, { status: 409 });
+          return inProgressResponse();
+        }
+        return NextResponse.json({ error: "One or more uploaded documents are unavailable. Please upload them again." }, { status: 400 });
+      }
     }
     const docs = uploads.filter((upload) => upload.kind === "document");
     const answers = fields.map((field, index) => {
@@ -86,16 +144,33 @@ export async function POST(request) {
     const trackingCode = `EMV-${new Date().getFullYear()}-${randomBytes(6).toString("hex").toUpperCase()}`;
     const stage = config.tracking?.stages?.[0]?.key || "received";
     const serviceName = product[`title${locale === "en" ? "En" : locale.toUpperCase()}`] || product.titleEn;
-    const claimed = uploadIds.length ? await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, ownerHash: createHash("sha256").update(ownerToken).digest("hex"), consumedBy: null, expiresAt: { $gt: new Date() } }, { $set: { consumedBy: trackingCode } }) : { modifiedCount: 0 };
-    if (uploadIds.length && claimed.modifiedCount !== uploadIds.length) return NextResponse.json({ error: "An uploaded file was already submitted. Please upload it again." }, { status: 409 });
+    const claimFilter = { _id: { $in: uploadIds }, ownerHash: createHash("sha256").update(ownerToken || "").digest("hex"), consumedBy: null, expiresAt: { $gt: new Date() } };
+    const claimed = uploadIds.length ? await ApplicationUpload.updateMany(claimFilter, { $set: { consumedBy: trackingCode } }) : { modifiedCount: 0 };
+    if (uploadIds.length && claimed.modifiedCount !== uploadIds.length) {
+      await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, consumedBy: trackingCode }, { $set: { consumedBy: null } });
+      if (idempotencyKey) {
+        const previous = await existingResult(idempotencyKey, informationHash);
+        if (previous?.response) return previous.response;
+        if (previous?.conflict) return NextResponse.json({ error: "This submission key was already used for different information." }, { status: 409 });
+        return inProgressResponse();
+      }
+      return NextResponse.json({ error: "An uploaded file was already submitted. Please upload it again." }, { status: 409 });
+    }
+    const responseBody = { success: true, trackingCode: config.tracking?.enabled ? trackingCode : undefined, payment: { method: selectedMethod, status: price.quoteRequested ? "quote_requested" : "pending", amount: price.deposit, currency: price.currency }, bankDetails: selectedMethod === "bankTransfer" ? config.payment.bankDetails : undefined };
     let application;
     try {
-      application = await Application.create({ productId, service: { name: serviceName, packageId: String(body.packageId || ""), packageName: config.pricing?.packages?.find((item) => String(item._id) === String(body.packageId))?.name?.[locale] || "", pricing: price }, answers, documents: docs.map((upload) => ({ requirementId: upload.requirementId, name: upload.name, publicId: upload.publicId, resourceType: upload.resourceType, format: upload.format, version: upload.version, bytes: upload.bytes })), applicant: { name: applicant.name.trim(), email: String(applicant.email || "").trim().toLowerCase(), phone: String(applicant.phone || "").trim(), locale }, trackingCode, emailStatus: "pending", stage, history: [{ stage, changedBy: "system", customerNote: "Application received.", internalNote: "" }], payment: { method: selectedMethod, status: price.quoteRequested ? "quote_requested" : "pending", amount: price.deposit, bankSlip: bankSlip ? { name: bankSlip.name, publicId: bankSlip.publicId, resourceType: bankSlip.resourceType, format: bankSlip.format, version: bankSlip.version, bytes: bankSlip.bytes } : null } });
+      application = await Application.create({ productId, service: { name: serviceName, packageId: String(body.packageId || ""), packageName: config.pricing?.packages?.find((item) => String(item._id) === String(body.packageId))?.name?.[locale] || "", pricing: price }, answers, documents: docs.map((upload) => ({ requirementId: upload.requirementId, name: upload.name, publicId: upload.publicId, resourceType: upload.resourceType, format: upload.format, version: upload.version, bytes: upload.bytes })), applicant: { name: applicant.name.trim(), email: String(applicant.email || "").trim().toLowerCase(), phone: String(applicant.phone || "").trim(), locale }, trackingCode, ...(idempotencyKey ? { idempotencyKey, idempotencyHash: informationHash, idempotencyResponse: responseBody } : {}), emailStatus: "pending", stage, history: [{ stage, changedBy: "system", customerNote: "Application received.", internalNote: "" }], payment: { method: selectedMethod, status: price.quoteRequested ? "quote_requested" : "pending", amount: price.deposit, bankSlip: bankSlip ? { name: bankSlip.name, publicId: bankSlip.publicId, resourceType: bankSlip.resourceType, format: bankSlip.format, version: bankSlip.version, bytes: bankSlip.bytes } : null } });
     } catch (error) {
       if (uploadIds.length) await ApplicationUpload.updateMany({ _id: { $in: uploadIds }, consumedBy: trackingCode }, { $set: { consumedBy: null } });
+      if (idempotencyKey && error?.code === 11000) {
+        const previous = await existingResult(idempotencyKey, informationHash);
+        if (previous?.response) return previous.response;
+        if (previous?.conflict) return NextResponse.json({ error: "This submission key was already used for different information." }, { status: 409 });
+        return inProgressResponse();
+      }
       throw error;
     }
     after(() => sendApplicationEmails(application._id.toString()).catch((error) => safeLog(console.error, "Application email task failed", error)));
-    return NextResponse.json({ success: true, trackingCode: config.tracking?.enabled ? application.trackingCode : undefined, payment: { method: selectedMethod, status: application.payment.status, amount: price.deposit, currency: price.currency }, bankDetails: selectedMethod === "bankTransfer" ? config.payment.bankDetails : undefined }, { status: 201 });
+    return NextResponse.json(responseBody, { status: 201 });
   } catch { return NextResponse.json({ error: "Application could not be submitted. Check the entered details and try again." }, { status: 400 }); }
 }

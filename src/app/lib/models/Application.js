@@ -10,12 +10,13 @@ const ApplicationSchema = new mongoose.Schema({
   answers: { type: [AnswerSchema], default: [] }, documents: { type: [DocumentSchema], default: [] },
   applicant: { name: { type: String, required: true }, phone: { type: String, default: "" }, email: { type: String, default: "" }, locale: { type: String, enum: ["en", "ar", "bn", "hi", "id"], required: true } },
   emailStatus: { type: String, enum: ["pending", "sending", "sent", "failed", "skipped"], default: "pending", index: true }, emailStatusReason: { type: String, default: "" }, emailSentAt: { type: Date, default: null },
-  trackingCode: { type: String, required: true, unique: true, index: true }, stage: { type: String, required: true, index: true }, history: { type: [HistorySchema], default: [] },
+  trackingCode: { type: String, required: true, unique: true, index: true }, idempotencyKey: { type: String, trim: true }, idempotencyHash: { type: String }, idempotencyResponse: { type: mongoose.Schema.Types.Mixed }, stage: { type: String, required: true, index: true }, history: { type: [HistorySchema], default: [] },
   payment: { method: { type: String, enum: ["bankTransfer", "deferred", "onlineCard", "none"], default: "none" }, status: { type: String, enum: ["pending", "paid", "failed", "refunded", "rejected", "quote_requested"], default: "pending", index: true }, amount: { type: Number, required: true }, mpgsOrderId: { type: String, default: "" }, mpgsSessionId: { type: String, default: "" }, mpgsSuccessIndicator: { type: String, default: "" }, bankSlip: { type: DocumentSchema, default: null }, verifiedBy: { type: String, default: "" }, verifiedAt: { type: Date, default: null } },
 }, { timestamps: { createdAt: true, updatedAt: true } });
 ApplicationSchema.index({ createdAt: -1 });
 ApplicationSchema.index({ productId: 1, stage: 1, "payment.status": 1, createdAt: -1 });
 ApplicationSchema.index({ "applicant.email": 1 });
 ApplicationSchema.index({ "applicant.phone": 1 });
+ApplicationSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true, name: "applications_idempotencyKey_unique" });
 
 export default mongoose.models.Application || mongoose.model("Application", ApplicationSchema);

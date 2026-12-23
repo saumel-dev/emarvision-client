@@ -4,7 +4,8 @@ export async function sendInquiryAutoReply() {
   return value || { status: "sent", reason: "" };
 }
 export async function sendApplicationEmails() {
-  const value = globalThis.__adminApplicationMock.emailResult;
+  globalThis.__securityEmailCalls = (globalThis.__securityEmailCalls || 0) + 1;
+  const value = globalThis.__adminApplicationMock?.emailResult;
   if (value instanceof Error) throw value;
   return value || { status: "sent", reason: "" };
 }
