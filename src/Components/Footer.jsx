@@ -16,7 +16,6 @@ const links = [
 
 export default async function Footer() {
   const t = await getTranslations("Footer");
-  const locale = "en";
   const year = new Date().getFullYear();
   const company = await getCompany();
   const socials = [
@@ -104,7 +103,7 @@ export default async function Footer() {
                     </a>
                   </li>
                 ))}
-                <li><Link href="/track" className="text-sm leading-5 text-white uppercase hover:underline">{({en:"Track application",ar:"تتبع الطلب",bn:"আবেদন ট্র্যাক",hi:"आवेदन ट्रैक करें",id:"Lacak aplikasi"})[locale]}</Link></li>
+                <li><Link href="/track" className="text-sm leading-5 text-white uppercase hover:underline">{t("trackApplication")}</Link></li>
               </ul>
             </nav>
 

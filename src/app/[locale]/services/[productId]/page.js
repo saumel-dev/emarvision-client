@@ -1,5 +1,6 @@
 import ServiceDetail from "@/Components/ServiceDetail";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
@@ -36,9 +37,10 @@ export async function generateMetadata({ params }) {
 
 export default async function ServiceDetailPage({ params }) {
   const { locale, productId } = await params;
+  const t = await getTranslations("PublicStatus");
   const result = await getPublicService(productId);
   if (result.available && !result.product) notFound();
-  if (!result.available) return <main className="min-h-[60vh] bg-[#090710] px-5 py-20 text-center text-white">Service details are temporarily unavailable.</main>;
+  if (!result.available) return <main className="min-h-[60vh] bg-[#090710] px-5 py-20 text-center text-white">{t("serviceUnavailable")}</main>;
   const suffix = ({ en: "En", ar: "Ar", bn: "Bn", hi: "Hi", id: "Id" })[locale];
   const name = result.product[`title${suffix}`] || result.product.titleEn;
   const description = result.config?.description?.enabled

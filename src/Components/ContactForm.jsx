@@ -219,7 +219,6 @@ export default function ContactForm({ className = "" }) {
   const t = useTranslations("Footer");
   const services = useTranslations("Services");
   const locale = useLocale();
-  const formError = { en: "Something went wrong. Please check your email and phone and try again.", ar: "حدث خطأ. تحقق من البريد الإلكتروني ورقم الهاتف وحاول مرة أخرى.", bn: "সমস্যা হয়েছে। ইমেইল ও ফোন যাচাই করে আবার চেষ্টা করুন।", hi: "कुछ गलत हुआ। ईमेल और फोन जांचकर फिर कोशिश करें।", id: "Terjadi kesalahan. Periksa email dan telepon lalu coba lagi." }[locale] || "Something went wrong. Please try again.";
   const [interest, setInterest] = useState("");
   const [serviceReference, setServiceReference] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
@@ -342,7 +341,7 @@ export default function ContactForm({ className = "" }) {
           disabled={status === "sending"}
           className="inline-flex h-12 items-center gap-3 rounded-full bg-white px-7 text-base font-normal leading-[26px] tracking-[-0.005em] text-black uppercase transition-colors hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {status === "sending" ? "Sending…" : t("form.submit")}
+          {status === "sending" ? t("formSending") : t("form.submit")}
           {status !== "sending" && (
             <span
               aria-hidden="true"
@@ -353,12 +352,12 @@ export default function ContactForm({ className = "" }) {
         </button>
         {status === "success" && (
           <p className="mt-4 text-sm text-white/80">
-            Message sent! We&apos;ll be in touch soon.
+            {t("formSent")}
           </p>
         )}
         {status === "error" && (
           <p className="mt-4 text-sm text-red-300">
-            {formError}
+            {t("formError")}
           </p>
         )}
       </div>

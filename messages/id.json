@@ -20,7 +20,9 @@
                    "requestConsultation":  "Minta konsultasi",
                    "openMenu":  "Buka menu",
                    "closeMenu":  "Tutup menu",
-                   "language":  "Ganti bahasa"
+                   "language":  "Ganti bahasa",
+                   "track": "Lacak",
+                   "trackApplication": "Lacak aplikasi"
                },
     "Stats":  {
                   "productsValue":  "88",
@@ -100,6 +102,8 @@
                       "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
                       "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
                       "priceNote":  "Harga mulai dari · harga katalog menyusul",
+                      "fromPrice": "Mulai dari",
+                      "contactPrice": "Hubungi untuk harga",
                       "cta":  "Tanya tentang solusi ini",
                       "prev":  "Solusi sebelumnya",
                       "next":  "Solusi berikutnya",
@@ -274,7 +278,11 @@
                    "crVat":  "",
                    "termsLink":  "Syarat \u0026 Ketentuan",
                    "privacyLink":  "Privasi",
-                   "refundLink":  "Kebijakan pengembalian dana"
+                   "refundLink":  "Kebijakan pengembalian dana",
+                   "trackApplication": "Lacak aplikasi",
+                   "formSending": "Mengirim…",
+                   "formSent": "Pesan terkirim! Kami akan segera menghubungi Anda.",
+                   "formError": "Terjadi kesalahan. Periksa email dan telepon lalu coba lagi."
                },
     "Products":  {
                      "items":  {
@@ -665,7 +673,8 @@
                           "notFound":  "Layanan tidak ditemukan",
                           "package":  "Paket",
                           "required":  "Wajib",
-                          "optional":  "Opsional"
+                          "optional":  "Opsional",
+                          "applyNow": "Ajukan Sekarang"
                       },
     "PublicStatus": {
         "notFoundTitle": "Halaman tidak ditemukan",
@@ -674,6 +683,10 @@
         "errorDescription": "Silakan coba lagi atau kembali ke halaman utama.",
         "retry": "Coba lagi",
         "home": "Beranda",
-        "loading": "Memuat halaman…"
+        "loading": "Memuat halaman…",
+        "serviceUnavailable": "Detail layanan sementara tidak tersedia.",
+        "backToServices": "Kembali ke layanan",
+        "applicationsNotOpen": "Pendaftaran untuk layanan ini belum dibuka",
+        "applicationUnavailable": "Layanan ini sedang tidak menerima pendaftaran."
     }
 }

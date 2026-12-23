@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from "react";
 import Image from "next/image";
 import BrandLogo from "./BrandLogo";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
@@ -47,7 +47,6 @@ const ctaBase =
 
 export default function Navbar() {
   const t = useTranslations("Navbar");
-  const locale = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
@@ -141,7 +140,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3 justify-self-end">
           <LanguageSwitcher />
           <ThemeToggle className="hidden lg:inline-flex" />
-          <Link href="/track" className="hidden text-xs uppercase text-white transition-colors hover:text-brand sm:inline-flex">{({en:"Track",ar:"تتبع",bn:"ট্র্যাক",hi:"ट्रैक",id:"Lacak"})[locale]}</Link>
+          <Link href="/track" className="hidden text-xs uppercase text-white transition-colors hover:text-brand sm:inline-flex">{t("track")}</Link>
 
           <a
             href="#contact"
@@ -203,7 +202,7 @@ export default function Navbar() {
               {t("requestConsultation")}
               <DotIcon />
             </a>
-            <Link href="/track" onClick={() => setMenuOpen(false)} className="mt-4 block py-3 text-center text-sm uppercase text-white/80">{({en:"Track application",ar:"تتبع الطلب",bn:"আবেদন ট্র্যাক",hi:"आवेदन ट्रैक करें",id:"Lacak aplikasi"})[locale]}</Link>
+            <Link href="/track" onClick={() => setMenuOpen(false)} className="mt-4 block py-3 text-center text-sm uppercase text-white/80">{t("trackApplication")}</Link>
           </div>
         </div>
       )}

@@ -20,7 +20,9 @@
         "requestConsultation": "Request consultation",
         "openMenu": "Open menu",
         "closeMenu": "Close menu",
-        "language": "Change language"
+        "language": "Change language",
+        "track": "Track",
+        "trackApplication": "Track application"
     },
     "Stats": {
         "productsValue": "88",
@@ -276,7 +278,11 @@
         "crVat": "",
         "termsLink": "Terms \u0026 Conditions",
         "privacyLink": "Privacy",
-        "refundLink": "Refund policy"
+        "refundLink": "Refund policy",
+        "trackApplication": "Track application",
+        "formSending": "Sending…",
+        "formSent": "Message sent! We’ll be in touch soon.",
+        "formError": "Something went wrong. Please check your email and phone and try again."
     },
     "Products": {
         "items": {
@@ -667,7 +673,8 @@
         "notFound": "Service not found",
         "package": "Package",
         "required": "Required",
-        "optional": "Optional"
+        "optional": "Optional",
+        "applyNow": "Apply Now"
     },
     "PublicStatus": {
         "notFoundTitle": "Page not found",
@@ -676,6 +683,10 @@
         "errorDescription": "Please try again, or return to the home page.",
         "retry": "Try again",
         "home": "Home",
-        "loading": "Loading page…"
+        "loading": "Loading page…",
+        "serviceUnavailable": "Service details are temporarily unavailable.",
+        "backToServices": "Back to services",
+        "applicationsNotOpen": "Applications are not open for this service",
+        "applicationUnavailable": "This service is currently unavailable for applications."
     }
 }
