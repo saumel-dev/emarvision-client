@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { adminUiException } from "@/app/lib/adminUiErrors";
 
 export default function ApplicationsList() {
   const [data, setData] = useState({ applications: [], services: [], stages: [], total: 0, pages: 1, page: 1 });
@@ -10,7 +11,7 @@ export default function ApplicationsList() {
   const filterKey = JSON.stringify(filters);
   const busy = data._key !== filterKey;
   const error = loadError?.key === filterKey ? loadError.message : "";
-  useEffect(() => { let active = true; const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)); fetch(`/api/admin/applications?${params}`).then(async (r) => { const v = await r.json(); if (!r.ok) throw new Error(v.error || "Could not load applications."); return v; }).then((v) => { if (active) setData({ ...v, _key: filterKey }); }).catch((e) => { if (active) setLoadError({ key: filterKey, message: e.message }); }); return () => { active = false; }; }, [filters, filterKey]);
+  useEffect(() => { let active = true; const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)); fetch(`/api/admin/applications?${params}`).then(async (r) => { const v = await r.json(); if (!r.ok) throw adminUiException(r.status, v, "Could not load applications. Please try again."); return v; }).then((v) => { if (active) setData({ ...v, _key: filterKey }); }).catch((e) => { if (active) setLoadError({ key: filterKey, message: e.safeForAdmin ? e.message : "Could not load applications. Please try again." }); }); return () => { active = false; }; }, [filters, filterKey]);
   const set = (key, value) => setFilters((current) => ({ ...current, [key]: value, page: 1 }));
   const money = (amount, currency) => `${Number(amount || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${currency || ""}`;
   return <div className="p-6 lg:p-8"><div className="mb-6"><h1 className="font-heading text-2xl text-white">Applications</h1><p className="mt-1 text-sm text-white/50">{data.total} applications · newest first</p></div>

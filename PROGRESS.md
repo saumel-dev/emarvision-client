@@ -59,3 +59,6 @@ minimatch moderate advisory (dev/lint only; npm audit --omit=dev = 0); bn/ar/hi/
 inquiries export unbounded (B17); bulk image update and client delete are not transactional;
 service-config productId has no format check; CSP is Report-Only; client-IP source for rate limit unverified on Vercel (check proxy/CDN);
 Codex tests use mocks, no live DB/SMTP/Cloudinary run yet; manual browser QA not yet done.
+
+## B11b admin UX (continued)
+উপ-ধাপ ১: admin UI-তে 400/409 validation/conflict বার্তা সীমিতভাবে রাখা, অন্য অপ্রত্যাশিত server/network error generic করা; login-এ একক credential বার্তা এবং 429 অপেক্ষার বার্তা যোগ করা; `/admin/[...slug]`-এ admin guard-এর পরে admin 404 দেখানো হয়েছে। `adminUiErrors.test.js`-এ safe-status mapping, login message ও catch-all guard পরীক্ষা যোগ হয়েছে। API response, URL, DB, public পেজ, messages বা dependency বদলানো হয়নি। যাচাই: `npm run lint` সফল; `npm test` 88/88 সফল; `npm run build` সফল।

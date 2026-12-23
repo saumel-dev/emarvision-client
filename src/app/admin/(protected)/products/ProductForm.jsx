@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminUiError, adminUiException } from "@/app/lib/adminUiErrors";
 import Image from "next/image";
 
 const categoryOptions = [
@@ -80,12 +81,12 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
         body: JSON.stringify({ name: newCategory, itemType: form.itemType }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not add category");
+      if (!response.ok) throw adminUiException(response.status, result, "Could not add category. Please try again.");
       setCategories((items) => [...items.filter((item) => item.slug !== result.slug), result]);
       setForm((current) => ({ ...current, category: result.slug }));
       setNewCategory("");
     } catch (err) {
-      setError(err.message);
+      setError(err.safeForAdmin ? err.message : "Could not add category. Please try again.");
     } finally {
       setAddingCategory(false);
     }
@@ -140,7 +141,7 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
       router.refresh();
     } else {
       const data = await res.json();
-      setError(data.error ?? "Failed to save product");
+      setError(adminUiError(response.status, data, "Could not save product. Please try again."));
       setSaving(false);
     }
   };

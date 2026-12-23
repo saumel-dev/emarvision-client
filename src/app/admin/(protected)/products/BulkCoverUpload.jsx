@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus } from "lucide-react";
+import { adminUiException } from "@/app/lib/adminUiErrors";
 
 function productIdFromFilename(filename) {
   const match = filename.match(/^(?:product[-_\s]*)?(\d{1,2})(?=$|[-_.\s])/i);
@@ -92,14 +93,14 @@ export default function BulkCoverUpload({ products }) {
             body: formData,
           });
           const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Upload failed");
+          if (!response.ok) throw adminUiException(response.status, result, "Upload failed. Please try again.");
 
           uploaded.push({ productId: item.productId, url: result.url });
           updateItem(index, { status: "Uploaded" });
         } catch (uploadError) {
           updateItem(index, {
             status: "Failed",
-            error: uploadError.message || "Upload failed",
+            error: uploadError.safeForAdmin ? uploadError.message : "Upload failed. Please try again.",
           });
         }
       }
@@ -121,12 +122,12 @@ export default function BulkCoverUpload({ products }) {
         body: JSON.stringify({ images: uploaded }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not save product images");
+      if (!response.ok) throw adminUiException(response.status, result, "Could not save product images. Please try again.");
 
       setMessage(`${result.updated} product cover(s) uploaded successfully.`);
       router.refresh();
     } catch (saveError) {
-      setError(saveError.message || "Could not save product images.");
+      setError(saveError.safeForAdmin ? saveError.message : "Could not save product images. Please try again.");
     } finally {
       setBusy(false);
     }

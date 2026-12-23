@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { adminUiError } from "@/app/lib/adminUiErrors";
 
 const input = "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none";
 export default function PolicyEditor() {
@@ -13,7 +14,7 @@ export default function PolicyEditor() {
   const load = async () => {
     const response = await fetch("/api/admin/policies", { cache: "no-store" });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error ?? "Unable to load policies");
+    if (!response.ok) throw new Error(adminUiError(response.status, data, "Unable to load policies. Please try again."));
     setPolicies(data);
     if (!slug && data[0]) { setSlug(data[0].slug); setDraft(data[0]); }
     else if (slug) setDraft(data.find((item) => item.slug === slug) ?? data[0]);
@@ -21,7 +22,7 @@ export default function PolicyEditor() {
   };
   // This effect intentionally loads the remote policy state on mount.
   // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
-  useEffect(() => { load().catch((error) => setStatus(error.message)); }, []);
+  useEffect(() => { load().catch(() => setStatus("Unable to load policies. Please try again.")); }, []);
   const select = (value) => { setSlug(value); setDraft(policies.find((item) => item.slug === value)); };
   const updateSection = (index, changes) => setDraft((current) => ({ ...current, sections: current.sections.map((section, i) => i === index ? { ...section, ...changes } : section) }));
   const save = async () => {
@@ -29,7 +30,7 @@ export default function PolicyEditor() {
     try {
       const response = await fetch("/api/admin/policies", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
       const data = await response.json();
-      if (!response.ok) { setStatus(data.error ?? "Could not save policy"); return; }
+      if (!response.ok) { setStatus(adminUiError(response.status, data, "Could not save policy. Please try again.")); return; }
       setDraft(data); setPolicies((items) => items.map((item) => item.slug === data.slug ? data : item)); setStatus(`Saved · ${new Date(data.lastUpdated).toLocaleString()}`);
     } catch {
       setStatus("Could not save policy. Check your connection and try again.");

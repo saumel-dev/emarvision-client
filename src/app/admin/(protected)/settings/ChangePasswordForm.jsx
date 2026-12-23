@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { authClient } from "@/app/lib/auth-client";
 import { Eye, EyeOff } from "lucide-react";
+import { adminUiError } from "@/app/lib/adminUiErrors";
 
 const inputClass =
   "h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 pr-11 text-sm text-white placeholder:text-white/30 focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 transition-colors";
@@ -59,14 +60,23 @@ export default function ChangePasswordForm() {
     setStatus("saving");
     setErrorMsg("");
 
-    const res = await authClient.changePassword({
-      currentPassword: current,
-      newPassword: next,
-      revokeOtherSessions: false,
-    });
+    let res;
+    try {
+      res = await authClient.changePassword({
+        currentPassword: current,
+        newPassword: next,
+        revokeOtherSessions: false,
+      });
+    } catch {
+      setErrorMsg("Could not change password. Please try again.");
+      setStatus("error");
+      return;
+    }
 
     if (res.error) {
-      setErrorMsg(res.error.message ?? "Failed to change password.");
+      setErrorMsg(res.error.status === 400 || res.error.status === 409
+        ? adminUiError(res.error.status, { error: res.error.message }, "Could not change password. Please try again.")
+        : "Could not change password. Please try again.");
       setStatus("error");
     } else {
       setStatus("success");

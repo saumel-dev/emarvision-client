@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { signIn } from "@/app/lib/auth-client";
+import { adminLoginError } from "@/app/lib/adminUiErrors";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -20,12 +21,12 @@ export default function AdminLoginPage() {
     try {
       const result = await signIn.email({ email, password });
       if (result.error) {
-        setError(result.error.message || "Invalid credentials");
+        setError(adminLoginError(result.error.status ?? result.error.statusCode));
       } else {
         router.push("/admin");
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Unable to sign in right now. Please try again.");
     } finally {
       setLoading(false);
     }

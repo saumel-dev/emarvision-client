@@ -110,7 +110,7 @@ export default async function InquiryDetailPage({ params }) {
 
         {/* Sidebar panel */}
         <div className="space-y-4">
-          <InquiryAutoReplyButton id={String(inq._id)} initialStatus={inq.autoReplyStatus} initialReason={inq.autoReplyReason} />
+          <InquiryAutoReplyButton id={String(inq._id)} initialStatus={inq.autoReplyStatus} />
           {/* Quick actions */}
           <div className="rounded-2xl border border-white/10 bg-[#1D1929] p-5">
             <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-white/40">Actions</h2>

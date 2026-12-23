@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminUiException } from "@/app/lib/adminUiErrors";
 import { Plus, X } from "lucide-react";
 import { categories } from "@/data/products";
 import enMessages from "../../../../../../messages/en.json";
@@ -37,12 +38,12 @@ export default function AddProjectForm({ clientId }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error((await res.json()).error ?? "Failed");
+      if (!res.ok) throw adminUiException(res.status, await res.json(), "Could not save project. Please try again.");
       setForm({ title: "", serviceType: "", status: "pending", startDate: "", dueDate: "", value: "", description: "" });
       setOpen(false);
       router.refresh();
     } catch (err) {
-      setError(err.message);
+      setError(err.safeForAdmin ? err.message : "Could not save project. Please try again.");
     } finally {
       setSaving(false);
     }
