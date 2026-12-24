@@ -2,19 +2,25 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { admin } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
+import { assertConnectedDatabaseName, getDatabaseConfig } from "@/app/lib/databaseConfig";
+
+const databaseConfig = getDatabaseConfig();
+assertConnectedDatabaseName(databaseConfig.dbName, databaseConfig.isTest);
 
 if (!global._authMongoClient) {
-  global._authMongoClient = new MongoClient(process.env.MONGODB_URI);
+  global._authMongoClient = new MongoClient(databaseConfig.uri);
 }
 const client = global._authMongoClient;
-const db = client.db("emarvision");
+const db = client.db(databaseConfig.dbName);
 export const authDB = db;
 
 // Reuse one connection per serverless instance and make every auth entry point
 // await it before touching the adapter. MongoClient.connect() is idempotent
 // while connected and can restore a client after a transiently closed topology.
 export async function connectAuthDB() {
+  assertConnectedDatabaseName(db.databaseName, databaseConfig.isTest);
   await client.connect();
+  assertConnectedDatabaseName(client.db(databaseConfig.dbName).databaseName, databaseConfig.isTest);
 }
 
 // Better Auth uses baseURL when resolving request URLs and issuing/reading

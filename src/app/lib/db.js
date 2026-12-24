@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { assertConnectedDatabaseName, getDatabaseConfig } from "@/app/lib/databaseConfig";
 
 let cached = global._mongoose;
 if (!cached) {
@@ -6,12 +7,18 @@ if (!cached) {
 }
 
 export async function connectDB() {
-  if (cached.conn) return cached.conn;
+  const config = getDatabaseConfig();
+  assertConnectedDatabaseName(config.dbName, config.isTest);
+  if (cached.conn) {
+    assertConnectedDatabaseName(cached.conn.connection.name, config.isTest);
+    return cached.conn;
+  }
   if (!cached.promise) {
-    cached.promise = mongoose.connect(process.env.MONGODB_URI, {
-      dbName: "emarvision",
+    cached.promise = mongoose.connect(config.uri, {
+      dbName: config.dbName,
     });
   }
   cached.conn = await cached.promise;
+  assertConnectedDatabaseName(cached.conn.connection.name, config.isTest);
   return cached.conn;
 }
