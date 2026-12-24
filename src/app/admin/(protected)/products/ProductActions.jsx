@@ -6,7 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { adminUiException } from "@/app/lib/adminUiErrors";
 
-export default function ProductActions({ id }) {
+export default function ProductActions({ id, fallbackHref = "" }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -18,7 +18,8 @@ export default function ProductActions({ id }) {
     try {
       const response = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
       if (!response.ok) throw adminUiException(response.status, await response.json(), "Could not delete product. Please try again.");
-      router.refresh();
+      if (fallbackHref) router.replace(fallbackHref, { scroll: false });
+      else router.refresh();
     } catch (error) {
       setFeedback(error.safeForAdmin ? error.message : "Could not delete product. Please try again.");
     } finally {

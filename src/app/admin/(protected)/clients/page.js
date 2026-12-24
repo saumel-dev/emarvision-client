@@ -7,6 +7,8 @@ import { Plus, UserCircle } from "lucide-react";
 import ClientActions from "./ClientActions";
 import SearchInput from "@/Components/admin/SearchInput";
 import { clientSearchTerm, escapeSearchRegex } from "@/app/lib/clientSearch";
+import AdminPagination from "@/Components/admin/AdminPagination";
+import { adminPaginationHref, resolveAdminPage } from "@/app/lib/adminPagination";
 
 const statusStyle = {
   active: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25",
@@ -31,7 +33,9 @@ export default async function ClientsPage({ searchParams }) {
       ]}
     : {};
 
-  const clients = await Client.find(filter).sort({ createdAt: -1 }).lean();
+  const total = await Client.countDocuments(filter);
+  const pagination = resolveAdminPage(sp?.page, total);
+  const clients = await Client.find(filter).sort({ createdAt: -1, _id: -1 }).skip(pagination.skip).limit(pagination.pageSize).lean();
 
   const ids = clients.map((c) => c._id);
   const counts = await Project.aggregate([
@@ -51,7 +55,7 @@ export default async function ClientsPage({ searchParams }) {
         <div className="flex-1">
           <h1 className="font-heading text-2xl font-normal text-white">Clients</h1>
           <p className="mt-1 text-sm text-white/50">
-            {q ? `${clients.length} results for "${q}"` : `${clients.length} clients total`}
+            {q ? `${total} results for "${q}"` : `${total} clients total`}
           </p>
         </div>
         <SearchInput placeholder="Search clients…" className="w-52" />
@@ -116,7 +120,7 @@ export default async function ClientsPage({ searchParams }) {
                         )}
                       </td>
                       <td className="px-5 py-3.5 text-right">
-                        <ClientActions id={String(c._id)} />
+                        <ClientActions id={String(c._id)} fallbackHref={clients.length === 1 && pagination.page > 1 ? adminPaginationHref("/admin/clients", sp, pagination.page - 1) : ""} />
                       </td>
                     </tr>
                   );
@@ -126,6 +130,7 @@ export default async function ClientsPage({ searchParams }) {
           </div>
         </div>
       )}
+      <AdminPagination pathname="/admin/clients" searchParams={sp} {...pagination} total={total} />
     </div>
   );
 }

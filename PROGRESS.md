@@ -56,7 +56,7 @@ B11a follow-up: replaced unsupported `bg-primary` utility with the existing `bg-
 
 ## Known leftovers for the client handoff
 minimatch moderate advisory (dev/lint only; npm audit --omit=dev = 0);
-inquiries export unbounded (B17); bulk image update and client delete are not transactional;
+public `/api/products` and its client-side category/search/load-more flow remain unbounded; cap/pagination needs a coordinated follow-up so no matching catalog items disappear (B17b follow-up); bulk image update and client delete are not transactional;
 service-config productId has no format check; CSP is Report-Only; client-IP source for rate limit unverified on Vercel (check proxy/CDN);
 Codex tests use mocks, no live DB/SMTP/Cloudinary run yet; manual browser QA not yet done.
 
@@ -91,3 +91,6 @@ B0–B15, B16a (applications CSV export) and B16b (admin user list/deactivate) a
 
 ## B17a Inquiry export and index handoff
 Inquiry export now caps results at 5,000, reports HTTP 413 with a clear message, reuses `escapeCsvCell`, includes UTF-8 BOM and `Cache-Control: no-store`; the existing CSV column names/order and URL remain unchanged. Its UI fetches and displays the server error. Added non-unique Inquiry indexes `{ createdAt: -1 }` and `{ status: 1, createdAt: -1 }` for unfiltered export/list and status-filtered list ordering; added AuditLog `{ createdAt: -1, _id: -1 }` for deterministic newest-first pagination. `src/app/lib/db.js` has no `autoIndex`/`autoCreate` override; installed Mongoose defaults both to true, so application DB connection/model setup may automatically create schema indexes/collections. No config was changed and no DB was connected by this batch. Before production rollout, DBA should inspect `db.inquiries.getIndexes()` and `db.auditlogs.getIndexes()` for equivalent indexes, then create if absent: `db.inquiries.createIndex({ createdAt: -1 }, { name: "inquiries_createdAt_desc" })`; `db.inquiries.createIndex({ status: 1, createdAt: -1 }, { name: "inquiries_status_createdAt_desc" })`; `db.auditlogs.createIndex({ createdAt: -1, _id: -1 }, { name: "auditlogs_createdAt_id_desc" })`. Commands were not run; no unique index was added. Product/service pagination remains for the next batch.
+
+## B17b Admin list pagination
+Admin products, services and clients now use 20-row server-side pagination after their existing database filters/search; search terms remain regex-escaped, totals cover all matching records, and sorting has `_id` tie-breakers. Pagination links preserve active filters; search changes reset to page 1; invalid/out-of-range pages resolve safely, and deleting the only row on a later page navigates to the previous page. Product bulk-cover selection retains its existing choices through a narrow ID/title/cover projection. `/api/products` and `Categories.jsx` are unchanged; their complete client-side filter/load-more behavior remains unbounded and needs coordinated future paging to avoid hiding eligible items. Verification: `npm run lint` passed; `npm test` passed (139/139); `npm run build` passed. No new dependency, migration, database connection, public API behavior change, or git staging/commit/push.

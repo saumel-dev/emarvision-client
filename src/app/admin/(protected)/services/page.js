@@ -5,13 +5,19 @@ import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
+import AdminPagination from "@/Components/admin/AdminPagination";
+import { resolveAdminPage } from "@/app/lib/adminPagination";
 
 export const dynamic = "force-dynamic";
 
-export default async function ServicesPage() {
+export default async function ServicesPage({ searchParams }) {
   await requireAdminPage();
+  const sp = await searchParams;
   await connectDB();
-  const services = await Product.find({ itemType: "service" }).sort({ productId: 1 }).lean();
+  const filter = { itemType: "service" };
+  const total = await Product.countDocuments(filter);
+  const pagination = resolveAdminPage(sp?.page, total);
+  const services = await Product.find(filter).sort({ productId: 1, _id: 1 }).skip(pagination.skip).limit(pagination.pageSize).lean();
   const configs = await ServiceConfig.find({ productId: { $in: services.map((service) => service.productId) } }).select("productId description.status pricing").lean();
   const configByProduct = Object.fromEntries(configs.map((config) => [config.productId, config]));
 
@@ -22,7 +28,7 @@ export default async function ServicesPage() {
           <h1 className="font-heading text-2xl font-normal text-white">Services</h1>
           <p className="mt-1 text-sm text-white/50">Manage service content, workflow and payment settings.</p>
         </div>
-        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/60">{services.length} services</span>
+        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/60">{total} services</span>
       </div>
 
       {services.length === 0 ? (
@@ -51,7 +57,7 @@ export default async function ServicesPage() {
                   const price = getServiceCatalogPrice(config?.pricing, service.price);
                   return (
                     <tr key={String(service._id)} className="hover:bg-white/[0.02]">
-                      <td className="px-5 py-4 font-mono text-xs text-white/40">{index + 1}</td>
+                      <td className="px-5 py-4 font-mono text-xs text-white/40">{pagination.skip + index + 1}</td>
                       <td className="px-5 py-4">
                         <p className="text-white">{service.titleEn}</p>
                         <p className="mt-1 text-xs text-white/40">Website price: {price.toLocaleString("en-US", { maximumFractionDigits: 2 })} {config?.pricing?.currency || "SAR"}</p>
@@ -75,6 +81,7 @@ export default async function ServicesPage() {
           </div>
         </div>
       )}
+      <AdminPagination pathname="/admin/services" searchParams={sp} {...pagination} total={total} />
     </div>
   );
 }

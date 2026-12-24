@@ -12,6 +12,8 @@ import BulkCoverUpload from "./BulkCoverUpload";
 import SearchInput from "@/Components/admin/SearchInput";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
+import AdminPagination from "@/Components/admin/AdminPagination";
+import { adminPaginationHref, resolveAdminPage } from "@/app/lib/adminPagination";
 
 const catLabelMap = Object.fromEntries(
   categories.map((c) => [c.slug, enMessages.Services.items[c.key].title])
@@ -43,7 +45,12 @@ export default async function ProductsPage({ searchParams }) {
       ]}
     : {}) };
 
-  const products = await Product.find(filter).sort({ productId: 1 }).lean();
+  const total = await Product.countDocuments(filter);
+  const pagination = resolveAdminPage(sp?.page, total);
+  const [products, bulkProducts] = await Promise.all([
+    Product.find(filter).sort({ productId: 1, _id: 1 }).skip(pagination.skip).limit(pagination.pageSize).lean(),
+    Product.find(filter).select("productId titleEn coverImage").sort({ productId: 1, _id: 1 }).lean(),
+  ]);
   const configs = itemType === "service"
     ? await ServiceConfig.find({ productId: { $in: products.map((product) => product.productId) } }).select("productId pricing").lean()
     : [];
@@ -56,7 +63,7 @@ export default async function ProductsPage({ searchParams }) {
         <div className="flex-1">
             <h1 className="font-heading text-2xl font-normal text-white">{itemType === "service" ? "Services" : "Products"}</h1>
           <p className="mt-1 text-sm text-white/50">
-            {q ? `${products.length} results for "${q}"` : `${products.length} ${itemType}s in catalog`}
+            {q ? `${total} results for "${q}"` : `${total} ${itemType}s in catalog`}
           </p>
         </div>
         <SearchInput placeholder="Search products…" className="w-56" />
@@ -73,7 +80,7 @@ export default async function ProductsPage({ searchParams }) {
         {ITEM_TYPES.map((tab) => (
           <Link
             key={tab.value}
-            href={`/admin/products?type=${tab.value}`}
+            href={adminPaginationHref("/admin/products", { ...(q ? { q } : {}), type: tab.value }, 1)}
             aria-current={itemType === tab.value ? "page" : undefined}
             className={`rounded-full px-4 py-2 text-sm ${itemType === tab.value ? "bg-brand text-white" : "bg-white/5 text-white/60"}`}
           >
@@ -83,7 +90,7 @@ export default async function ProductsPage({ searchParams }) {
       </nav>
 
       <BulkCoverUpload
-        products={products.map(({ productId, titleEn, coverImage }) => ({
+        products={bulkProducts.map(({ productId, titleEn, coverImage }) => ({
           productId,
           titleEn,
           coverImage,
@@ -123,7 +130,7 @@ export default async function ProductsPage({ searchParams }) {
                   const price = p.itemType === "service" ? getServiceCatalogPrice(config?.pricing, p.price) : p.price;
                   return (
                   <tr key={String(p._id)} className="group hover:bg-white/[0.02]">
-                    <td className="px-5 py-3.5 font-mono text-xs text-white/40">{index + 1}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-white/40">{pagination.skip + index + 1}</td>
                     <td className="px-5 py-3.5">
                       <p className="line-clamp-1 text-white">{p.titleEn}</p>
                     </td>
@@ -151,7 +158,7 @@ export default async function ProductsPage({ searchParams }) {
                       />
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <ProductActions id={String(p._id)} />
+                      <ProductActions id={String(p._id)} fallbackHref={products.length === 1 && pagination.page > 1 ? adminPaginationHref("/admin/products", sp, pagination.page - 1) : ""} />
                     </td>
                   </tr>
                   );
@@ -161,6 +168,7 @@ export default async function ProductsPage({ searchParams }) {
           </div>
         </div>
       )}
+      <AdminPagination pathname="/admin/products" searchParams={sp} {...pagination} total={total} />
     </div>
   );
 }
