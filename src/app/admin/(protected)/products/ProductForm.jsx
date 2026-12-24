@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminUiError, adminUiException, storeAdminFlash } from "@/app/lib/adminUiErrors";
 import Image from "next/image";
+import { canTransformCloudinaryImage, cloudinaryImageLoader } from "@/app/lib/cloudinaryImageLoader";
 
 const categoryOptions = [
   { value: "apps", label: "Web, Mobile & Desktop Apps" },
@@ -190,10 +191,11 @@ export default function ProductForm({ initial = {}, mode = "create", productId: 
             <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-white/10">
               <Image
                 src={form.coverImage}
+                loader={canTransformCloudinaryImage(form.coverImage) ? cloudinaryImageLoader : undefined}
                 alt="Cover"
                 fill
                 className="object-cover"
-                unoptimized
+                unoptimized={!canTransformCloudinaryImage(form.coverImage)}
               />
             </div>
           ) : (

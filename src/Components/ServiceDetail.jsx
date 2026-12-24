@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { canTransformCloudinaryImage, cloudinaryImageLoader } from "@/app/lib/cloudinaryImageLoader";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -29,7 +30,7 @@ export default function ServiceDetail({ productId }) {
     <article className="mx-auto max-w-5xl">
       <h1 className="font-heading text-3xl lg:text-5xl">{name}</h1>
       {short && <p className="mt-4 text-lg text-white/70">{short}</p>}
-      {description?.gallery?.length > 0 && <div className="mt-8 grid gap-4 sm:grid-cols-2">{description.gallery.map((image) => <div key={image.url} className="relative aspect-video overflow-hidden rounded-2xl"><Image src={image.url} alt={text(image.alt) || name} fill unoptimized className="object-cover" /></div>)}</div>}
+      {description?.gallery?.length > 0 && <div className="mt-8 grid gap-4 sm:grid-cols-2">{description.gallery.map((image) => { const transform = canTransformCloudinaryImage(image.url); return <div key={image.url} className="relative aspect-video overflow-hidden rounded-2xl"><Image src={image.url} alt={text(image.alt) || name} fill loader={transform ? cloudinaryImageLoader : undefined} unoptimized={!transform} sizes="(min-width: 1024px) 40rem, (min-width: 640px) 50vw, 100vw" className="object-cover" /></div>; })}</div>}
       {long && <section className="mt-10"><h2 className="text-2xl">{t("description")}</h2><p className="mt-3 whitespace-pre-line text-white/70">{long}</p></section>}
       {description?.faqs?.length > 0 && <section className="mt-10"><h2 className="text-2xl">{t("faqs")}</h2><div className="mt-4 space-y-3">{description.faqs.map((faq, index) => <details key={index} className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer">{text(faq.question)}</summary><p className="mt-3 text-white/70">{text(faq.answer)}</p></details>)}</div></section>}
       {documents.length > 0 && <section className="mt-10"><h2 className="text-2xl">{t("documents")}</h2><ul className="mt-4 list-inside list-disc space-y-3 text-white/70">{documents.map((doc, index) => <li key={index}><strong>{text(doc.name)}</strong>{doc.required ? ` · ${t("required")}` : ` · ${t("optional")}`}<p>{text(doc.description)} ({doc.allowedTypes.join(", ")}, max ${doc.maxFileSizeMb} MB)</p></li>)}</ul></section>}

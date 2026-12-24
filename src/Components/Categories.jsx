@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { canTransformCloudinaryImage, cloudinaryImageLoader } from "@/app/lib/cloudinaryImageLoader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
@@ -45,11 +46,12 @@ function ProductCover({ src, index }) {
       )}
       <Image
         src={src}
+        loader={canTransformCloudinaryImage(src) ? cloudinaryImageLoader : undefined}
         alt=""
         fill
         sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
         className={`object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
-        unoptimized={src !== FALLBACK_COVER}
+        unoptimized={src !== FALLBACK_COVER && !canTransformCloudinaryImage(src)}
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
       />
