@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
+import { writeFileSync } from "node:fs";
 import mongoose from "mongoose";
 import { connectDB } from "../../src/app/lib/db.js";
 import { createAdminUserManagement } from "../../src/app/lib/adminUserManagement.js";
@@ -7,7 +8,19 @@ import Policy from "../../src/app/lib/models/Policy.js";
 import seedPolicies from "../../src/data/policy-seed.json" with { type: "json" };
 import { ensurePolicies } from "../../src/app/lib/policies.js";
 
+function markIntegrationStage(stage) {
+  const marker = process.env.INTEGRATION_STAGE_FILE;
+  if (marker) {
+    try { writeFileSync(marker, stage, "utf8"); } catch {}
+  }
+}
+
+markIntegrationStage("connect");
 const dbPromise = connectDB();
+await dbPromise;
+markIntegrationStage("auth");
+await mongoose.connection.db.admin().ping();
+markIntegrationStage("test");
 after(async () => {
   await dbPromise;
   await mongoose.disconnect();
