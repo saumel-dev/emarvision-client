@@ -122,6 +122,10 @@ test("application GET/PATCH validate IDs and body, enforce configured stages/pay
   assert.equal((await getApplication(req(null), ctx())).status, 404);
   assert.equal((await patchApplication(req(null, true), ctx())).status, 400);
   globalThis.__adminApplicationMock.byId[id] = appRecord();
+  globalThis.__adminApplicationMock.byId[id].payment.mpgsSuccessIndicator = "must-stay-server-only";
+  const applicationResponse = await getApplication(req(null), ctx());
+  assert.equal(applicationResponse.status, 200);
+  assert.equal(Object.hasOwn((await body(applicationResponse)).application.payment, "mpgsSuccessIndicator"), false);
   assert.equal((await patchApplication(req({ stage: "missing" }), ctx())).status, 400);
   assert.equal((await patchApplication(req({ paymentStatus: "failed" }), ctx())).status, 400);
   globalThis.__adminProductMock.authResult = { session: { user: { email: "admin@example.test" } } };
@@ -144,6 +148,38 @@ test("application payment cancellation uses the centralized transition rules", a
   const paidAfterCancel = await patchApplication(req({ paymentStatus: "paid" }), ctx());
   assert.equal(paidAfterCancel.status, 409);
   assert.equal(application.payment.status, "cancelled");
+});
+
+test("only confirmed bank-transfer paid payments can be reset to pending and the change is audited", async () => {
+  reset();
+  globalThis.__adminProductMock.authResult = { session: { user: { id: "admin" } } };
+  const application = appRecord();
+  application.payment.status = "paid";
+  application.payment.verifiedBy = "admin@example.test";
+  application.payment.verifiedAt = new Date();
+  globalThis.__adminApplicationMock.byId[id] = application;
+  const unconfirmed = await patchApplication(req({ paymentStatus: "pending" }), ctx());
+  assert.equal(unconfirmed.status, 409);
+  assert.equal(application.payment.status, "paid");
+  const resetResponse = await patchApplication(req({ paymentStatus: "pending", confirmPaymentReset: true }), ctx());
+  assert.equal(resetResponse.status, 200);
+  assert.equal(application.payment.status, "pending");
+  assert.equal(application.payment.verifiedBy, "");
+  assert.equal(application.payment.verifiedAt, null);
+  await flushAfterQueue();
+  assert.deepEqual(globalThis.__adminAuditLogMock.entries.map(({ before, after }) => ({ before, after })), [{ before: "paid", after: "pending" }]);
+});
+
+test("online card payment status cannot be edited by admin", async () => {
+  reset();
+  globalThis.__adminProductMock.authResult = { session: { user: { id: "admin" } } };
+  const application = appRecord();
+  application.payment.method = "onlineCard";
+  globalThis.__adminApplicationMock.byId[id] = application;
+  assert.equal((await patchApplication(req({ paymentStatus: "paid" }), ctx())).status, 409);
+  application.payment.status = "paid";
+  assert.equal((await patchApplication(req({ paymentStatus: "pending", confirmPaymentReset: true }), ctx())).status, 409);
+  assert.equal(globalThis.__afterQueue.length, 0);
 });
 
 test("application document route keeps signed URL response while validating ID and missing assets", async () => {

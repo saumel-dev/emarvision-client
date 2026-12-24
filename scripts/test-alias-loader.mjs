@@ -12,7 +12,7 @@ export async function resolve(specifier, context, nextResolve) {
       return { url: target.href, shortCircuit: true };
     }
   }
-  if (context.parentURL?.includes("/src/app/api/auth/") || context.parentURL?.includes("/src/app/api/admin/setup/") || context.parentURL?.includes("/src/app/api/admin/reset-admin/") || context.parentURL?.endsWith("/src/app/api/applications/route.js") || context.parentURL?.endsWith("/src/app/api/applications/quote/route.js")) {
+  if (context.parentURL?.includes("/src/app/api/auth/") || context.parentURL?.includes("/src/app/api/admin/setup/") || context.parentURL?.includes("/src/app/api/admin/reset-admin/") || context.parentURL?.endsWith("/src/app/api/applications/route.js") || context.parentURL?.endsWith("/src/app/api/applications/quote/route.js") || context.parentURL?.endsWith("/src/app/api/applications/checkout/route.js")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",
       "@/app/lib/auth": "./test/mocks/security-auth.js",

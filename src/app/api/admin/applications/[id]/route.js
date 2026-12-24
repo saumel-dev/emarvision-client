@@ -17,6 +17,7 @@ export async function GET(_request, { params }) {
   await connectDB();
   const application = await Application.findById(id).lean();
   if (!application) return NextResponse.json({ error: "Application not found." }, { status: 404 });
+  if (application.payment) delete application.payment.mpgsSuccessIndicator;
   const config = await ServiceConfig.findOne({ productId: application.productId }).select("tracking.stages payment.bankDetails").lean();
   return NextResponse.json({ application, stages: (config?.tracking?.stages || []).map(({ key, name }) => ({ key, name: name?.en || key })) });
   } catch {
@@ -59,9 +60,15 @@ export async function PATCH(request, { params }) {
   if (allowed.paymentStatus !== undefined) {
     const status = allowed.paymentStatus;
     if (application.payment.method === "none" || application.payment.status === "quote_requested") return NextResponse.json({ error: "This application has no payment to verify." }, { status: 409 });
+    if (application.payment.method !== "bankTransfer") return NextResponse.json({ error: "Only bank-transfer payments can be changed manually." }, { status: 409 });
+    if (application.payment.status === "paid" && status === "pending" && body.confirmPaymentReset !== true) return NextResponse.json({ error: "Confirm resetting this bank-transfer payment to pending." }, { status: 409 });
     if (!canTransitionPaymentStatus(application.payment.status, status)) return NextResponse.json({ error: "This payment status transition is not allowed." }, { status: 409 });
     if (application.payment.status === status) return NextResponse.json({ success: true, application });
     application.payment.status = status;
+    if (status === "pending") {
+      application.payment.verifiedBy = "";
+      application.payment.verifiedAt = null;
+    }
     if (status === "paid" || status === "rejected") {
       application.payment.verifiedBy = actor;
       application.payment.verifiedAt = new Date();

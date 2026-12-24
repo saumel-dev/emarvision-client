@@ -6,6 +6,7 @@ test("payment status transitions are centralized and include cancellation", () =
   assert.deepEqual(PAYMENT_STATUSES, ["pending", "paid", "failed", "refunded", "rejected", "cancelled", "quote_requested"]);
   for (const next of ["paid", "failed", "rejected", "cancelled"]) assert.equal(canTransitionPaymentStatus("pending", next), true);
   assert.equal(canTransitionPaymentStatus("paid", "refunded"), true);
+  assert.equal(canTransitionPaymentStatus("paid", "pending"), true);
   assert.equal(canTransitionPaymentStatus("paid", "cancelled"), false);
   assert.equal(canTransitionPaymentStatus("cancelled", "paid"), false);
   assert.equal(canTransitionPaymentStatus("refunded", "paid"), false);
