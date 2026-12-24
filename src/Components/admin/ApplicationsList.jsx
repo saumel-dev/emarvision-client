@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { adminUiException } from "@/app/lib/adminUiErrors";
+import { PAYMENT_STATUSES } from "@/app/lib/paymentState";
 
 export default function ApplicationsList() {
   const [data, setData] = useState({ applications: [], services: [], stages: [], total: 0, pages: 1, page: 1 });
@@ -73,7 +74,7 @@ export default function ApplicationsList() {
         <input value={filters.q} onChange={(event) => set("q", event.target.value)} maxLength={100} placeholder="Tracking code, name, phone, email" className="h-10 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/35" />
         <select value={filters.service} onChange={(event) => set("service", event.target.value)} className="h-10 rounded-xl border border-white/10 bg-[#1D1929] px-3 text-sm text-white"><option value="">All services</option>{data.services.map((service) => <option key={service.productId} value={service.productId}>{service.titleEn}</option>)}</select>
         <select value={filters.stage} onChange={(event) => set("stage", event.target.value)} className="h-10 rounded-xl border border-white/10 bg-[#1D1929] px-3 text-sm text-white"><option value="">All stages</option>{data.stages.map((stage) => <option key={stage.key} value={stage.key}>{stage.name}</option>)}</select>
-        <select value={filters.payment} onChange={(event) => set("payment", event.target.value)} className="h-10 rounded-xl border border-white/10 bg-[#1D1929] px-3 text-sm text-white"><option value="">All payment statuses</option>{["pending", "paid", "failed", "rejected", "refunded", "quote_requested"].map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select>
+        <select value={filters.payment} onChange={(event) => set("payment", event.target.value)} className="h-10 rounded-xl border border-white/10 bg-[#1D1929] px-3 text-sm text-white"><option value="">All payment statuses</option>{PAYMENT_STATUSES.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select>
         <button type="button" onClick={() => setFilters({ q: "", service: "", stage: "", payment: "", page: 1 })} className="rounded-xl border border-white/10 px-3 text-sm text-white/70 hover:bg-white/5">Clear filters</button>
       </div>
       {error && <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-500/10 p-3 text-sm text-red-300"><span>{error}</span><button type="button" onClick={() => setReloadToken((token) => token + 1)} className="rounded-lg border border-red-400/30 px-3 py-1.5 hover:bg-red-500/10">আবার চেষ্টা</button></div>}

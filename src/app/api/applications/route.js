@@ -12,6 +12,7 @@ import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { sendApplicationEmails } from "@/app/lib/applicationEmail";
+import { getCustomerPaymentMethods, isPaymentRequired } from "@/app/lib/paymentState";
 
 const NextResponse = { json: (body, init) => noStoreJson(FrameworkResponse, body, init) };
 
@@ -105,11 +106,12 @@ export async function POST(request) {
     if (!product || !config || config.description?.status !== "active" || (!config.applicationForm?.enabled && !config.documents?.enabled)) return NextResponse.json({ error: "This service is not accepting applications." }, { status: 404 });
     const price = calculateApplicationPrice(config, String(body.packageId || ""));
     const method = price.quoteRequested ? "none" : String(body.paymentMethod || "");
-    // Online card is deliberately unavailable until the hosted-checkout adapter is configured.
-    const methods = config.payment?.enabled ? { ...config.payment.methods, onlineCard: false } : {};
+    const paymentMethods = price.quoteRequested ? [] : getCustomerPaymentMethods(config.payment);
+    const paymentRequired = isPaymentRequired(price);
+    if (!price.quoteRequested && body.paymentMethod === "deferred") return NextResponse.json({ error: "Choose an available payment method." }, { status: 400 });
     const selectedMethod = price.quoteRequested ? "none" : config.payment?.enabled ? method : "none";
-    if (!price.quoteRequested && price.deposit > 0 && !["bankTransfer", "deferred"].some((value) => methods[value])) return NextResponse.json({ error: "Payment is required, but no customer payment method is available." }, { status: 400 });
-    if (price.quoteRequested ? method !== "none" : config.payment?.enabled && (!['bankTransfer', 'deferred'].includes(method) || !methods[method])) return NextResponse.json({ error: "Choose an available payment method." }, { status: 400 });
+    if (paymentRequired && paymentMethods.length === 0) return NextResponse.json({ error: "Payment is required, but no customer payment method is available." }, { status: 400 });
+    if (price.quoteRequested ? method !== "none" : paymentRequired && !paymentMethods.includes(method)) return NextResponse.json({ error: "Choose an available payment method." }, { status: 400 });
     const fields = config.applicationForm?.enabled ? config.applicationForm.fields : [];
     if (!Array.isArray(body.answers) || body.answers.length !== fields.length) return NextResponse.json({ error: "Application answers are incomplete." }, { status: 400 });
     const ownerToken = (await cookies()).get("emv_upload_owner")?.value;

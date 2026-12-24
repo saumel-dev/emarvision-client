@@ -5,6 +5,7 @@ import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { calculateApplicationPrice } from "@/app/lib/applicationPricing";
 import { getQuoteCalculationError } from "@/app/lib/quoteErrors";
+import { getCustomerPaymentMethods, isPaymentRequired } from "@/app/lib/paymentState";
 
 const NextResponse = { json: (body, init) => noStoreJson(FrameworkResponse, body, init) };
 
@@ -17,8 +18,8 @@ export async function POST(request) {
   if (!product || !config || config.description?.status !== "active") return NextResponse.json({ error: "Service not found." }, { status: 404 });
   try {
     const amount = calculateApplicationPrice(config, String(body.packageId || ""));
-    const paymentMethods = amount.quoteRequested ? [] : [ ...(config.payment?.enabled && config.payment.methods?.bankTransfer ? ["bankTransfer"] : []), ...(config.payment?.enabled && config.payment.methods?.deferred ? ["deferred"] : []) ];
-    const paymentUnavailable = !amount.quoteRequested && amount.deposit > 0 && paymentMethods.length === 0;
+    const paymentMethods = amount.quoteRequested ? [] : getCustomerPaymentMethods(config.payment);
+    const paymentUnavailable = isPaymentRequired(amount) && paymentMethods.length === 0;
     const bankDetails = body.paymentMethod === "bankTransfer" && paymentMethods.includes("bankTransfer") ? { bankName: config.payment.bankDetails?.bankName || "", accountName: config.payment.bankDetails?.accountName || "", accountNumber: config.payment.bankDetails?.accountNumber || "", iban: config.payment.bankDetails?.iban || "", instructions: config.payment.bankDetails?.instructions || {} } : undefined;
     return NextResponse.json({ amount, paymentMethods, paymentUnavailable, bankDetails });
   } catch (error) {

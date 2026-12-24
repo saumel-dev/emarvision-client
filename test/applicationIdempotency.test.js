@@ -65,6 +65,16 @@ test("same key and information returns the original successful response without 
   assert.equal(globalThis.__securityEmailCalls, 1);
 });
 
+test("new paid applications reject pay-later even if a legacy service config enables it", async () => {
+  reset();
+  globalThis.__securityConfig.payment.methods.deferred = true;
+  const response = await createApplication(request(body({ paymentMethod: "deferred" })));
+  assert.equal(response.status, 400);
+  assert.match((await json(response)).error, /available payment method/i);
+  assert.equal(globalThis.__securityApplications.length, 0);
+  assert.equal(globalThis.__securityEmailCalls, 0);
+});
+
 test("concurrent same-key requests create one application and return the same tracking code", async () => {
   reset();
   const responses = await Promise.all([createApplication(request(body())), createApplication(request(body()))]);

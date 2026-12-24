@@ -133,6 +133,19 @@ test("application GET/PATCH validate IDs and body, enforce configured stages/pay
   assert.equal("injected" in saved, false);
 });
 
+test("application payment cancellation uses the centralized transition rules", async () => {
+  reset();
+  globalThis.__adminProductMock.authResult = { session: { user: { email: "admin@example.test" } } };
+  const application = appRecord();
+  globalThis.__adminApplicationMock.byId[id] = application;
+  const cancelled = await patchApplication(req({ paymentStatus: "cancelled" }), ctx());
+  assert.equal(cancelled.status, 200);
+  assert.equal((await body(cancelled)).application.payment.status, "cancelled");
+  const paidAfterCancel = await patchApplication(req({ paymentStatus: "paid" }), ctx());
+  assert.equal(paidAfterCancel.status, 409);
+  assert.equal(application.payment.status, "cancelled");
+});
+
 test("application document route keeps signed URL response while validating ID and missing assets", async () => {
   reset();
   assert.equal((await getDocument(req(null), ctx("bad"))).status, 400);

@@ -7,6 +7,7 @@ import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { after } from "next/server";
 import { sendStageEmail } from "@/app/lib/applicationEmail";
 import { scheduleAuditLog } from "@/app/lib/auditLog";
+import { canTransitionPaymentStatus, MANUAL_PAYMENT_STATUSES } from "@/app/lib/paymentState";
 
 export async function GET(_request, { params }) {
   const { error } = await requireAdmin(); if (error) return error;
@@ -35,7 +36,7 @@ export async function PATCH(request, { params }) {
   for (const [field, max] of [["customerNote", 1000], ["internalNote", 3000]]) {
     if (allowed[field] !== undefined && (typeof allowed[field] !== "string" || allowed[field].length > max)) return NextResponse.json({ error: "Application notes are invalid." }, { status: 400 });
   }
-  if (allowed.paymentStatus !== undefined && (typeof allowed.paymentStatus !== "string" || !["paid", "rejected"].includes(allowed.paymentStatus))) return NextResponse.json({ error: "Payment can only be marked paid or rejected here." }, { status: 400 });
+  if (allowed.paymentStatus !== undefined && (typeof allowed.paymentStatus !== "string" || !MANUAL_PAYMENT_STATUSES.includes(allowed.paymentStatus))) return NextResponse.json({ error: "Choose a valid payment status." }, { status: 400 });
   try {
   await connectDB();
   const application = await Application.findById(id);
@@ -58,11 +59,13 @@ export async function PATCH(request, { params }) {
   if (allowed.paymentStatus !== undefined) {
     const status = allowed.paymentStatus;
     if (application.payment.method === "none" || application.payment.status === "quote_requested") return NextResponse.json({ error: "This application has no payment to verify." }, { status: 409 });
-    if (application.payment.status === "paid" && status !== "paid") return NextResponse.json({ error: "A paid application cannot be marked again." }, { status: 409 });
-    if (status === "paid" && application.payment.status === "paid") return NextResponse.json({ success: true, application });
+    if (!canTransitionPaymentStatus(application.payment.status, status)) return NextResponse.json({ error: "This payment status transition is not allowed." }, { status: 409 });
+    if (application.payment.status === status) return NextResponse.json({ success: true, application });
     application.payment.status = status;
-    application.payment.verifiedBy = actor;
-    application.payment.verifiedAt = new Date();
+    if (status === "paid" || status === "rejected") {
+      application.payment.verifiedBy = actor;
+      application.payment.verifiedAt = new Date();
+    }
   }
   await application.save();
   if (previousStage !== application.stage) scheduleAuditLog({ actorId: String(session.user.id), action: "application_stage_changed", resourceType: "application", recordId: String(application._id), before: previousStage, after: application.stage });
