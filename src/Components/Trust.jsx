@@ -2,20 +2,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import * as motion from "motion/react-client";
 
-// Card ids. They are also the icon file names:
-// public/assets/payment/01.svg ... 04.svg
+// Card ids map to the existing trust illustration assets.
 const items = ["01", "02", "03", "04"];
-
-// Payment logos, in the same order as the design.
-// Brand names are not translated, so they are used directly as alt text.
-const logos = [
-  { file: "tabby", name: "Tabby" },
-  { file: "visa", name: "Visa" },
-  { file: "mastercard", name: "Mastercard" },
-  { file: "stripe", name: "Stripe" },
-  { file: "apple-pay", name: "Apple Pay" },
-  { file: "mada", name: "mada" },
-];
 
 export default function Trust() {
   const t = useTranslations("Trust");
@@ -75,27 +63,6 @@ export default function Trust() {
           ))}
         </ul>
 
-        {/* Secure checkout + payment logos */}
-        <div className="mt-12 flex flex-col items-center lg:mt-16">
-          <p className=" text-base leading-4 tracking-[0.2em] text-white/70 uppercase">
-            {t("secureCheckout")}
-          </p>
-
-          {/* max-w makes the logos wrap into 2 rows of 3 on phones */}
-          <ul className="mt-6 flex max-w-[260px] flex-wrap items-center justify-center gap-2 lg:max-w-none">
-            {logos.map((logo) => (
-              <li key={logo.file}>
-                <Image
-                  src={`/assets/payment/${logo.file}.svg`}
-                  alt={logo.name}
-                  width={72}
-                  height={30}
-                  className="h-[30px] w-auto"
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );

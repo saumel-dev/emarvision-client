@@ -3,8 +3,7 @@ import CountUp from "./CountUp";
 
 // Each stat reads its text from messages: "<key>Value" and "<key>Label"
 const stats = [
-  { key: "products", icon: "/assets/layer.svg" },
-  { key: "areas", icon: "/assets/work.svg" },
+  { key: "products", icon: "/assets/work.svg" },
   { key: "languages", icon: "/assets/ai-translate.svg" },
   { key: "support", icon: "/assets/customer-service.svg" },
 ];
@@ -35,7 +34,7 @@ export default function Stats() {
 
   return (
     <section className="bg-[#090710] px-5 py-12 lg:py-16">
-      <ul className="mx-auto grid max-w-[1120px] grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <ul className="mx-auto grid max-w-[1120px] grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
         {stats.map((item, i) => (
           <li
             key={item.key}

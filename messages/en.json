@@ -1,13 +1,13 @@
 {
     "SEO": {
         "homeTitle": "Digital Services and IT Solutions for Business | Emarvision",
-        "homeDescription": "Explore digital products and IT services for web, fintech, hosting, and cybersecurity. Browse service details and request a consultation.",
+        "homeDescription": "Explore IT services for web, fintech, hosting, and cybersecurity. Review service details and request a consultation.",
         "imageAlt": "Emarvision digital services and IT solutions"
     },
     "Hero": {
         "badge": "ZATCA Phase 2 ready · Built for MENA",
         "title": "Every \u003chighlight\u003edigital service\u003c/highlight\u003e your business needs, in one place.",
-        "description": "88 ready-to-deploy products and expert IT services, from websites and fintech to cybersecurity and hosting. Priced in SAR, delivered digitally, supported 24/7.",
+        "description": "Explore IT services for websites, fintech, cybersecurity, hosting, and more. Tell us what your business needs.",
         "exploreCta": "Explore solutions",
         "requestCta": "Request consultation"
     },
@@ -27,8 +27,8 @@
         "switchToDark": "Switch to dark mode"
     },
     "Stats": {
-        "productsValue": "88",
-        "productsLabel": "Digital products \u0026 services",
+        "productsValue": "06",
+        "productsLabel": "Core service areas",
         "areasValue": "06",
         "areasLabel": "Core service areas",
         "languagesValue": "05",
@@ -103,7 +103,7 @@
     "Solutions": {
         "heading": "Enterprise-grade. Built for Saudi Arabia and beyond.",
         "description": "Every engagement comes with the compliance, security and support standards that regulated businesses in the region expect.",
-        "priceNote": "",
+        "priceNote": "Final price is according to the quote.",
         "fromPrice": "From",
         "contactPrice": "Contact for price",
         "cta": "Ask About This Solution",
@@ -154,26 +154,25 @@
         "steps": {
             "choose": {
                 "title": "Choose a solution",
-                "description": "Browse 88 products and services across six core areas, or describe what you need built."
+                "description": "Explore our service areas or describe what you need built."
             },
             "talk": {
                 "title": "Talk to an expert",
                 "description": "Get a free consultation and a fixed quote in SAR, scoped to your business."
             },
             "pay": {
-                "title": "Pay securely",
-                "description": "Check out with mada, Apple Pay, Visa or Mastercard, or split the cost with Tabby."
+                "title": "Payment options",
+                "description": "Available payment options will be shown when you apply."
             },
             "delivery": {
-                "title": "Get instant delivery",
-                "description": "License keys, downloads and a ZATCA-compliant invoice arrive in your inbox."
+                "title": "Submit your application",
+                "description": "Send your application so we can review your request."
             }
         }
     },
     "Trust": {
         "heading": "Enterprise-grade. Built for Saudi Arabia and beyond.",
         "description": "Every engagement comes with the compliance, security and support standards that regulated businesses in the region expect.",
-        "secureCheckout": "Secure checkout",
         "items": {
             "01": {
                 "title": "24/7 dedicated enterprise IT support",
@@ -195,43 +194,43 @@
     },
     "Faq": {
         "heading": "Frequently asked questions and answers",
-        "description": "All you need to know about licensing, delivery, and payment options for our digital products and services.",
+        "description": "Answers to common questions about our services and application process.",
         "card": {
             "title": "Still have questions?",
             "description": "Talk to our team on WhatsApp or by email and we’ll help you pick the right solution.",
             "button": "Chat on WhatsApp"
         },
         "items": {
+            "payment": {
+                "question": "Which payment options are available?",
+                "answer": "Available payment options will be shown when you apply."
+            },
             "sourceCode": {
-                "question": "Do I receive the full source code?",
-                "answer": "Yes, for products sold with source code. You receive the files, your license key and setup notes by email right after payment."
+                "question": "What information should I provide?",
+                "answer": "Requirements vary by service. Contact our team to discuss your request."
             },
             "delivery": {
-                "question": "How are licenses and downloads delivered?",
-                "answer": "Everything is sent to your inbox right after payment: your license keys, download links and a ZATCA-compliant invoice. If anything doesn’t arrive, our team will resend it."
-            },
-            "payment": {
-                "question": "Which payment methods do you accept?",
-                "answer": "You can pay with mada, Apple Pay, Visa or Mastercard, or split the cost with Tabby. All payments are processed through a secure checkout."
+                "question": "How does the application process work?",
+                "answer": "Submit an application so our team can review your request."
             },
             "customize": {
-                "question": "Can you customize a product for my business?",
-                "answer": "Yes. Tell us about your business goals and technical requirements, and our team will review them and send you a fixed quote in SAR, scoped to your needs."
+                "question": "Can a service be tailored to my needs?",
+                "answer": "Tell us your requirements so we can discuss a suitable scope."
             },
             "zatca": {
-                "question": "Are your invoices ZATCA-compliant?",
-                "answer": "Yes. Every invoice we issue follows ZATCA requirements, and we also offer ZATCA Phase 2 and Fatoora integration for your own systems."
+                "question": "Can you help with ZATCA integration?",
+                "answer": "Review our service details and contact us about your requirements."
             },
             "refund": {
-                "question": "What is your refund policy?",
-                "answer": "Because digital products are delivered instantly, refunds are reviewed case by case. If something doesn’t work as described, contact our team and we’ll fix it or arrange a refund where it applies."
+                "question": "How can I ask about a refund?",
+                "answer": "Contact our team to discuss your inquiry."
             }
         }
     },
     "Footer": {
         "badge": "Get in touch",
         "heading": "Let’s build creative something together.",
-        "description": "Enterprise software, IT services and digital products for businesses across MENA. Priced in SAR, delivered digitally.",
+        "description": "IT services for businesses across MENA. Contact our team to discuss your requirements.",
         "social": {
             "x": "X",
             "facebook": "Facebook",
@@ -660,7 +659,7 @@
         "noResults": "No products found",
         "noResultsHint": "Try searching for something else or pick a different category.",
         "price": "SAR — {amount}",
-        "priceNote": "",
+        "priceNote": "Final price is according to the quote.",
         "fromPrice": "From",
         "contactPrice": "Contact for price",
         "requestDetails": "Request Details",

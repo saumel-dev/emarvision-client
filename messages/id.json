@@ -1,13 +1,13 @@
 {
     "SEO": {
         "homeTitle": "Layanan Digital dan Solusi TI untuk Bisnis | Emarvision",
-        "homeDescription": "Jelajahi produk digital dan layanan TI untuk web, fintech, hosting, dan keamanan siber. Lihat detail layanan dan minta konsultasi.",
+        "homeDescription": "Jelajahi layanan TI untuk web, fintech, hosting, dan keamanan siber. Lihat detail layanan dan minta konsultasi.",
         "imageAlt": "Layanan digital dan solusi TI Emarvision"
     },
     "Hero":  {
                  "badge":  "Siap ZATCA Fase 2 · Dibangun untuk MENA",
                  "title":  "Setiap \u003chighlight\u003elayanan digital\u003c/highlight\u003e yang dibutuhkan bisnis Anda, dalam satu tempat.",
-                 "description":  "88 produk siap pakai dan layanan IT ahli, dari situs web dan fintech hingga keamanan siber dan hosting. Harga dalam SAR, dikirim secara digital, dukungan 24/7.",
+                 "description":  "Jelajahi layanan TI untuk situs web, fintech, keamanan siber, hosting, dan lainnya. Ceritakan kebutuhan bisnis Anda.",
                  "exploreCta":  "Jelajahi solusi",
                  "requestCta":  "Minta konsultasi"
              },
@@ -27,8 +27,8 @@
                    "switchToDark": "Beralih ke mode gelap"
                },
     "Stats":  {
-                  "productsValue":  "88",
-                  "productsLabel":  "Produk \u0026 layanan digital",
+                  "productsValue":  "06",
+                  "productsLabel":  "Bidang layanan utama",
                   "areasValue":  "06",
                   "areasLabel":  "Bidang layanan utama",
                   "languagesValue":  "05",
@@ -103,7 +103,7 @@
     "Solutions":  {
                       "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
                       "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
-                      "priceNote":  "Harga mulai dari · harga katalog menyusul",
+                      "priceNote":  "Harga akhir mengikuti penawaran.",
                       "fromPrice": "Mulai dari",
                       "contactPrice": "Hubungi untuk harga",
                       "cta":  "Tanya tentang solusi ini",
@@ -114,37 +114,37 @@
                                                    "category":  "Web \u0026 Situs Web",
                                                    "title":  "Pengembangan Aplikasi Web Kustom",
                                                    "description":  "Aplikasi web yang dibuat khusus sesuai kebutuhan bisnis Anda.",
-                                                   "price":  "SAR — 2.050"
+                                                   "price":  "SAR — 2,050"
                                                },
                                     "reactNext":  {
                                                       "category":  "Web \u0026 Situs Web",
                                                       "title":  "Pengembangan Situs Web React \u0026 Next.js",
                                                       "description":  "Situs web modern yang dirancang untuk kehadiran digital Anda.",
-                                                      "price":  "SAR — 2.460"
+                                                      "price":  "SAR — 2,460"
                                                   },
                                     "payment":  {
                                                     "category":  "Fintech \u0026 Pembayaran",
                                                     "title":  "Integrasi Gerbang Pembayaran",
                                                     "description":  "Hubungkan platform Anda dengan infrastruktur pembayaran.",
-                                                    "price":  "SAR — 1.840"
+                                                    "price":  "SAR — 1,840"
                                                 },
                                     "zatca":  {
                                                   "category":  "Integrasi \u0026 Kepatuhan",
                                                   "title":  "Integrasi ZATCA Fase 2 \u0026 Fatoora",
                                                   "description":  "Diskusikan kebutuhan faktur dan kepatuhan yang berfokus pada Arab Saudi.",
-                                                  "price":  "SAR — 2.690"
+                                                  "price":  "SAR — 2,690"
                                               },
                                     "pentest":  {
                                                     "category":  "Keamanan Siber",
                                                     "title":  "Uji Penetrasi Aplikasi Web",
                                                     "description":  "Nilai aplikasi Anda dan identifikasi celah keamanannya.",
-                                                    "price":  "SAR — 2.925"
+                                                    "price":  "SAR — 2,925"
                                                 },
                                     "managedSecurity":  {
                                                             "category":  "Keamanan Siber",
                                                             "title":  "Operasi Keamanan Terkelola",
                                                             "description":  "Jelajahi pemantauan berkelanjutan dan dukungan keamanan.",
-                                                            "price":  "SAR — 2.090"
+                                                            "price":  "SAR — 2,090"
                                                         }
                                 }
                   },
@@ -154,26 +154,25 @@
                        "steps":  {
                                      "choose":  {
                                                     "title":  "Pilih solusi",
-                                                    "description":  "Jelajahi 88 produk dan layanan di enam bidang utama, atau jelaskan apa yang ingin Anda bangun."
+                                                    "description":  "Jelajahi bidang layanan kami atau jelaskan apa yang ingin Anda bangun."
                                                 },
                                      "talk":  {
                                                   "title":  "Bicara dengan ahli",
                                                   "description":  "Dapatkan konsultasi gratis dan penawaran harga tetap dalam SAR, sesuai lingkup bisnis Anda."
                                               },
                                      "pay":  {
-                                                 "title":  "Bayar dengan aman",
-                                                 "description":  "Checkout dengan mada, Apple Pay, Visa, atau Mastercard, atau bagi biaya dengan Tabby."
+                                                "title":  "Opsi pembayaran",
+                                                 "description":  "Opsi pembayaran yang tersedia akan ditampilkan saat Anda mengajukan permohonan."
                                              },
                                      "delivery":  {
-                                                      "title":  "Terima pengiriman instan",
-                                                      "description":  "Kunci lisensi, unduhan, dan faktur sesuai ZATCA masuk ke kotak masuk Anda."
+                                     "title":  "Kirim permohonan",
+                                                      "description":  "Kirim permohonan agar kami dapat meninjaunya."
                                                   }
                                  }
                    },
     "Trust":  {
                   "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
                   "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
-                  "secureCheckout":  "Checkout aman",
                   "items":  {
                                 "01":  {
                                            "title":  "Dukungan IT enterprise khusus 24/7",
@@ -195,7 +194,7 @@
               },
     "Faq":  {
                 "heading":  "Pertanyaan yang sering diajukan beserta jawabannya",
-                "description":  "Semua yang perlu Anda ketahui tentang lisensi, pengiriman, dan opsi pembayaran untuk produk dan layanan digital kami.",
+        "description":  "Jawaban atas pertanyaan umum tentang layanan dan proses permohonan kami.",
                 "card":  {
                              "title":  "Masih ada pertanyaan?",
                              "description":  "Bicara dengan tim kami lewat WhatsApp atau email, dan kami akan membantu Anda memilih solusi yang tepat.",
@@ -211,8 +210,8 @@
                                                "answer":  "Semuanya dikirim ke kotak masuk Anda segera setelah pembayaran: kunci lisensi, tautan unduhan, dan faktur sesuai ZATCA. Jika ada yang belum diterima, tim kami akan mengirimkannya kembali."
                                            },
                               "payment":  {
-                                              "question":  "Metode pembayaran apa saja yang Anda terima?",
-                                              "answer":  "Anda dapat membayar dengan mada, Apple Pay, Visa, atau Mastercard, atau membagi biaya dengan Tabby. Semua pembayaran diproses melalui checkout yang aman."
+                                              "question":  "Opsi pembayaran apa yang tersedia?",
+                                              "answer":  "Opsi pembayaran yang tersedia akan ditampilkan saat Anda mengajukan permohonan."
                                           },
                               "customize":  {
                                                 "question":  "Apakah Anda bisa menyesuaikan produk untuk bisnis saya?",
@@ -231,7 +230,7 @@
     "Footer":  {
                    "badge":  "Hubungi kami",
                    "heading":  "Mari bangun sesuatu yang kreatif bersama.",
-                   "description":  "Perangkat lunak enterprise, layanan IT, dan produk digital untuk bisnis di seluruh MENA. Harga dalam SAR, dikirim secara digital.",
+                   "description":  "Layanan TI untuk bisnis di MENA. Hubungi tim kami untuk membahas kebutuhan Anda.",
                    "social":  {
                                   "x":  "X",
                                   "facebook":  "Facebook",
