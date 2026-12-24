@@ -27,14 +27,14 @@
                    "switchToDark": "Beralih ke mode gelap"
                },
     "Stats":  {
-                  "productsValue":  "06",
-                  "productsLabel":  "Bidang layanan utama",
                   "areasValue":  "06",
                   "areasLabel":  "Bidang layanan utama",
                   "languagesValue":  "05",
                   "languagesLabel":  "Bahasa, termasuk Arab (RTL)",
-                  "supportValue":  "24/7",
-                  "supportLabel":  "Dukungan IT enterprise"
+                  "currencyValue":  "SAR",
+                  "currencyLabel":  "Mata uang penawaran layanan",
+                  "applicationsValue":  "Ajukan",
+                  "applicationsLabel":  "untuk layanan"
               },
     "Services":  {
                      "heading":  "Satu tempat untuk setiap kebutuhan digital.",
@@ -171,24 +171,24 @@
                                  }
                    },
     "Trust":  {
-                  "heading":  "Standar enterprise. Dibangun untuk Arab Saudi dan sekitarnya.",
-                  "description":  "Setiap kerja sama disertai standar kepatuhan, keamanan, dan dukungan yang diharapkan bisnis teregulasi di kawasan ini.",
+                  "heading":  "Langkah permohonan layanan",
+                  "description":  "Ajukan layanan, unggah dokumen yang diminta, dan periksa status permohonan.",
                   "items":  {
                                 "01":  {
-                                           "title":  "Dukungan IT enterprise khusus 24/7",
-                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                           "title":  "Ajukan layanan",
+                                           "description":  "Isi formulir permohonan layanan dan kirim permintaan Anda."
                                        },
                                 "02":  {
-                                           "title":  "Solusi sesuai ZATCA Fase 2",
-                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                           "title":  "Dokumen permohonan",
+                                           "description":  "Jika layanan meminta dokumen, unggah bersama permohonan Anda."
                                        },
                                 "03":  {
-                                           "title":  "Standar keamanan bersertifikat PCI DSS",
-                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                           "title":  "Lacak permohonan Anda",
+                                           "description":  "Periksa status dengan kode pelacakan dan nomor telepon atau email pada permohonan."
                                        },
                                 "04":  {
-                                           "title":  "Jaminan uptime SLA yang andal",
-                                           "description":  "Tim khusus yang siaga sepanjang waktu, dengan dukungan berbasis tiket dan waktu respons yang jelas."
+                                           "title":  "Opsi pembayaran",
+                                           "description":  "Opsi pembayaran yang tersedia akan ditampilkan saat Anda mengajukan permohonan."
                                        }
                             }
               },
@@ -197,33 +197,33 @@
         "description":  "Jawaban atas pertanyaan umum tentang layanan dan proses permohonan kami.",
                 "card":  {
                              "title":  "Masih ada pertanyaan?",
-                             "description":  "Bicara dengan tim kami lewat WhatsApp atau email, dan kami akan membantu Anda memilih solusi yang tepat.",
+                             "description":  "Hubungi tim kami melalui WhatsApp jika ada pertanyaan tentang permohonan layanan.",
                              "button":  "Chat via WhatsApp"
                          },
                 "items":  {
                               "sourceCode":  {
-                                                 "question":  "Apakah saya menerima kode sumber lengkap?",
-                                                 "answer":  "Ya, untuk produk yang dijual beserta kode sumber. Anda akan menerima berkas, kunci lisensi, dan catatan pengaturan melalui email segera setelah pembayaran."
+                                              "question":  "Bagaimana cara mengajukan layanan?",
+                                              "answer":  "Buka halaman layanan, isi formulir permohonan, lalu kirim permintaan Anda."
                                              },
                               "delivery":  {
-                                               "question":  "Bagaimana lisensi dan unduhan dikirimkan?",
-                                               "answer":  "Semuanya dikirim ke kotak masuk Anda segera setelah pembayaran: kunci lisensi, tautan unduhan, dan faktur sesuai ZATCA. Jika ada yang belum diterima, tim kami akan mengirimkannya kembali."
+                                              "question":  "Bagaimana cara memeriksa status permohonan?",
+                                              "answer":  "Gunakan kode pelacakan dan nomor telepon atau email pada halaman pelacakan."
                                            },
                               "payment":  {
                                               "question":  "Opsi pembayaran apa yang tersedia?",
                                               "answer":  "Opsi pembayaran yang tersedia akan ditampilkan saat Anda mengajukan permohonan."
                                           },
                               "customize":  {
-                                                "question":  "Apakah Anda bisa menyesuaikan produk untuk bisnis saya?",
-                                                "answer":  "Ya. Ceritakan tujuan bisnis dan kebutuhan teknis Anda, lalu tim kami akan meninjaunya dan mengirimkan penawaran harga tetap dalam SAR sesuai kebutuhan Anda."
+                                                "question":  "Informasi apa yang perlu saya berikan?",
+                                                "answer":  "Formulir permohonan menampilkan informasi yang diminta untuk layanan yang dipilih."
                                             },
                               "zatca":  {
-                                            "question":  "Apakah faktur Anda sesuai dengan ZATCA?",
-                                            "answer":  "Ya. Setiap faktur yang kami terbitkan mengikuti persyaratan ZATCA, dan kami juga menyediakan integrasi ZATCA Fase 2 dan Fatoora untuk sistem Anda sendiri."
+                                            "question":  "Bisakah saya mengunggah dokumen bersama permohonan?",
+                                            "answer":  "Jika layanan yang dipilih meminta dokumen, unggah melalui formulir permohonan."
                                         },
                               "refund":  {
-                                             "question":  "Bagaimana kebijakan pengembalian dana Anda?",
-                                             "answer":  "Karena produk digital dikirim secara instan, pengembalian dana ditinjau kasus per kasus. Jika ada yang tidak berfungsi sesuai deskripsi, hubungi tim kami dan kami akan memperbaikinya atau mengatur pengembalian dana jika berlaku."
+                                                "question":  "Bagaimana cara menghubungi Anda?",
+                                                "answer":  "Gunakan tautan WhatsApp untuk bertanya tentang permohonan layanan Anda."
                                          }
                           }
             },

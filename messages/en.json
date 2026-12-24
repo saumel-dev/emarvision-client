@@ -27,14 +27,14 @@
         "switchToDark": "Switch to dark mode"
     },
     "Stats": {
-        "productsValue": "06",
-        "productsLabel": "Core service areas",
         "areasValue": "06",
         "areasLabel": "Core service areas",
         "languagesValue": "05",
         "languagesLabel": "Languages, incl. Arabic (RTL)",
-        "supportValue": "24/7",
-        "supportLabel": "Enterprise IT support"
+        "currencyValue": "SAR",
+        "currencyLabel": "Service quote currency",
+        "applicationsValue": "Apply",
+        "applicationsLabel": "for a service"
     },
     "Services": {
         "heading": "One place for every digital need.",
@@ -101,8 +101,8 @@
         }
     },
     "Solutions": {
-        "heading": "Enterprise-grade. Built for Saudi Arabia and beyond.",
-        "description": "Every engagement comes with the compliance, security and support standards that regulated businesses in the region expect.",
+        "heading": "Service applications, step by step",
+        "description": "Apply for a service, upload requested documents, and track your request.",
         "priceNote": "Final price is according to the quote.",
         "fromPrice": "From",
         "contactPrice": "Contact for price",
@@ -171,24 +171,24 @@
         }
     },
     "Trust": {
-        "heading": "Enterprise-grade. Built for Saudi Arabia and beyond.",
-        "description": "Every engagement comes with the compliance, security and support standards that regulated businesses in the region expect.",
+        "heading": "Service applications, step by step",
+        "description": "Apply for a service, upload requested documents, and track your request.",
         "items": {
             "01": {
-                "title": "24/7 dedicated enterprise IT support",
-                "description": "A dedicated team on call around the clock, with ticketed support and clear response times."
+                "title": "Apply for a service",
+                "description": "Complete the service application form and send your request."
             },
             "02": {
-                "title": "ZATCA Phase 2 compliant solutions",
-                "description": "A dedicated team on call around the clock, with ticketed support and clear response times."
+                "title": "Documents for your request",
+                "description": "If the service requests documents, upload them with your application."
             },
             "03": {
-                "title": "PCI DSS certified security standards",
-                "description": "A dedicated team on call around the clock, with ticketed support and clear response times."
+                "title": "Track your application",
+                "description": "Check status with the tracking code and phone or email used in your application."
             },
             "04": {
-                "title": "Dependable SLA uptime guarantee",
-                "description": "A dedicated team on call around the clock, with ticketed support and clear response times."
+                "title": "Payment options",
+                "description": "Available payment options will be shown when you apply."
             }
         }
     },
@@ -197,7 +197,7 @@
         "description": "Answers to common questions about our services and application process.",
         "card": {
             "title": "Still have questions?",
-            "description": "Talk to our team on WhatsApp or by email and we’ll help you pick the right solution.",
+            "description": "Contact our team on WhatsApp with questions about your service application.",
             "button": "Chat on WhatsApp"
         },
         "items": {
@@ -206,24 +206,24 @@
                 "answer": "Available payment options will be shown when you apply."
             },
             "sourceCode": {
-                "question": "What information should I provide?",
-                "answer": "Requirements vary by service. Contact our team to discuss your request."
+                "question": "How do I apply for a service?",
+                "answer": "Open the service page, complete its application form, and submit your request."
             },
             "delivery": {
-                "question": "How does the application process work?",
-                "answer": "Submit an application so our team can review your request."
+                "question": "How can I check my application status?",
+                "answer": "Use the tracking code and phone number or email from your application on the tracking page."
             },
             "customize": {
-                "question": "Can a service be tailored to my needs?",
-                "answer": "Tell us your requirements so we can discuss a suitable scope."
+                "question": "What information should I provide?",
+                "answer": "The application form shows the information requested for the selected service."
             },
             "zatca": {
-                "question": "Can you help with ZATCA integration?",
-                "answer": "Review our service details and contact us about your requirements."
+                "question": "Can I upload documents with my application?",
+                "answer": "If the selected service requests documents, upload them in the application form."
             },
             "refund": {
-                "question": "How can I ask about a refund?",
-                "answer": "Contact our team to discuss your inquiry."
+                "question": "How can I contact you?",
+                "answer": "Use the WhatsApp contact link to ask our team about your service application."
             }
         }
     },

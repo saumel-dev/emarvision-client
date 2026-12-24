@@ -8,7 +8,7 @@ import { motion } from "motion/react";
 
 
 // Each question reads its text from messages: Faq.items.<key>.question / .answer
-const items = ["payment"];
+const items = ["sourceCode", "delivery", "payment", "customize", "zatca", "refund"];
 
 // Shows the plus/minus SVG as a shape filled with white,
 // so the color is right even if the file itself is dark
