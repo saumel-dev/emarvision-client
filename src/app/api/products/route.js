@@ -3,6 +3,7 @@ import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { NextResponse } from "next/server";
+import { noStoreJson, PUBLIC_CATALOG_CACHE_CONTROL } from "@/app/lib/httpCache";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const itemType = searchParams.get("itemType");
   if (itemType && !["product", "service"].includes(itemType)) {
-    return NextResponse.json({ error: "Invalid item type" }, { status: 400 });
+    return noStoreJson(NextResponse, { error: "Invalid item type" }, { status: 400 });
   }
   const filter = { visible: true };
   if (itemType) filter.itemType = itemType;
@@ -28,6 +29,7 @@ export async function GET(request) {
       ]),
     ].map((field) => ({ [field]: { $regex: safeQuery, $options: "i" } }));
   }
+  try {
   await connectDB();
   const products = await Product.find(filter)
     .sort({ productId: 1 })
@@ -48,7 +50,11 @@ export async function GET(request) {
       service: publicServiceSummary(config),
     };
   });
-  return NextResponse.json(publicItems);
+  return NextResponse.json(publicItems, { headers: { "Cache-Control": PUBLIC_CATALOG_CACHE_CONTROL } });
+  } catch (error) {
+    console.error("Public product catalogue load failed:", error);
+    return noStoreJson(NextResponse, { error: "Could not load products." }, { status: 500 });
+  }
 }
 
 function publicServiceSummary(config) {

@@ -10,7 +10,11 @@ import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { categories } from "@/data/products";
 import enMessages from "../../../../messages/en.json";
 import SeedButton from "./SeedButton";
-import DashboardCharts from "./DashboardCharts";
+import dynamic from "next/dynamic";
+
+const DashboardCharts = dynamic(() => import("./DashboardCharts"), {
+  loading: () => <div aria-hidden="true" className="mb-8 grid min-h-72 gap-6 xl:grid-cols-[1fr_280px]"><div className="animate-pulse rounded-2xl border border-white/10 bg-[#1D1929]" /><div className="animate-pulse rounded-2xl border border-white/10 bg-[#1D1929]" /></div>,
+});
 
 function StatusBadge({ status }) {
   const map = {

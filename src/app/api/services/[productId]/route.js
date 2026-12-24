@@ -3,16 +3,18 @@ import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { NextResponse } from "next/server";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
+import { noStoreJson, PUBLIC_CATALOG_CACHE_CONTROL } from "@/app/lib/httpCache";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_request, { params }) {
   const { productId } = await params;
+  try {
   await connectDB();
   const product = await Product.findOne({ productId, itemType: "service", visible: true }).lean();
-  if (!product) return NextResponse.json({ error: "Service not found" }, { status: 404 });
+  if (!product) return noStoreJson(NextResponse, { error: "Service not found" }, { status: 404 });
   const config = await ServiceConfig.findOne({ productId }).lean();
-  if (config && config.description?.status !== "active") return NextResponse.json({ error: "Service not found" }, { status: 404 });
+  if (config && config.description?.status !== "active") return noStoreJson(NextResponse, { error: "Service not found" }, { status: 404 });
 
   const localized = (value) => value && typeof value === "object" ? value : {};
   const description = config?.description?.enabled ? {
@@ -48,5 +50,9 @@ export async function GET(_request, { params }) {
     applicationForm,
     payment,
     applyAvailable: Boolean(applicationForm.enabled || documents.length),
-  }, { headers: { "Cache-Control": "no-store" } });
+  }, { headers: { "Cache-Control": PUBLIC_CATALOG_CACHE_CONTROL } });
+  } catch (error) {
+    console.error("Public service catalogue load failed:", error);
+    return noStoreJson(NextResponse, { error: "Could not load service." }, { status: 500 });
+  }
 }

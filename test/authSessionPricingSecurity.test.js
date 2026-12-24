@@ -96,6 +96,7 @@ test("application POST ignores all client price fields and persists server-calcu
     paymentMethod: "bankTransfer", amount: 1, total: 2, price: 3, deposit: 4,
   }));
   assert.equal(response.status, 201);
+  assert.equal(response.headers.get("cache-control"), "no-store");
   const result = await responseBody(response);
   assert.equal(result.payment.amount, 25);
   assert.equal(globalThis.__securitySavedApplication.service.pricing.total, 100);
@@ -108,7 +109,27 @@ test("application quote ignores client amount/total/price/deposit and returns se
     productId: "svc", amount: 1, total: 2, price: 3, deposit: 4,
   }));
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
   assert.deepEqual((await responseBody(response)).amount, {
     quoteRequested: false, base: 100, vat: 0, fee: 0, total: 100, deposit: 25, currency: "SAR",
   });
+});
+
+test("a previously displayed catalogue price is not trusted by quote or application submission", async () => {
+  resetMocks();
+  const displayedQuote = await quoteApplication(request("http://localhost/api/applications/quote", { productId: "svc" }));
+  assert.equal((await responseBody(displayedQuote)).amount.total, 100);
+
+  globalThis.__securityConfig.pricing.basePrice = 240;
+  const freshQuote = await quoteApplication(request("http://localhost/api/applications/quote", { productId: "svc" }));
+  assert.equal((await responseBody(freshQuote)).amount.total, 240);
+
+  const submitted = await createApplication(request("http://localhost/api/applications", {
+    productId: "svc", applicant: { name: "Test Customer", email: "customer@example.test" }, consent: true, answers: [],
+    paymentMethod: "bankTransfer", amount: 100, total: 100, price: 100, deposit: 25,
+  }));
+  assert.equal(submitted.status, 201);
+  assert.equal(submitted.headers.get("cache-control"), "no-store");
+  assert.equal(globalThis.__securitySavedApplication.service.pricing.total, 240);
+  assert.equal(globalThis.__securitySavedApplication.payment.amount, 60);
 });

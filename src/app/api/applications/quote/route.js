@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse as FrameworkResponse } from "next/server";
+import { noStoreJson } from "@/app/lib/httpCache";
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { calculateApplicationPrice } from "@/app/lib/applicationPricing";
 import { getQuoteCalculationError } from "@/app/lib/quoteErrors";
+
+const NextResponse = { json: (body, init) => noStoreJson(FrameworkResponse, body, init) };
 
 export async function POST(request) {
   let body;

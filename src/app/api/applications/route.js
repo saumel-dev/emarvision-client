@@ -1,5 +1,6 @@
 import { randomBytes, createHash } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextResponse as FrameworkResponse } from "next/server";
+import { noStoreJson } from "@/app/lib/httpCache";
 import { safeLog } from "@/app/lib/safeLog";
 import { connectDB } from "@/app/lib/db";
 import Product from "@/app/lib/models/Product";
@@ -11,6 +12,8 @@ import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { sendApplicationEmails } from "@/app/lib/applicationEmail";
+
+const NextResponse = { json: (body, init) => noStoreJson(FrameworkResponse, body, init) };
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
