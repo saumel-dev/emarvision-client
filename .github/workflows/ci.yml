@@ -32,4 +32,9 @@ jobs:
         run: npm test
 
       - name: Build
+        env:
+          # Dummy values for build-time configuration only; CI must not use real services.
+          MONGODB_URI: mongodb://127.0.0.1:27017/ci_dummy
+          BETTER_AUTH_SECRET: ci-dummy-secret-not-for-authentication
+          NEXT_PUBLIC_BASE_URL: https://ci.example.invalid
         run: npm run build
