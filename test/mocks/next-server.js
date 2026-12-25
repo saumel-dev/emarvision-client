@@ -1,4 +1,4 @@
-export const NextResponse = { json: (body, init) => Response.json(body, init) };
+export const NextResponse = { json: (body, init) => Response.json(body, init), redirect: (url, status) => Response.redirect(url, status) };
 export async function after(callback) {
   if (globalThis.__deferAfter) {
     (globalThis.__afterQueue ??= []).push(callback);

@@ -1,6 +1,6 @@
 const application = {
   findOne(filter) {
-    const match = () => typeof filter.idempotencyKey === "string" ? (globalThis.__securityApplications || []).find((item) => item.idempotencyKey === filter.idempotencyKey) || null : filter.trackingCode ? globalThis.__securityCheckoutApplication || null : null;
+    const match = () => typeof filter.idempotencyKey === "string" ? (globalThis.__securityApplications || []).find((item) => item.idempotencyKey === filter.idempotencyKey) || null : filter.trackingCode || filter.$or ? globalThis.__securityCheckoutApplication || null : null;
     const query = { lean: async () => match(), then: (resolve, reject) => Promise.resolve(match()).then(resolve, reject) };
     return query;
   },

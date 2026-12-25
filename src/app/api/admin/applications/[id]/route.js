@@ -17,7 +17,10 @@ export async function GET(_request, { params }) {
   await connectDB();
   const application = await Application.findById(id).lean();
   if (!application) return NextResponse.json({ error: "Application not found." }, { status: 404 });
-  if (application.payment) delete application.payment.mpgsSuccessIndicator;
+  if (application.payment) {
+    delete application.payment.mpgsSuccessIndicator;
+    for (const attempt of application.payment.mpgsAttempts || []) delete attempt.successIndicator;
+  }
   const config = await ServiceConfig.findOne({ productId: application.productId }).select("tracking.stages payment.bankDetails").lean();
   return NextResponse.json({ application, stages: (config?.tracking?.stages || []).map(({ key, name }) => ({ key, name: name?.en || key })) });
   } catch {
