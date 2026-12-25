@@ -124,7 +124,7 @@ export default function Hero() {
         >
           {/* Primary CTA */}
           <motion.a
-            href="#solutions"
+            href="#categories"
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
