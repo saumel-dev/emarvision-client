@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import ContactForm from "./ContactForm";
 import PolicyDialogs from "./PolicyDialogs";
 import { getCompany } from "@/app/lib/company";
+import { DEFAULT_BRANDING, getBranding } from "@/app/lib/branding";
 
 // Each link scrolls to the section with this id
 const links = [
@@ -18,6 +19,7 @@ export default async function Footer() {
   const t = await getTranslations("Footer");
   const year = new Date().getFullYear();
   const company = await getCompany();
+  const branding = await getBranding();
   const socials = [
     { key: "x", href: company.xUrl, icon: "/assets/footer/x.svg" },
     { key: "facebook", href: company.facebookUrl, icon: "/assets/footer/facebook.svg" },
@@ -143,12 +145,12 @@ export default async function Footer() {
         {/* The big wordmark. It is full width, and the top of it is cut off by the band edge. */}
         <div className="relative aspect-[1444/128] w-full overflow-hidden">
           <Image
-            src="/assets/footer/Wordmark.svg"
+            src={branding.watermark || DEFAULT_BRANDING.watermark}
             alt=""
             fill
             sizes="100vw"
             aria-hidden="true"
-            className="object-cover object-bottom"
+            className={`object-cover object-bottom${branding.watermark === DEFAULT_BRANDING.watermark ? "" : " opacity-20"}`}
           />
         </div>
 
