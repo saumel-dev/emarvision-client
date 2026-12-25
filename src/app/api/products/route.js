@@ -4,11 +4,13 @@ import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import { getServiceCatalogPrice } from "@/app/lib/servicePricing";
 import { NextResponse } from "next/server";
 import { noStoreJson, PUBLIC_CATALOG_CACHE_CONTROL } from "@/app/lib/httpCache";
+import { paginateCatalogItems, parseCatalogPagination } from "@/app/lib/catalogPagination";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
+  const { page, limit } = parseCatalogPagination(searchParams);
   const itemType = searchParams.get("itemType");
   if (itemType && !["product", "service"].includes(itemType)) {
     return noStoreJson(NextResponse, { error: "Invalid item type" }, { status: 400 });
@@ -50,12 +52,13 @@ export async function GET(request) {
       service: publicServiceSummary(config),
     };
   });
-  return NextResponse.json(publicItems, { headers: { "Cache-Control": PUBLIC_CATALOG_CACHE_CONTROL } });
+  return NextResponse.json(paginateCatalogItems(publicItems, page, limit), { headers: { "Cache-Control": PUBLIC_CATALOG_CACHE_CONTROL } });
   } catch (error) {
     console.error("Public product catalogue load failed:", error);
     return noStoreJson(NextResponse, { error: "Could not load products." }, { status: 500 });
   }
 }
+
 
 function publicServiceSummary(config) {
   if (!config) return null;

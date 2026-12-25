@@ -78,19 +78,39 @@ function CategoriesSection() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const category = categories.some((item) => item.slug === urlCategory) ? urlCategory : categories[0]?.slug;
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  // Fetch only the selected item type; category and text filtering stay local.
+  // Fetch every bounded page in order; category and text filtering stay local.
   useEffect(() => {
-    fetch(`/api/products?itemType=${itemType}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        setProducts(Array.isArray(data) ? data : []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    let cancelled = false;
+    async function loadAllProducts() {
+      setLoading(true);
+      setLoadFailed(false);
+      const allProducts = [];
+      try {
+        for (let page = 1; ; page += 1) {
+          const response = await fetch(`/api/products?itemType=${itemType}&page=${page}&limit=100`, { cache: "no-store" });
+          if (!response.ok) throw new Error("Catalogue page failed");
+          const data = await response.json();
+          if (!Array.isArray(data)) throw new Error("Invalid catalogue response");
+          allProducts.push(...data);
+          if (data.length < 100) break;
+        }
+        if (!cancelled) setProducts(allProducts);
+      } catch {
+        if (!cancelled) {
+          setProducts([]);
+          setLoadFailed(true);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadAllProducts();
+    return () => { cancelled = true; };
   }, [itemType]);
 
   useEffect(() => {
@@ -288,6 +308,11 @@ function CategoriesSection() {
                     className="h-80 animate-pulse rounded-xl border border-white/10 bg-[#241A38]"
                   />
                 ))}
+              </div>
+            ) : loadFailed ? (
+              <div className="rounded-xl border border-white/10 bg-[#241A38] px-6 py-16 text-center">
+                <p className="font-heading text-xl text-white">{t("noResults")}</p>
+                <p className="mt-2 text-base text-white/70">{t("noResultsHint")}</p>
               </div>
             ) : list.length === 0 ? (
               <div className="rounded-xl border border-white/10 bg-[#241A38] px-6 py-16 text-center">
