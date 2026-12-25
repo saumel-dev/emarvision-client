@@ -82,11 +82,14 @@ test("temporary Retrieve Order failure returns non-2xx and the same notification
   const oldFetch = globalThis.fetch;
   setTestEnv();
   let fail = true;
+  let lookups = 0;
+  let saves = 0;
   globalThis.__securityCheckoutApplication = {
     payment: { method: "onlineCard", status: "pending", amount: 80, verifiedBy: "", verifiedAt: null, mpgsAttempts: [{ orderId: "EMV-hook", amount: 80, currency: "SAR", state: "initiated", notificationIds: [], processingNotificationId: "", processingNotificationAt: null }] },
-    async save() {},
+    async save() { saves++; },
   };
   globalThis.fetch = async () => {
+    lookups++;
     if (fail) throw new Error("temporary gateway problem");
     return { ok: true, json: async () => paidOrder() };
   };
@@ -94,11 +97,43 @@ test("temporary Retrieve Order failure returns non-2xx and the same notification
     const first = await POST(notification("NOTIFY-6"));
     assert.equal(first.status, 503);
     assert.equal(globalThis.__mpgsWebhookReceipts.get("NOTIFY-6").state, "retry");
+    assert.equal(lookups, 1);
+    assert.equal(saves, 0);
+    assert.equal(globalThis.__securityCheckoutApplication.payment.status, "pending");
     fail = false;
     const retry = await POST(notification("NOTIFY-6"));
     assert.equal(retry.status, 200);
     assert.equal(globalThis.__mpgsWebhookReceipts.get("NOTIFY-6").state, "processed");
     assert.equal(globalThis.__securityCheckoutApplication.payment.status, "paid");
+    assert.equal(lookups, 2);
+    assert.equal(saves, 1);
+  } finally {
+    globalThis.fetch = oldFetch;
+    delete globalThis.__securityCheckoutApplication;
+    delete globalThis.__mpgsWebhookReceipts;
+    restoreEnv(savedEnv);
+  }
+});
+
+test("webhook ignores payment claims in the body and relies on Retrieve Order", async () => {
+  const savedEnv = previousEnv();
+  const oldFetch = globalThis.fetch;
+  setTestEnv();
+  const application = {
+    payment: { method: "onlineCard", status: "pending", amount: 80, verifiedBy: "", verifiedAt: null, mpgsAttempts: [{ orderId: "EMV-hook", amount: 80, currency: "SAR", state: "initiated" }] },
+    async save() {},
+  };
+  globalThis.__securityCheckoutApplication = application;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ result: "SUCCESS", id: "EMV-hook", amount: "80.00", currency: "SAR", status: "PENDING", transaction: [] }) });
+  try {
+    const request = {
+      headers: new Headers({ "X-Notification-Secret": "notification-secret-value", "X-Notification-ID": "NOTIFY-7" }),
+      text: async () => JSON.stringify({ order: { id: "EMV-hook", result: "SUCCESS", status: "CAPTURED", amount: "80.00", currency: "SAR" }, transaction: [{ result: "SUCCESS", type: "PAYMENT" }] }),
+    };
+    const response = await POST(request);
+    assert.equal(response.status, 200);
+    assert.equal(application.payment.status, "pending");
+    assert.equal(application.payment.mpgsAttempts[0].state, "pending");
   } finally {
     globalThis.fetch = oldFetch;
     delete globalThis.__securityCheckoutApplication;
