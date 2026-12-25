@@ -9,6 +9,8 @@ export default function AdminUsers() {
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [isOwner, setIsOwner] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -16,13 +18,24 @@ export default function AdminUsers() {
       const response = await fetch("/api/admin/users", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load admin users.");
-      setUsers(result);
+      setUsers(result.users ?? []);
+      setIsOwner(result.isOwner === true);
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  async function createAdmin(event) {
+    event.preventDefault(); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not create admin user.");
+      setForm({ name: "", email: "", password: "" }); setMessage("Admin account created."); await loadUsers();
+    } catch (e) { setError(e.message); }
+  }
 
   useEffect(() => {
     const timer = setTimeout(loadUsers, 0);
@@ -65,6 +78,7 @@ export default function AdminUsers() {
         </button>
       </div>
       {(message || error) && <p role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${error ? "border-red-500/20 bg-red-500/10 text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"}`}>{error || message}</p>}
+      {isOwner && <form onSubmit={createAdmin} className="mb-6 grid gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-5 sm:grid-cols-2"><h2 className="sm:col-span-2 text-sm font-medium text-white">Create admin account</h2>{["name", "email", "password"].map((field) => <label key={field} className="text-xs text-white/60">{field === "password" ? "Temporary password (12+ characters)" : field[0].toUpperCase() + field.slice(1)}<input required minLength={field === "password" ? 12 : undefined} type={field === "password" ? "password" : field === "email" ? "email" : "text"} value={form[field]} onChange={(e) => setForm({ ...form, [field]: e.target.value })} className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-white" /></label>)}<button className="rounded-lg bg-brand px-4 py-2 text-sm text-white">Create admin</button></form>}
       {loading ? <p className="text-sm text-white/50">Loading admin users…</p> : users.length === 0 ? <p className="rounded-2xl border border-white/10 bg-[#1D1929] p-8 text-center text-white/50">No admin users found.</p> : (
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#1D1929]">
           <div className="overflow-x-auto">

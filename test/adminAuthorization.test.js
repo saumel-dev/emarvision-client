@@ -103,7 +103,8 @@ test("every admin route handler starts with requireAdmin and immediately returns
 
     for (const { method, body } of handlers) {
       const first = firstStatementBody(body);
-      assert.match(first, /^const\s*\{\s*error(?:\s*,[^}]*)?\s*\}\s*=\s*await\s+requireAdmin\(\);\s*if\s*\(error\)\s*return\s+error\s*;/, `${path.relative(projectRoot, file)} ${method} must call requireAdmin first and immediately return its error`);
+      const guard = file === path.join(adminRoot, "users", "route.js") && ["POST", "PATCH"].includes(method) ? "requireOwner" : "requireAdmin";
+      assert.match(first, new RegExp(`^const\\s*\\{\\s*error(?:\\s*,[^}]*)?\\s*\\}\\s*=\\s*await\\s+${guard}\\(\\);\\s*if\\s*\\(error\\)\\s*return\\s+error\\s*;`), `${path.relative(projectRoot, file)} ${method} must call ${guard} first and immediately return its error`);
     }
   }
 });

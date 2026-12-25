@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth, authDB } from "@/app/lib/auth";
 import { requireAdmin } from "@/app/lib/requireAdmin";
+import { requireOwner } from "@/app/lib/requireOwner";
 import { createAdminUserManagement } from "@/app/lib/adminUserManagement";
 import { scheduleAuditLog } from "@/app/lib/auditLog";
 
@@ -17,17 +18,17 @@ function manager() {
 }
 
 export async function GET() {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
   try {
-    return NextResponse.json(await manager().list());
+    return NextResponse.json({ users: await manager().list(), isOwner: session.user.isOwner === true });
   } catch {
     return NextResponse.json({ error: "Could not load admin users." }, { status: 500 });
   }
 }
 
 export async function PATCH(request) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requireOwner();
   if (error) return error;
   let body;
   try { body = await request.json(); } catch {
@@ -50,6 +51,7 @@ export async function PATCH(request) {
   } catch (error) {
     const statusByCode = {
       CANNOT_DISABLE_SELF: 400,
+      CANNOT_DISABLE_OWNER: 403,
       LAST_ACTIVE_ADMIN: 409,
       ADMIN_NOT_FOUND: 404,
       ADMIN_LOCK_TIMEOUT: 503,
@@ -57,10 +59,35 @@ export async function PATCH(request) {
     const status = statusByCode[error?.message] ?? 500;
     const messages = {
       CANNOT_DISABLE_SELF: "You cannot disable your own admin account.",
+      CANNOT_DISABLE_OWNER: "The owner account cannot be deactivated.",
       LAST_ACTIVE_ADMIN: "The last active admin cannot be disabled.",
       ADMIN_NOT_FOUND: "Admin user not found.",
       ADMIN_LOCK_TIMEOUT: "Another admin update is in progress. Please try again.",
     };
     return NextResponse.json({ error: messages[error?.message] ?? "Could not update admin user." }, { status });
+  }
+}
+
+export async function POST(request) {
+  const { error, session } = await requireOwner();
+  if (error) return error;
+  let body;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body?.password === "string" ? body.password : "";
+  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12) {
+    return NextResponse.json({ error: "Enter a name, valid email, and temporary password of at least 12 characters." }, { status: 400 });
+  }
+  try {
+    const created = await auth.api.createUser({ body: { name, email, password, role: "admin", data: { isOwner: false } } });
+    const userId = String(created.user.id);
+    scheduleAuditLog({ actorId: String(session.user.id), action: "admin_created", resourceType: "admin_user", recordId: userId });
+    return NextResponse.json({ id: userId, name, email }, { status: 201 });
+  } catch (error) {
+    const duplicate = error?.code === "USER_ALREADY_EXISTS" || /already exists|duplicate/i.test(error?.message ?? "");
+    return NextResponse.json({ error: duplicate ? "An account with this email already exists." : "Could not create admin user." }, { status: duplicate ? 409 : 500 });
   }
 }

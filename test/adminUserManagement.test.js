@@ -195,7 +195,9 @@ test("admin user API lists and toggles only after admin authorization", async ()
   globalThis.__adminProductMock = { authResult: { session: { user: { id: "b", role: "admin" } } } };
   const listed = await GET();
   assert.equal(listed.status, 200);
-  assert.equal((await listed.json()).length, 2);
+  const listing = await listed.json();
+  assert.equal(listing.users.length, 2);
+  assert.equal(listing.isOwner, false);
   const changed = await PATCH({ json: async () => ({ userId: "a", action: "deactivate" }) });
   assert.equal(changed.status, 200);
   assert.equal(h.data.find((user) => user._id === "a").banned, true);

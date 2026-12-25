@@ -39,6 +39,7 @@ export function createAdminUserManagement({ collection, lockCollection, banUser,
       id: String(user._id),
       name: user.name ?? "",
       email: user.email ?? "",
+      isOwner: user.isOwner === true,
       disabled: isUserDisabled(user, now()),
     })).sort((a, b) => a.name.localeCompare(b.name) || a.email.localeCompare(b.email));
   }
