@@ -1,5 +1,11 @@
 # PROGRESS (handoff for any new session)
 
+## Launch handoff update (2026-12-25)
+- CI সবুজ (556e12a)। Manual test: public পাতা, আবেদন জমা, admin — পাস।
+- এখনও main-এ merge হয়নি।
+- বাকি: client-এর তথ্য, legal অনুমোদন, DB backup ও restore, MPGS পরীক্ষা ও refund, error monitoring, public catalogue pagination, B20।
+- একটি TEST আবেদন database-এ রয়ে গেছে; launch-এর আগে সরাতে হবে।
+
 Project: Emarvision (Next.js 16, MongoDB/Mongoose, Better Auth, Cloudinary, Nodemailer, next-intl, Vercel).
 Branch: launch/fixes (NEVER merge/push to main without owner approval; Vercel may deploy main live).
 Goal: fix every AUDIT.md item (red/orange/yellow) in small batches, then hand over to client.
