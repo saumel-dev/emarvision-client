@@ -62,7 +62,7 @@ export default function Sidebar({ user, newInquiries = 0, onClose }) {
     { href: "/admin/inquiries", label: "Inquiries", icon: MessageSquare, badge: newInquiries },
     { href: "/admin/users", label: "Admin users", icon: ShieldCheck },
     { href: "/admin/audit-logs", label: "Audit log", icon: ScrollText },
-    { href: "/admin/settings", label: "Settings", icon: Settings },
+    { href: "/admin/settings/company", label: "Settings", icon: Settings },
   ];
 
   const handleLogout = async () => {
