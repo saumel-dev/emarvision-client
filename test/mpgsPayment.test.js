@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyMpgsOrder, retrieveMpgsOrder } from "../src/app/lib/mpgsPayment.js";
+import { applyMpgsReconciliation, classifyMpgsOrder, retrieveMpgsOrder } from "../src/app/lib/mpgsPayment.js";
 
 const env = {
   MPGS_CHECKOUT_ENABLED: "true", MPGS_ENVIRONMENT: "test", MPGS_API_BASE_URL: "https://test-gateway.example.test",
@@ -29,6 +29,16 @@ test("failed, cancelled and unresolved gateway states stay distinct and never be
   assert.equal(classifyMpgsOrder(capturedOrder({ status: "CANCELLED" }), { orderId: "EMV-order-1", amount: 25.5 }).state, "cancelled");
   assert.equal(classifyMpgsOrder(capturedOrder({ status: "INITIATED", transaction: [] }), { orderId: "EMV-order-1", amount: 25.5 }).state, "pending");
   assert.equal(classifyMpgsOrder({ result: "UNKNOWN", id: "EMV-order-1", amount: 25.5, currency: "SAR", status: "CAPTURED" }, { orderId: "EMV-order-1", amount: 25.5 }).state, "unknown");
+});
+
+test("a second captured order is retained and visibly marked as a possible duplicate charge", () => {
+  const first = { orderId: "EMV-first", state: "paid", duplicateCharge: false };
+  const second = { orderId: "EMV-second", state: "pending", duplicateCharge: false };
+  const application = { payment: { status: "paid", mpgsAttempts: [first, second] } };
+  applyMpgsReconciliation(application, second, { state: "paid", gatewayStatus: "CAPTURED", transactionId: "TX-2" });
+  assert.equal(second.state, "paid");
+  assert.equal(second.duplicateCharge, true);
+  assert.equal(application.payment.status, "paid");
 });
 
 test("Retrieve Order uses the official REST GET operation and never exposes gateway errors", async () => {

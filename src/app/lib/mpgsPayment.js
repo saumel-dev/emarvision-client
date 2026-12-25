@@ -60,9 +60,12 @@ export function applyMpgsReconciliation(application, attempt, result, checkedAt 
   attempt.gatewayStatus = result.gatewayStatus;
   attempt.transactionId = result.transactionId;
   attempt.checkedAt = checkedAt;
-  if (result.state === "paid" && application.payment.status !== "paid") {
-    application.payment.status = "paid";
-    application.payment.verifiedBy = "mpgs";
-    application.payment.verifiedAt = checkedAt;
+  if (result.state === "paid") {
+    attempt.duplicateCharge = (application.payment.mpgsAttempts || []).some((other) => other !== attempt && other.state === "paid");
+    if (application.payment.status !== "paid") {
+      application.payment.status = "paid";
+      application.payment.verifiedBy = "mpgs";
+      application.payment.verifiedAt = checkedAt;
+    }
   }
 }

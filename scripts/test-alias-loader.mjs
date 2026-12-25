@@ -22,6 +22,7 @@ export async function resolve(specifier, context, nextResolve) {
       "@/app/lib/models/Product": "./test/mocks/security-product.js",
       "@/app/lib/models/ServiceConfig": "./test/mocks/security-service-config.js",
       "@/app/lib/models/Application": "./test/mocks/security-application.js",
+      "@/app/lib/models/MpgsWebhookReceipt": "./test/mocks/mpgs-webhook-receipt.js",
       "@/app/lib/models/ApplicationUpload": "./test/mocks/security-application-upload.js",
       "@/app/lib/applicationEmail": "./test/mocks/admin-application-email.js",
       "next/headers": "./test/mocks/security-next-headers.js",
