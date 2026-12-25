@@ -39,6 +39,7 @@ export async function resolve(specifier, context, nextResolve) {
       "next/cache": "./test/mocks/admin-branding-cache.js",
       "@/app/lib/db": "./test/mocks/admin-branding-db.js",
       "@/app/lib/requireAdmin": "./test/mocks/admin-auth.js",
+      "@/app/lib/readLimitedFormData": "./src/app/lib/readLimitedFormData.js",
       "@/app/lib/models/Branding": "./test/mocks/admin-branding-model.js",
       "@/app/lib/branding": "./test/mocks/admin-branding-defaults.js",
       "@/app/lib/auditLog": "./test/mocks/admin-branding-audit.js",

@@ -65,3 +65,22 @@ test("successful upload writes audit event and invalidates branding cache", asyn
   assert.deepEqual(globalThis.__brandingMock.audit[0],{actorId:"actor-1",action:"branding_logo_updated",resourceType:"branding",recordId:"dark"});
   assert.deepEqual(globalThis.__brandingMock.invalidations[0],{tag:"site-branding",profile:"max"});
 });
+
+test("branding request body cap rejects oversized declared and actual bodies before form parsing", async()=>{
+  setup();
+  let read=false;
+  const overDeclared={url,method:"PUT",headers:new Headers({"content-length":String(2.5*1024*1024)}),body:{getReader(){read=true;return {read:async()=>({done:true}),cancel:async()=>{}};}}};
+  assert.equal((await PUT(overDeclared)).status,413); assert.equal(read,false);
+
+  const large=uploadRequest({bytes:validPng});
+  const largeBody=new Uint8Array(2*1024*1024+256*1024+1);
+  const missingLength={url,method:"PUT",headers:new Headers({"content-type":"multipart/form-data; boundary=ignored"}),body:new ReadableStream({start(controller){controller.enqueue(largeBody);controller.close();}})};
+  assert.equal((await PUT(missingLength)).status,413);
+});
+
+test("a valid PNG exactly 2 MB remains accepted", async()=>{
+  setup(); const exact=Buffer.alloc(2*1024*1024); validPng.copy(exact);
+  const response=await PUT(uploadRequest({bytes:exact}));
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).url,"https://res.cloudinary.com/test/image/upload/brand.png");
+});

@@ -5,9 +5,11 @@ import Branding from "@/app/lib/models/Branding";
 import { DEFAULT_BRANDING } from "@/app/lib/branding";
 import { scheduleAuditLog } from "@/app/lib/auditLog";
 import { revalidateTag } from "next/cache";
+import { readLimitedFormData } from "@/app/lib/readLimitedFormData";
 
 export const runtime = "nodejs";
 const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_BYTES + 256 * 1024;
 const PNG = Buffer.from([137,80,78,71,13,10,26,10]);
 
 async function validate(file) {
@@ -43,7 +45,10 @@ export async function GET() {
 
 export async function PUT(request) {
   const { error, session } = await requireAdmin(); if (error) return error;
-  let form; try { form = await request.formData(); } catch { return NextResponse.json({error:"Invalid form data."},{status:400}); }
+  const bounded = await readLimitedFormData(request, MAX_REQUEST_BYTES);
+  if (bounded.error === "BODY_TOO_LARGE") return NextResponse.json({error:"Upload request is too large."},{status:413});
+  if (bounded.error) return NextResponse.json({error:"Invalid form data."},{status:400});
+  const form = bounded.formData;
   const theme = form.get("theme"); const file = form.get("file");
   if (!["light","dark"].includes(theme) || !(await validate(file))) return NextResponse.json({error:"Upload a PNG or WebP image up to 2 MB."},{status:400});
   try {
