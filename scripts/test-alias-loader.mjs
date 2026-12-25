@@ -33,6 +33,18 @@ export async function resolve(specifier, context, nextResolve) {
       return { url: target.href, shortCircuit: true };
     }
   }
+  if (context.parentURL?.includes("/src/app/api/admin/branding/")) {
+    const mocks = {
+      "next/server": "./test/mocks/next-server.js",
+      "next/cache": "./test/mocks/admin-branding-cache.js",
+      "@/app/lib/db": "./test/mocks/admin-branding-db.js",
+      "@/app/lib/requireAdmin": "./test/mocks/admin-auth.js",
+      "@/app/lib/models/Branding": "./test/mocks/admin-branding-model.js",
+      "@/app/lib/branding": "./test/mocks/admin-branding-defaults.js",
+      "@/app/lib/auditLog": "./test/mocks/admin-branding-audit.js",
+    };
+    if (mocks[specifier]) return { url: new URL(mocks[specifier], new URL("../", import.meta.url)).href, shortCircuit: true };
+  }
   if (context.parentURL?.includes("/src/app/api/admin/users/") || context.parentURL?.includes("/src/app/api/admin/audit-logs/") || context.parentURL?.includes("/src/app/api/admin/products/") || context.parentURL?.includes("/src/app/api/admin/categories/") || context.parentURL?.includes("/src/app/api/admin/service-configs/") || context.parentURL?.includes("/src/app/api/admin/upload/") || context.parentURL?.includes("/src/app/api/admin/clients/") || context.parentURL?.includes("/src/app/api/admin/projects/") || context.parentURL?.includes("/src/app/api/admin/inquiries/") || context.parentURL?.includes("/src/app/api/admin/applications/") || context.parentURL?.includes("/src/app/api/admin/policies/") || context.parentURL?.includes("/src/app/api/admin/company/") || context.parentURL?.includes("/src/app/api/admin/seed/")) {
     const mocks = {
       "next/server": "./test/mocks/next-server.js",
