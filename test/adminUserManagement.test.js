@@ -64,6 +64,15 @@ test("admin user status treats permanent/current bans as disabled and expired ba
   assert.equal(isUserDisabled({ banned: false }, now), false);
 });
 
+test("owner cannot be deactivated even when another active admin exists", async () => {
+  const h = memoryHarness([
+    { _id: "owner", role: "admin", isOwner: true, banned: false },
+    { _id: "admin-b", role: "admin", banned: false },
+  ]);
+  await assert.rejects(h.manager.deactivate({ userId: "owner", actorId: "admin-b", headers: new Headers() }), /CANNOT_DISABLE_OWNER/);
+  assert.deepEqual(h.calls.banned, []);
+});
+
 test("deactivation prevents self-disable and the last active admin", async () => {
   const { manager, calls } = memoryHarness([{ _id: "a", role: "admin" }]);
   await assert.rejects(manager.deactivate({ userId: "a", actorId: "a" }), /CANNOT_DISABLE_SELF/);

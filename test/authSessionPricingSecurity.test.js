@@ -48,9 +48,18 @@ test("all Better Auth admin HTTP endpoints are blocked before auth/database hand
       assert.equal(response.status, 403, `${method} ${endpoint} is blocked`);
     }
   }
+  for (const pathname of ["/api/auth/admin", "/api/auth/admin/", "/API/AUTH/ADMIN/ban-user", "/api/auth/admin%2fban-user", "/api/auth/%61dmin/list-users", "/api/auth/admin%252fban-user"]) {
+    const response = await authPost(request(`https://www.emarvision.com${pathname}`));
+    assert.equal(response.status, 403, `${pathname} is blocked`);
+  }
   assert.equal(globalThis.__securityAuthRequests.length, 0);
   assert.equal(globalThis.__securityAuthDbCalls || 0, 0);
   assert.equal(globalThis.__securityRateCalls, 0);
+});
+
+test("client-supplied isOwner is not accepted by Better Auth user input", async () => {
+  const source = await (await import("node:fs/promises")).readFile(new URL("../src/app/lib/auth.js", import.meta.url), "utf8");
+  assert.match(source, /isOwner:\s*\{[^}]*input:\s*false/);
 });
 
 test("email login, logout, session, and password-change HTTP routes remain available", async () => {

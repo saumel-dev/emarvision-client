@@ -37,6 +37,7 @@ const base =
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   emailAndPassword: { enabled: true, disableSignUp: true },
+  user: { additionalFields: { isOwner: { type: "boolean", required: false, defaultValue: false, input: false } } },
   plugins: [admin()],
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: base,

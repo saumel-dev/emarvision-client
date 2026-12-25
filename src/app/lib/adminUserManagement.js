@@ -48,6 +48,7 @@ export function createAdminUserManagement({ collection, lockCollection, banUser,
     return withLock(async () => {
       const target = await collection.findOne({ _id: userId, role: "admin" });
       if (!target) throw new Error("ADMIN_NOT_FOUND");
+      if (target.isOwner === true) throw new Error("CANNOT_DISABLE_OWNER");
       if (!isUserDisabled(target, now())) {
         const admins = await collection.find({ role: "admin" }, { projection: { banned: 1, banExpires: 1 } }).toArray();
         const activeCount = admins.filter((user) => !isUserDisabled(user, now())).length;

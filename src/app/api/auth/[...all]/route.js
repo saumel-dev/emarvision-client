@@ -8,7 +8,14 @@ const handlers = toNextJsHandler(auth);
 
 function isAdminPluginRequest(request) {
   try {
-    return decodeURIComponent(new URL(request.url).pathname).startsWith("/api/auth/admin/");
+    const pathname = new URL(request.url).pathname;
+    let decoded = pathname;
+    for (let i = 0; i < 3; i += 1) {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    }
+    return /^\/api\/auth\/admin(?:\/|$)/i.test(decoded.replace(/\/+$/, "/"));
   } catch {
     return true;
   }
