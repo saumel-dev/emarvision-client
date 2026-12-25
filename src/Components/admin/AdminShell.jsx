@@ -8,7 +8,7 @@ import Link from "next/link";
 import Sidebar from "./Sidebar";
 import ThemeToggle from "@/Components/ThemeToggle";
 
-export default function AdminShell({ user, newInquiries, children }) {
+export default function AdminShell({ user, newInquiries, children, logos }) {
   const [open, setOpen] = useState(false);
   const [flash, setFlash] = useState("");
   const pathname = usePathname();
@@ -39,7 +39,7 @@ export default function AdminShell({ user, newInquiries, children }) {
         </button>
         <Link href="/admin">
           <Image
-            src="/assets/logo.svg"
+            src={logos?.darkLogo || "/assets/logo.svg"}
             alt="Emarvision"
             width={100}
             height={18}
@@ -65,6 +65,7 @@ export default function AdminShell({ user, newInquiries, children }) {
         <Sidebar
           user={user}
           newInquiries={newInquiries}
+          logos={logos}
           onClose={() => setOpen(false)}
         />
       </div>

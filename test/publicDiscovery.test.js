@@ -49,5 +49,6 @@ test("Organization and Service JSON-LD serialize script-breaking characters safe
   const homePage = await readFile(new URL("../src/app/[locale]/page.js", import.meta.url), "utf8");
   assert.match(servicePage, /"@type": "Service"/);
   assert.match(servicePage, /serializeJsonLd\(serviceJsonLd\)/);
-  assert.match(homePage, /serializeJsonLd\(ORGANIZATION_JSON_LD\)/);
+  assert.match(homePage, /logo: new URL\(branding\.darkLogo/);
+  assert.match(homePage, /serializeJsonLd\(organization\)/);
 });

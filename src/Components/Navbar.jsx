@@ -45,7 +45,7 @@ function DotIcon() {
 const ctaBase =
   "items-center justify-center gap-3 rounded-[48px] border border-brand/20 bg-linear-to-b from-brand/10 to-brand/25 px-7 text-sm uppercase leading-[26px] text-white transition hover:from-brand/20 hover:to-brand/35";
 
-export default function Navbar() {
+export default function Navbar({ logos }) {
   const t = useTranslations("Navbar");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -111,7 +111,7 @@ export default function Navbar() {
           className="justify-self-start"
           onClick={() => setMenuOpen(false)}
         >
-          <BrandLogo priority />
+          <BrandLogo priority logos={logos} />
         </Link>
 
         {/* Links (desktop only) */}

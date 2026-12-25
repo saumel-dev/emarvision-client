@@ -4,6 +4,7 @@ import { connectDB } from "@/app/lib/db";
 import Branding from "@/app/lib/models/Branding";
 import { DEFAULT_BRANDING } from "@/app/lib/branding";
 import { scheduleAuditLog } from "@/app/lib/auditLog";
+import { revalidateTag } from "next/cache";
 
 export const runtime = "nodejs";
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -48,6 +49,7 @@ export async function PUT(request) {
   try {
     const url = await upload(file); await connectDB();
     await Branding.findOneAndUpdate({key:"default"},{$set:{[theme+"Logo"]:url},$setOnInsert:{key:"default"}},{upsert:true,new:true});
+    revalidateTag("site-branding", "max");
     scheduleAuditLog({actorId:String(session.user.id),action:"branding_logo_updated",resourceType:"branding",recordId:theme});
     return NextResponse.json({url});
   } catch { return NextResponse.json({error:"Could not save logo."},{status:500}); }
@@ -57,6 +59,6 @@ export async function DELETE(request) {
   const { error, session } = await requireAdmin(); if (error) return error;
   const theme = new URL(request.url).searchParams.get("theme");
   if (!["light","dark"].includes(theme)) return NextResponse.json({error:"Invalid theme."},{status:400});
-  try { await connectDB(); await Branding.findOneAndUpdate({key:"default"},{$set:{[theme+"Logo"]:""},$setOnInsert:{key:"default"}},{upsert:true}); scheduleAuditLog({actorId:String(session.user.id),action:"branding_logo_reset",resourceType:"branding",recordId:theme}); return NextResponse.json({url:DEFAULT_BRANDING[theme+"Logo"]}); }
+  try { await connectDB(); await Branding.findOneAndUpdate({key:"default"},{$set:{[theme+"Logo"]:""},$setOnInsert:{key:"default"}},{upsert:true}); revalidateTag("site-branding", "max"); scheduleAuditLog({actorId:String(session.user.id),action:"branding_logo_reset",resourceType:"branding",recordId:theme}); return NextResponse.json({url:DEFAULT_BRANDING[theme+"Logo"]}); }
   catch { return NextResponse.json({error:"Could not reset logo."},{status:500}); }
 }

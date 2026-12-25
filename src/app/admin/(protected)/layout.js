@@ -5,6 +5,7 @@ import { connectDB } from "@/app/lib/db";
 import Inquiry from "@/app/lib/models/Inquiry";
 import AdminShell from "@/Components/admin/AdminShell";
 import { safeLog } from "@/app/lib/safeLog";
+import { getBranding } from "@/app/lib/branding";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +26,10 @@ export default async function ProtectedAdminLayout({ children }) {
 
   await connectDB();
   const newInquiries = await Inquiry.countDocuments({ status: "new" });
+  const logos = await getBranding();
 
   return (
-    <AdminShell user={session.user} newInquiries={newInquiries}>
+    <AdminShell user={session.user} newInquiries={newInquiries} logos={logos}>
       {children}
     </AdminShell>
   );

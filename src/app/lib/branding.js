@@ -1,5 +1,6 @@
 import { connectDB } from "@/app/lib/db";
 import Branding from "@/app/lib/models/Branding";
+import { unstable_cache } from "next/cache";
 
 export const DEFAULT_BRANDING = {
   lightLogo: "/assets/logo_dark.svg",
@@ -7,7 +8,7 @@ export const DEFAULT_BRANDING = {
   watermark: "/assets/footer/Wordmark.svg",
 };
 
-export async function getBranding() {
+const readBranding = unstable_cache(async () => {
   try {
     await connectDB();
     const record = await Branding.findOne({ key: "default" }).lean();
@@ -19,4 +20,6 @@ export async function getBranding() {
   } catch {
     return DEFAULT_BRANDING;
   }
-}
+}, ["site-branding"], { tags: ["site-branding"], revalidate: false });
+
+export async function getBranding() { return readBranding(); }

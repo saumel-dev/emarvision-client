@@ -49,7 +49,7 @@ function NavItem({ href, label, Icon, exact, badge, onClose }) {
   );
 }
 
-export default function Sidebar({ user, newInquiries = 0, onClose }) {
+export default function Sidebar({ user, newInquiries = 0, onClose, logos }) {
   const router = useRouter();
 
   const navItems = [
@@ -76,7 +76,7 @@ export default function Sidebar({ user, newInquiries = 0, onClose }) {
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <Link href="/admin" onClick={onClose}>
-          <BrandLogo className="h-8 w-auto" />
+          <BrandLogo className="h-8 w-auto" logos={logos} />
         </Link>
         {onClose && (
           <button

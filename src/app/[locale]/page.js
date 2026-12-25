@@ -11,6 +11,7 @@ import Stats from "@/Components/Stats";
 import Trust from "@/Components/Trust";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createPageMetadata, ORGANIZATION_JSON_LD, serializeJsonLd } from "@/app/lib/seo";
+import { getBranding } from "@/app/lib/branding";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -23,10 +24,12 @@ export default async function HomePage({ params }) {
   setRequestLocale(locale);
 
   const t = await getTranslations("Home");
+  const branding = await getBranding();
+  const organization = { ...ORGANIZATION_JSON_LD, logo: new URL(branding.darkLogo, "https://www.emarvision.com").href };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ORGANIZATION_JSON_LD) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(organization) }} />
       <main>
       <Hero></Hero>
       <Stats></Stats>

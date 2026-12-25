@@ -14,6 +14,7 @@ import "../globals.css";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import { SITE_URL } from "@/app/lib/seo";
+import { getBranding } from "@/app/lib/branding";
 
 export const metadata = { metadataBase: new URL(SITE_URL) };
 
@@ -70,6 +71,7 @@ export default async function LocaleLayout({ children, params }) {
   setRequestLocale(locale);
 
   const dir = rtlLocales.includes(locale) ? "rtl" : "ltr";
+  const logos = await getBranding();
 
   return (
     <html
@@ -80,7 +82,7 @@ export default async function LocaleLayout({ children, params }) {
     >
       <body className="min-h-screen flex flex-col" suppressHydrationWarning>
         <NextIntlClientProvider>
-          <Navbar />
+          <Navbar logos={logos} />
           {children}
           <Footer></Footer>
         </NextIntlClientProvider>
