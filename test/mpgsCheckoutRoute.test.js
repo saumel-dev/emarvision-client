@@ -104,6 +104,7 @@ test("browser return checks its attempt indicator, then retrieves and verifies t
     NEXT_PUBLIC_BASE_URL: "https://shop.example.test",
   });
   const application = {
+    trackingCode: "EMV-2026-ABCDEF123456",
     applicant: { locale: "en" },
     payment: { method: "onlineCard", status: "pending", verifiedBy: "", verifiedAt: null, mpgsAttempts: [{ orderId: "EMV-return", sessionId: "session", successIndicator: "browser-indicator", amount: 25.5, currency: "SAR", state: "initiated" }] },
     async save() { this.saved = true; },
@@ -117,11 +118,21 @@ test("browser return checks its attempt indicator, then retrieves and verifies t
   try {
     const invalid = await checkoutReturn({ url: "https://shop.example.test/api/applications/checkout/return?mpgsOrderId=EMV-return&resultIndicator=wrong", headers: new Headers({ "x-forwarded-for": "203.0.113.12" }) });
     assert.equal(invalid.status, 303);
+    assert.equal(new URL(invalid.headers.get("location")).searchParams.get("checkout"), "return");
+    assert.equal(new URL(invalid.headers.get("location")).searchParams.get("trackingCode"), application.trackingCode);
+    assert.equal(new URL(invalid.headers.get("location")).searchParams.get("mpgsOrderId"), "EMV-return");
     assert.equal(application.payment.status, "pending");
     assert.equal(retrievals, 0);
     const verified = await checkoutReturn({ url: "https://shop.example.test/api/applications/checkout/return?mpgsOrderId=EMV-return&resultIndicator=browser-indicator", headers: new Headers({ "x-forwarded-for": "203.0.113.12" }) });
     assert.equal(verified.status, 303);
-    assert.equal(new URL(verified.headers.get("location")).searchParams.get("checkout"), "paid");
+    const location = new URL(verified.headers.get("location"));
+    assert.equal(location.searchParams.get("checkout"), "return");
+    assert.equal(location.searchParams.get("trackingCode"), application.trackingCode);
+    assert.equal(location.searchParams.get("mpgsOrderId"), "EMV-return");
+    assert.equal(location.searchParams.has("status"), false);
+    assert.notEqual(location.searchParams.get("checkout"), "paid");
+    assert.equal(location.searchParams.has("email"), false);
+    assert.equal(location.searchParams.has("phone"), false);
     assert.equal(retrievals, 1);
     assert.equal(application.payment.status, "paid");
     assert.equal(application.payment.mpgsAttempts[0].state, "paid");

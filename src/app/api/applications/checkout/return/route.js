@@ -12,9 +12,12 @@ function indicatorsMatch(received, expected) {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-function redirectToResult(request, locale, result) {
+function redirectToResult(request, locale, trackingCode = "", orderId = "") {
   const site = getMpgsCheckoutConfig()?.siteUrl || new URL(request.url).origin;
-  const target = new URL(`/${locale}/track?checkout=${encodeURIComponent(result)}`, site);
+  const target = new URL(`/${locale}/track`, site);
+  target.searchParams.set("checkout", "return");
+  if (/^EMV-\d{4}-[A-F0-9]{12}$/.test(trackingCode)) target.searchParams.set("trackingCode", trackingCode);
+  if (/^[A-Za-z0-9_-]{1,40}$/.test(orderId)) target.searchParams.set("mpgsOrderId", orderId);
   return new Response(null, { status: 303, headers: { Location: target.toString(), "Cache-Control": "no-store, max-age=0" } });
 }
 
@@ -22,12 +25,14 @@ export async function GET(request) {
   const url = new URL(request.url);
   const orderId = url.searchParams.get("mpgsOrderId") || "";
   const resultIndicator = url.searchParams.get("resultIndicator") || "";
-  if (!orderId || orderId.length > 40 || !getMpgsCheckoutConfig()) return redirectToResult(request, "en", "unverified");
+  if (!orderId || orderId.length > 40 || !getMpgsCheckoutConfig()) return redirectToResult(request, "en");
+  let trackingCode = "";
   try {
-    if (!(await rateLimit(`mpgs-return:${requestAddress(request)}`, 10, 60_000))) return redirectToResult(request, "en", "pending");
+    if (!(await rateLimit(`mpgs-return:${requestAddress(request)}`, 10, 60_000))) return redirectToResult(request, "en");
     await connectDB();
     const application = await Application.findOne({ $or: [{ "payment.mpgsAttempts.orderId": orderId }, { "payment.mpgsOrderId": orderId }] });
-    if (!application || application.payment?.method !== "onlineCard") return redirectToResult(request, "en", "unverified");
+    if (!application || application.payment?.method !== "onlineCard") return redirectToResult(request, "en");
+    trackingCode = application.trackingCode || "";
     if (!Array.isArray(application.payment.mpgsAttempts)) application.payment.mpgsAttempts = [];
     let attempt = application.payment.mpgsAttempts.find((entry) => entry.orderId === orderId);
     if (!attempt && application.payment.mpgsOrderId === orderId) {
@@ -35,7 +40,7 @@ export async function GET(request) {
       application.payment.mpgsAttempts.push(attempt);
     }
     const locale = ["en", "ar", "bn", "hi", "id"].includes(application.applicant?.locale) ? application.applicant.locale : "en";
-    if (!attempt || !indicatorsMatch(resultIndicator, attempt.successIndicator)) return redirectToResult(request, locale, "unverified");
+    if (!attempt || !indicatorsMatch(resultIndicator, attempt.successIndicator)) return redirectToResult(request, locale, trackingCode, orderId);
     let result;
     try {
       const order = await retrieveMpgsOrder({ orderId });
@@ -46,8 +51,8 @@ export async function GET(request) {
     }
     applyMpgsReconciliation(application, attempt, result);
     await application.save();
-    return redirectToResult(request, locale, result.state);
+    return redirectToResult(request, locale, trackingCode, orderId);
   } catch {
-    return redirectToResult(request, "en", "pending");
+    return redirectToResult(request, "en", trackingCode, orderId);
   }
 }
