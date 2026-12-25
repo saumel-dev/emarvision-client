@@ -24,12 +24,13 @@ test("company and security routes preserve existing forms and share settings tab
   assert.match(protectedLayout, /role !== "admin"/);
 });
 
-test("branding is a placeholder and settings sidebar remains active for all settings routes", async () => {
+test("branding form and settings sidebar remain protected and active for all settings routes", async () => {
   const [branding, sidebar] = await Promise.all([
     readFile(new URL("branding/page.js", base), "utf8"),
     readFile(new URL("../../../../Components/admin/Sidebar.jsx", base), "utf8"),
   ]);
-  assert.match(branding, /Coming soon/);
+  assert.match(branding, /BrandingForm/);
+  assert.match(branding, /SettingsTabs/);
   assert.match(sidebar, /href: "\/admin\/settings\/company", label: "Settings"/);
   assert.match(sidebar, /pathname\.startsWith\(href\)/);
 });

@@ -4,11 +4,11 @@ import { safeLog } from "@/app/lib/safeLog";
 
 const ACTIONS = new Set([
   "application_stage_changed", "application_payment_status_changed", "application_document_deleted",
-  "applications_exported", "inquiries_exported", "admin_deactivated", "admin_activated", "record_deleted",
+  "applications_exported", "inquiries_exported", "admin_deactivated", "admin_activated", "record_deleted", "branding_logo_updated", "branding_logo_reset",
 ]);
 const RESOURCES = new Set([
   "application", "document", "inquiry", "client", "project", "product", "admin_user",
-  "applications_export", "inquiries_export",
+  "applications_export", "inquiries_export", "branding",
 ]);
 const SAFE_VALUE = /^[A-Za-z0-9_-]{1,80}$/;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
