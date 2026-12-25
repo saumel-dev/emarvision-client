@@ -23,7 +23,7 @@ export async function GET(_request, { params }) {
     gallery: (config.description.gallery ?? []).map(({ url, alt }) => ({ url, alt: localized(alt) })),
     faqs: (config.description.faqs ?? []).map(({ question, answer }) => ({ question: localized(question), answer: localized(answer) })),
   } : null;
-  const documents = config?.documents?.enabled ? (config.documents.items ?? []).map(({ _id, name, description: detail, required, allowedTypes, maxFileSizeMb }) => ({ id: String(_id), name: localized(name), description: localized(detail), required, allowedTypes, maxFileSizeMb })) : [];
+  const documents = config?.documents?.enabled ? (config.documents.items ?? []).map(({ _id, name, description: detail, required, allowedTypes, maxFileSizeMb }) => ({ id: String(_id), name: localized(name), description: localized(detail), required, allowedTypes, maxFileSizeMb: Math.min(4, maxFileSizeMb || 4) })) : [];
   const pricing = config?.pricing?.enabled ? {
     mode: config.pricing.mode,
     basePrice: config.pricing.basePrice,

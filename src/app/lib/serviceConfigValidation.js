@@ -46,7 +46,7 @@ function cleanDocuments(items) {
   if (!Array.isArray(items) || items.length > 50) throw new Error("Document list is invalid.");
   return items.map((item) => {
     if (!Array.isArray(item.allowedTypes) || item.allowedTypes.length < 1 || item.allowedTypes.some((type) => !fileTypes.includes(type))) throw new Error("Each document needs valid allowed file types.");
-    return { name: cleanLocalized(item.name, 300), description: cleanLocalized(item.description, 1000), required: bool(item.required, "Document required"), allowedTypes: [...new Set(item.allowedTypes)], maxFileSizeMb: number(item.maxFileSizeMb, "Maximum file size", 100) || 1 };
+    return { name: cleanLocalized(item.name, 300), description: cleanLocalized(item.description, 1000), required: bool(item.required, "Document required"), allowedTypes: [...new Set(item.allowedTypes)], maxFileSizeMb: Math.min(4, number(item.maxFileSizeMb, "Maximum file size", 100) || 1) };
   });
 }
 

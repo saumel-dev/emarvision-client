@@ -50,13 +50,10 @@ test("bulk-images hides database failures", async () => {
 });
 
 function uploadRequest(formData) {
-  return {
-    headers: new Headers(),
-    formData: async () => {
-      if (formData instanceof Error) throw formData;
-      return formData;
-    },
-  };
+  if (formData instanceof Error) return new Request("http://localhost/api/admin/upload", { method: "POST", headers: { "content-type": "multipart/form-data; boundary=invalid" }, body: "broken" });
+  const multipart = new FormData();
+  for (const [key, value] of formData) if (value !== null) multipart.set(key, value);
+  return new Request("http://localhost/api/admin/upload", { method: "POST", body: multipart });
 }
 
 test("upload returns 400 for malformed form data and absent/non-file file field", async () => {

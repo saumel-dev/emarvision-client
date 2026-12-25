@@ -5,9 +5,11 @@ import Product from "@/app/lib/models/Product";
 import ServiceConfig from "@/app/lib/models/ServiceConfig";
 import ApplicationUpload from "@/app/lib/models/ApplicationUpload";
 import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
+import { readLimitedFormData } from "@/app/lib/readLimitedFormData";
 
 export const runtime = "nodejs";
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_BYTES + 256 * 1024;
 const cloud = () => ({ name: process.env.CLOUDINARY_CLOUD_NAME, key: process.env.CLOUDINARY_API_KEY, secret: process.env.CLOUDINARY_API_SECRET });
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -25,18 +27,18 @@ function uploadSignature(params, secret) {
 
 export async function POST(request) {
   if (!(await rateLimit(`app-upload:${requestAddress(request)}`, 12, 60_000))) return NextResponse.json({ error: "Please wait before uploading more files." }, { status: 429 });
-  const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 6 * 1024 * 1024) return NextResponse.json({ error: "Upload must be no larger than 5 MB." }, { status: 413 });
+  const bounded = await readLimitedFormData(request, MAX_REQUEST_BYTES);
+  if (bounded.error === "BODY_TOO_LARGE") return NextResponse.json({ error: "Upload must be no larger than 4 MB." }, { status: 413 });
+  if (bounded.error) return NextResponse.json({ error: "Invalid upload." }, { status: 400 });
   const { name, key, secret } = cloud();
   if (!name || !key || !secret) return NextResponse.json({ error: "Secure document storage is not configured." }, { status: 503 });
-  let form;
-  try { form = await request.formData(); } catch { return NextResponse.json({ error: "Invalid upload." }, { status: 400 }); }
+  const form = bounded.formData;
   const file = form.get("file");
   const serviceId = String(form.get("serviceId") || "").slice(0, 80);
   const kind = String(form.get("kind") || "document");
   const requirementId = String(form.get("requirementId") || "").slice(0, 80);
   if (!file || typeof file === "string" || !serviceId || !["document", "bankSlip"].includes(kind)) return NextResponse.json({ error: "File and service are required." }, { status: 400 });
-  if (file.size < 1 || file.size > MAX_BYTES) return NextResponse.json({ error: "Files must be no larger than 5 MB." }, { status: 400 });
+  if (file.size < 1 || file.size > MAX_BYTES) return NextResponse.json({ error: "Files must be no larger than 4 MB." }, { status: 400 });
   const bytes = Buffer.from(await file.arrayBuffer());
   const detected = sniff(bytes);
   if (!detected || (file.type && file.type !== detected.mime)) return NextResponse.json({ error: "Only valid PDF, JPG, or PNG files are accepted." }, { status: 400 });
@@ -48,7 +50,7 @@ export async function POST(request) {
     const item = config.documents?.enabled ? config.documents.items.find((entry) => String(entry._id) === requirementId) : null;
     const formField = config.applicationForm?.enabled ? config.applicationForm.fields.find((entry) => String(entry._id) === requirementId && entry.type === "file") : null;
     if (!item && !formField) return NextResponse.json({ error: "This service does not accept that document." }, { status: 400 });
-    if (item && (!item.allowedTypes.includes(detected.format) || file.size > Math.min(5, item.maxFileSizeMb) * 1024 * 1024)) return NextResponse.json({ error: "File type or size does not match this document requirement." }, { status: 400 });
+    if (item && (!item.allowedTypes.includes(detected.format) || file.size > Math.min(4, item.maxFileSizeMb) * 1024 * 1024)) return NextResponse.json({ error: "File type or size does not match this document requirement." }, { status: 400 });
   } else if (!config.payment?.enabled || !config.payment.methods?.bankTransfer) return NextResponse.json({ error: "Bank transfer is unavailable for this service." }, { status: 400 });
 
   const timestamp = String(Math.floor(Date.now() / 1000));

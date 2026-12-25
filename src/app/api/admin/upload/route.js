@@ -1,12 +1,18 @@
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
-import { getAdminUploadRequestSizeError, logAdminImageProviderFailure, validateAdminImageFile } from "@/app/lib/adminImageValidation";
+import { logAdminImageProviderFailure, validateAdminImageFile } from "@/app/lib/adminImageValidation";
+import { readLimitedFormData } from "@/app/lib/readLimitedFormData";
 
 export async function POST(request) {
   try {
     const { error } = await requireAdmin();
     if (error) return error;
+
+  const bounded = await readLimitedFormData(request, 4 * 1024 * 1024 + 256 * 1024);
+  if (bounded.error === "BODY_TOO_LARGE") return NextResponse.json({ error: "Image upload request is too large." }, { status: 413 });
+  if (bounded.error) return NextResponse.json({ error: "Request must contain valid form data." }, { status: 400 });
+  const formData = bounded.formData;
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
@@ -14,16 +20,6 @@ export async function POST(request) {
 
   if (!cloudName || !apiKey || !apiSecret) {
     return NextResponse.json({ error: "Image upload is unavailable." }, { status: 500 });
-  }
-
-  const requestSizeError = getAdminUploadRequestSizeError(request.headers.get("content-length"));
-  if (requestSizeError) return NextResponse.json({ error: requestSizeError }, { status: 400 });
-
-  let formData;
-  try {
-    formData = await request.formData();
-  } catch {
-    return NextResponse.json({ error: "Request must contain valid form data." }, { status: 400 });
   }
   const file = formData.get("file");
 
