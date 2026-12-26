@@ -279,13 +279,17 @@ test("admin user API lists and toggles only after admin authorization", async ()
   globalThis.__adminUserMock = {
     users: h.users,
     locks: h.locks,
-    banUser: async ({ body }) => {
+    banUser: async ({ body, headers }) => {
+      assert.ok(headers instanceof Headers);
       const user = h.data.find((entry) => entry._id.equals(new ObjectId(body.userId)));
       user.banned = true;
       h.calls.banned.push(body.userId);
       return { user };
     },
-    unbanUser: async ({ body }) => h.manager.activate({ userId: body.userId }),
+    unbanUser: async ({ body, headers }) => {
+      assert.ok(headers instanceof Headers);
+      return h.manager.activate({ userId: body.userId });
+    },
   };
   globalThis.__adminProductMock = { authResult: { session: { user: { id: ID_B, role: "admin" } } } };
   const listed = await GET();

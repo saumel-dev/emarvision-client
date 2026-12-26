@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { after } from "node:test";
 import { writeFileSync } from "node:fs";
 import mongoose from "mongoose";
+import { ObjectId } from "mongodb";
 import { connectDB } from "../../src/app/lib/db.js";
 import { createAdminUserManagement } from "../../src/app/lib/adminUserManagement.js";
 import Policy from "../../src/app/lib/models/Policy.js";
@@ -52,16 +53,19 @@ test("real MongoDB lock serializes admin deactivation checks and releases its te
   const existing = await locks.findOne({ _id: "active-admin-users" });
   assert.equal(existing, null, "dedicated test lock collection must be empty before this test");
 
-  const users = [{ _id: "admin-a", role: "admin", banned: false }, { _id: "admin-b", role: "admin", banned: false }];
+  const adminA = new ObjectId();
+  const adminB = new ObjectId();
+  const users = [{ _id: adminA, role: "admin", banned: false }, { _id: adminB, role: "admin", banned: false }];
   const collection = {
-    findOne: async ({ _id }) => users.find((user) => user._id === _id) ?? null,
+    findOne: async ({ _id }) => users.find((user) => user._id instanceof ObjectId && user._id.equals(_id)) ?? null,
     find: () => ({ toArray: async () => users.map((user) => ({ ...user })) }),
   };
   const manager = createAdminUserManagement({
     collection,
     lockCollection: locks,
-    banUser: async ({ body }) => {
-      const user = users.find((entry) => entry._id === body.userId);
+    banUser: async ({ body, headers }) => {
+      assert.ok(headers instanceof Headers);
+      const user = users.find((entry) => entry._id.toHexString() === body.userId);
       user.banned = true;
       return { user };
     },
@@ -69,8 +73,8 @@ test("real MongoDB lock serializes admin deactivation checks and releases its te
   });
 
   const results = await Promise.allSettled([
-    manager.deactivate({ userId: "admin-a", actorId: "admin-b" }),
-    manager.deactivate({ userId: "admin-b", actorId: "admin-a" }),
+    manager.deactivate({ userId: adminA.toHexString(), actorId: adminB.toHexString(), headers: new Headers() }),
+    manager.deactivate({ userId: adminB.toHexString(), actorId: adminA.toHexString(), headers: new Headers() }),
   ]);
   assert.equal(results.filter(({ status }) => status === "fulfilled").length, 1);
   assert.equal(results.filter(({ status, reason }) => status === "rejected" && reason.message === "LAST_ACTIVE_ADMIN").length, 1);

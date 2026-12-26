@@ -65,7 +65,6 @@ export default function ChangePasswordForm() {
       res = await authClient.changePassword({
         currentPassword: current,
         newPassword: next,
-        revokeOtherSessions: false,
       });
     } catch {
       setErrorMsg("Could not change password. Please try again.");

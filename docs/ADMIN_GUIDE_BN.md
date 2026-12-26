@@ -61,6 +61,13 @@
 3. এই page-এ নতুন user তৈরি হয় না। Account তৈরি/role দেওয়া admin owner-এর নিয়ন্ত্রিত setup command দিয়ে করতে হয়—নিজে terminal বা database command চালাবেন না।
 4. নিজের বা একমাত্র জরুরি admin account deactivate করার আগে owner-এর সঙ্গে নিশ্চিত করুন যেন কেউ access হারিয়ে না ফেলে।
 
+### নতুন admin-এর password
+
+- নতুন admin যোগ করার সময় owner একটি অস্থায়ী password দেন। এটি শুধু account তৈরির অনুরোধে ব্যবহার হয়; password বা তার hash আলাদা নথি, database field বা log-এ রাখা হয় না।
+- অস্থায়ী password admin-কে নিরাপদ পথে দিন। admin প্রথম সুযোগে **Settings → Change Password** থেকে নতুন password দেবেন। বর্তমান password-ই নতুন password হিসেবে দিলে server পরিবর্তনটি গ্রহণ করবে না।
+- password বদলালে বর্তমান login চালু থাকে, কিন্তু অন্য device/session-গুলো server থেকে বাতিল হয়।
+- password বা login code chat, email thread, screenshot বা support ticket-এ পাঠাবেন না।
+
 ## ৮. Audit log দেখা
 
 1. **Audit log** খুলুন (`/admin/audit-logs`)।

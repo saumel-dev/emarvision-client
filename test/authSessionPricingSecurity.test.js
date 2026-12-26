@@ -14,6 +14,7 @@ function resetMocks() {
   globalThis.__securityRateCalls = 0;
   globalThis.__securityAuthDbCalls = 0;
   globalThis.__securityAuthRequests = [];
+  globalThis.__securityAuthBodies = [];
   globalThis.__securityRateKeys = [];
   globalThis.__securityRateCounts = new Map();
   globalThis.__securityDbCalls = 0;
@@ -69,13 +70,45 @@ test("client-supplied isOwner is not accepted by Better Auth user input", async 
 
 test("email login, logout, session, and password-change HTTP routes remain available", async () => {
   resetMocks();
-  for (const pathname of ["/api/auth/sign-in/email", "/api/auth/sign-out", "/api/auth/change-password"]) {
+  for (const pathname of ["/api/auth/sign-in/email", "/api/auth/sign-out"]) {
     assert.equal((await authPost(request(`https://www.emarvision.com${pathname}`))).status, 200);
   }
+  assert.equal((await authPost(request("https://www.emarvision.com/api/auth/change-password", {
+    currentPassword: "old-password", newPassword: "new-password",
+  }))).status, 200);
   assert.equal((await authGet(request("https://www.emarvision.com/api/auth/get-session"))).status, 200);
   assert.deepEqual(globalThis.__securityAuthRequests, [
     "/api/auth/sign-in/email", "/api/auth/sign-out", "/api/auth/change-password", "/api/auth/get-session",
   ]);
+});
+
+test("password change rejects an unchanged password and always revokes other sessions server-side", async () => {
+  resetMocks();
+  const samePassword = await authPost(request("https://www.emarvision.com/api/auth/change-password", {
+    currentPassword: "same-secret", newPassword: "same-secret", revokeOtherSessions: false,
+  }));
+  assert.equal(samePassword.status, 400);
+  assert.equal(globalThis.__securityAuthRequests.length, 0);
+  assert.equal(globalThis.__securityAuthDbCalls, 0);
+
+  const changed = await authPost(request("https://www.emarvision.com/api/auth/change-password", {
+    currentPassword: "old-secret", newPassword: "new-secret", revokeOtherSessions: false,
+  }));
+  assert.equal(changed.status, 200);
+  assert.deepEqual(globalThis.__securityAuthBodies, [{
+    currentPassword: "old-secret", newPassword: "new-secret", revokeOtherSessions: true,
+  }]);
+  for (const pathname of ["/api/auth/change%2Dpassword", "/api/auth//change-password/"]) {
+    assert.equal((await authPost(request(`https://www.emarvision.com${pathname}`, {
+      currentPassword: "old-secret", newPassword: "another-new-secret", revokeOtherSessions: false,
+    }))).status, 200, `${pathname} still uses the guarded password-change path`);
+  }
+  assert.equal(globalThis.__securityAuthBodies.length, 3);
+  assert.ok(globalThis.__securityAuthBodies.every((body) => body.revokeOtherSessions === true));
+  assert.deepEqual(globalThis.__securityAuthRequests, [
+    "/api/auth/change-password", "/api/auth/change-password", "/api/auth/change-password",
+  ]);
+  assert.equal(globalThis.__securityAuthDbCalls, 3);
 });
 
 test("admin setup/reset return production 404 before reading secret or touching DB; development secret guard remains active", async () => {
