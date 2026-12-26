@@ -15,6 +15,9 @@ function resetMocks() {
   globalThis.__securityAuthDbCalls = 0;
   globalThis.__securityAuthRequests = [];
   globalThis.__securityAuthBodies = [];
+  globalThis.__securityUserUpdates = [];
+  delete globalThis.__securityAuthSession;
+  delete globalThis.__securityStoredUser;
   globalThis.__securityRateKeys = [];
   globalThis.__securityRateCounts = new Map();
   globalThis.__securityDbCalls = 0;
@@ -80,6 +83,33 @@ test("email login, logout, session, and password-change HTTP routes remain avail
   assert.deepEqual(globalThis.__securityAuthRequests, [
     "/api/auth/sign-in/email", "/api/auth/sign-out", "/api/auth/change-password", "/api/auth/get-session",
   ]);
+});
+
+test("flagged new admins cannot use other auth endpoints, but password change clears the server flag and logout stays open", async () => {
+  resetMocks();
+  const userId = "0000000000000000000000aa";
+  globalThis.__securityAuthSession = { user: { id: userId, role: "admin" } };
+  globalThis.__securityStoredUser = { _id: { toString: () => userId }, role: "admin", isOwner: false, mustChangePassword: true, banned: false };
+
+  assert.equal((await authGet(request("https://www.emarvision.com/api/auth/get-session"))).status, 403);
+  assert.equal((await authPost(request("https://www.emarvision.com/api/auth/sign-out"))).status, 200);
+
+  const changed = await authPost(request("https://www.emarvision.com/api/auth/change-password", {
+    currentPassword: "old-secret", newPassword: "new-secret",
+  }));
+  assert.equal(changed.status, 200);
+  assert.equal(globalThis.__securityStoredUser.mustChangePassword, false);
+  assert.equal(globalThis.__securityUserUpdates.length, 1);
+  assert.equal(globalThis.__securityUserUpdates[0].filter._id.toHexString(), userId);
+
+  globalThis.__securityStoredUser.mustChangePassword = true;
+  globalThis.__securityStoredUser.isOwner = true;
+  globalThis.__securityAuthSession = { user: { id: userId, role: "admin", isOwner: false } };
+  assert.equal((await authGet(request("https://www.emarvision.com/api/auth/get-session"))).status, 200);
+
+  globalThis.__securityStoredUser.isOwner = false;
+  globalThis.__securityStoredUser.mustChangePassword = false;
+  assert.equal((await authGet(request("https://www.emarvision.com/api/auth/get-session"))).status, 200);
 });
 
 test("password change rejects an unchanged password and always revokes other sessions server-side", async () => {

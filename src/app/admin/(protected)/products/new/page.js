@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { requireAdminPage } from "@/app/lib/requireAdminPage";
 import ProductForm from "../ProductForm";
 
 export default async function NewProductPage({ searchParams }) {
+  await requireAdminPage();
   const params = await searchParams;
   const itemType = params?.type === "service" ? "service" : "product";
 

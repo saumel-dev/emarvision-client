@@ -5,6 +5,7 @@ import { requireAdmin } from "@/app/lib/requireAdmin";
 import { requireOwner, isStoredOwner } from "@/app/lib/requireOwner";
 import { createAdminUserManagement } from "@/app/lib/adminUserManagement";
 import { scheduleAuditLog } from "@/app/lib/auditLog";
+import { parseMongoUserId } from "@/app/lib/ownerUserLookup";
 
 export const maxDuration = 20;
 
@@ -104,8 +105,14 @@ export async function POST(request) {
     // requireOwner has already authorized this request from the stored user row.
     // Keep this Better Auth call server-internal: forwarding the session headers
     // applies Better Auth role permissions, which do not know our isOwner field.
-    const created = await auth.api.createUser({ body: { name, email, password, role: "admin", data: { isOwner: false } } });
+    const created = await auth.api.createUser({ body: { name, email, password, role: "admin", data: { isOwner: false, mustChangePassword: true } } });
     const userId = String(created.user.id);
+    const objectId = parseMongoUserId(userId);
+    if (!objectId) throw new Error("Could not create admin user.");
+    await authDB.collection("user").updateOne(
+      { _id: objectId, role: "admin", isOwner: { $ne: true } },
+      { $set: { mustChangePassword: true } },
+    );
     scheduleAuditLog({ actorId: String(session.user.id), action: "admin_created", resourceType: "admin_user", recordId: userId });
     return NextResponse.json({ id: userId, name, email }, { status: 201 });
   } catch (error) {

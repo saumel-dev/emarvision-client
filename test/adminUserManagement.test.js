@@ -311,14 +311,23 @@ test("admin user API lists and toggles only after admin authorization", async ()
 
 test("DB-authorized owner session without an isOwner session field creates admin internally with an 8-character password", async () => {
   let createInput;
-  globalThis.__adminUserMock = { users: {}, locks: {}, createUser: async (input) => { createInput = input; return { user: { id: "new-admin" } }; } };
+  const newId = new ObjectId();
+  let flagUpdate;
+  globalThis.__adminUserMock = {
+    users: { updateOne: async (filter, update) => { flagUpdate = { filter, update }; return { matchedCount: 1, modifiedCount: 1 }; } },
+    locks: {},
+    createUser: async (input) => { createInput = input; return { user: { id: newId.toHexString() } }; },
+  };
   globalThis.__adminProductMock = { authResult: { session: { user: { id: "owner-id", email: "admin@emarvision.com", name: "Owner", role: "admin" } } } };
   globalThis.__deferAfter = true;
   globalThis.__afterQueue = [];
-  const response = await POST({ json: async () => ({ name: "New Admin", email: "new@example.test", password: "12345678" }) });
+  const response = await POST({ json: async () => ({ name: "New Admin", email: "new@example.test", password: "12345678", mustChangePassword: false, isOwner: true }) });
   assert.equal(response.status, 201);
   assert.equal(createInput.body.password, "12345678");
   assert.equal(createInput.headers, undefined);
+  assert.equal(createInput.body.data.mustChangePassword, true);
+  assert.equal(flagUpdate.filter._id.toHexString(), newId.toHexString());
+  assert.equal(flagUpdate.update.$set.mustChangePassword, true);
 });
 
 test("admin user listing preserves stored isOwner so the owner row can render its badge", async () => {

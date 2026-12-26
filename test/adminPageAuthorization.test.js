@@ -85,6 +85,9 @@ test("requireAdminPage redirects missing and non-admin sessions, and allows an a
   result = { error: { status: 403, reason: "banned session" } };
   await assert.rejects(requireAdminPage(), (error) => error.location === "/admin/login");
 
+  result = { error: { status: 403, code: "PASSWORD_CHANGE_REQUIRED" }, passwordChangeRequired: true };
+  await assert.rejects(requireAdminPage(), (error) => error.location === "/admin/settings/security");
+
   const session = { user: { role: "admin" } };
   result = { session };
   assert.equal(await requireAdminPage(), session);

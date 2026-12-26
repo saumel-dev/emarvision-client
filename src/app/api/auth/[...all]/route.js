@@ -1,6 +1,7 @@
-import { auth, connectAuthDB } from "@/app/lib/auth";
+import { auth, authDB, connectAuthDB } from "@/app/lib/auth";
 import { toNextJsHandler } from "better-auth/next-js";
 import { rateLimit, requestAddress } from "@/app/lib/rateLimit";
+import { findStoredUser, parseMongoUserId } from "@/app/lib/ownerUserLookup";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +36,37 @@ function normalizedAuthPath(request) {
   return pathname.replace(/\/+$/, "").replace(/\/{2,}/g, "/").toLowerCase();
 }
 
+async function currentAuthUser(request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session?.user) return null;
+  const storedUser = await findStoredUser(authDB.collection("user"), session.user.id);
+  return { session, storedUser };
+}
+
+function passwordChangeRequired(current) {
+  return current?.storedUser?.role === "admin" && current.storedUser.isOwner !== true && current.storedUser.mustChangePassword === true;
+}
+
+function passwordChangeBlockedResponse() {
+  return Response.json({ error: "Password change required.", code: "PASSWORD_CHANGE_REQUIRED" }, { status: 403 });
+}
+
+async function clearPasswordChangeFlag(current) {
+  const objectId = parseMongoUserId(current?.session?.user?.id);
+  if (!objectId) return;
+  await authDB.collection("user").updateOne(
+    { _id: objectId, role: "admin", isOwner: { $ne: true }, mustChangePassword: true },
+    { $set: { mustChangePassword: false } },
+  );
+}
+
 async function handlePost(request) {
   if (isAdminPluginRequest(request)) return blockedAdminPluginResponse();
   const path = normalizedAuthPath(request);
+  if (path === "/api/auth/sign-out") {
+    await connectAuthDB();
+    return handlers.POST(request);
+  }
   if (path === "/api/auth/change-password") {
     let body;
     try { body = await request.json(); } catch {
@@ -61,12 +90,17 @@ async function handlePost(request) {
       body: JSON.stringify({ ...body, revokeOtherSessions: true }),
     });
     await connectAuthDB();
-    return handlers.POST(securedRequest);
+    const current = await currentAuthUser(securedRequest);
+    const response = await handlers.POST(securedRequest);
+    if (response.ok) await clearPasswordChangeFlag(current);
+    return response;
   }
   await connectAuthDB();
   if (path === "/api/auth/sign-in/email" && !(await rateLimit(`login:${requestAddress(request)}`, 8, 60_000))) {
     return new Response(JSON.stringify({ error: "Too many login attempts. Please wait before trying again." }), { status: 429, headers: { "Content-Type": "application/json" } });
   }
+  const current = await currentAuthUser(request);
+  if (passwordChangeRequired(current)) return passwordChangeBlockedResponse();
   return handlers.POST(request);
 }
 
@@ -77,10 +111,18 @@ export async function POST(request) {
 export async function GET(request) {
   if (isAdminPluginRequest(request)) return blockedAdminPluginResponse();
   await connectAuthDB();
+  if (passwordChangeRequired(await currentAuthUser(request))) return passwordChangeBlockedResponse();
   return handlers.GET(request);
 }
 
-export function PUT(request) { return isAdminPluginRequest(request) ? blockedAdminPluginResponse() : new Response(null, { status: 405 }); }
-export function PATCH(request) { return isAdminPluginRequest(request) ? blockedAdminPluginResponse() : new Response(null, { status: 405 }); }
-export function DELETE(request) { return isAdminPluginRequest(request) ? blockedAdminPluginResponse() : new Response(null, { status: 405 }); }
-export function OPTIONS(request) { return isAdminPluginRequest(request) ? blockedAdminPluginResponse() : new Response(null, { status: 405 }); }
+async function handleOtherMethod(request) {
+  if (isAdminPluginRequest(request)) return blockedAdminPluginResponse();
+  await connectAuthDB();
+  if (passwordChangeRequired(await currentAuthUser(request))) return passwordChangeBlockedResponse();
+  return new Response(null, { status: 405 });
+}
+
+export function PUT(request) { return handleOtherMethod(request); }
+export function PATCH(request) { return handleOtherMethod(request); }
+export function DELETE(request) { return handleOtherMethod(request); }
+export function OPTIONS(request) { return handleOtherMethod(request); }

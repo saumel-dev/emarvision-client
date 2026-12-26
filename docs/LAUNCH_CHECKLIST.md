@@ -2,6 +2,15 @@
 
 এই নথি `AUDIT.md`-এর Phase 1–4, roadmap ও delivery checklist-এর বর্তমান অবস্থা মিলিয়ে লেখা। `PLAYBOOK.md` নেই। “শেষ” মানে নথি/code কাজ শেষ—live service অনুমোদন বা পরীক্ষা শেষ, এমন নয়।
 
+## বর্তমান code অনুযায়ী admin ও upload নোট
+
+| বিষয় | বর্তমান অবস্থা | হাতে যাচাই |
+|---|---|---|
+| Owner/admin | সব admin route-এ admin session লাগে। `isOwner: true` stored user-ই owner; user-management-এর create/activate/deactivate/remove action owner-only। Admin Users পেজে owner আলাদা দেখা যায়। | client TEST/staging-এ Owner account দিয়ে Admin Users খুলে Owner label দেখবেন; non-owner session দিয়ে একই action দিলে 403 আসে কি না দেখবেন। |
+| প্রথম login-এ password বদল | Owner-এর Admin Users flow-তে তৈরি নতুন non-owner admin-এর stored `mustChangePassword: true` flag বসে। Flag থাকা পর্যন্ত admin page/API ও বাকি auth endpoint বন্ধ; password change সফল হলে server flag `false` করে। Owner ও পুরোনো admin আটকায় না। | client temporary password দিয়ে login করে শুধু `/admin/settings/security` খুলবেন; password বদলের আগে অন্য admin page/API/auth endpoint 403 বা security redirect, change-এর পরে নতুন password দিয়ে login ও admin access যাচাই করবেন। |
+| Popup/confirmation | `ConfirmDialog` এখন client/project/inquiry/product delete, offer remove, bulk-cover overwrite এবং seed error-এ ব্যবহৃত। Cancel/Esc action চালায় না; API failure হলে inline/dialog error দেখায়। | client প্রতিটি popup-এ Cancel ও Esc চাপবেন—কোনো DELETE/upload/seed হবে না; Confirm চাপলে একবার action হবে; ইচ্ছাকৃত failure-এ error দেখা যাবে। |
+| Admin ছবি upload | JPEG, PNG, WebP ও GIF-এর magic bytes যাচাই হয়; file/request limit 4 MB/4.5 MB; প্রতি পাশে সর্বোচ্চ **6000px**। dimension পড়া না গেলে reject হয়; SVG গ্রহণ হয় না। | client TEST/staging-এ চার format-এর 6000×6000 গ্রহণ, 6001px এক পাশে reject, malformed/মাপ-পড়া-যায়-না file reject এবং successful response-এ আগের `{ url }` shape আছে কি না যাচাই করবেন। |
+
 ## ১. Audit-এর আইটেমভিত্তিক অবস্থা
 
 ### Phase 1: Project inventory (AUDIT §1–7)
@@ -77,7 +86,7 @@
 | Launch blocker: product sale আছে কি না; থাকলে order/cart/checkout/refund/fulfilment | বাকি, তবে অনুমোদিত scope service application + inquiry | `PROGRESS.md` decision; AUDIT roadmap §1 | client |
 | Service online payment: gateway, webhook, reconciliation/receipt/refund | আংশিক—MPGS code ও mock coverage; sandbox/live পরীক্ষা ও অনুমোদন বাকি | `PROGRESS.md` B26b–B26d(c); `src/app/lib/paymentState.js` | client |
 | Dependency audit resolution | আংশিক | `PROGRESS.md` known leftovers | আমি |
-| Admin image upload hardening | শেষ | `PROGRESS.md` B3 | আমি |
+| Admin image upload hardening | শেষ (4 MB file/request guard, magic bytes, JPEG/PNG/WebP/GIF, প্রতি পাশে 6000px; live upload যাচাই বাকি) | `src/app/lib/adminImageValidation.js`, `src/app/api/admin/upload/route.js`, `test/adminImageValidation.test.js` | আমি (code); client (TEST/live check) |
 | Security headers/HTTPS/proxy assumptions | আংশিক | `PROGRESS.md` B4/B31 | client |
 | API error/validation/admin negative tests | শেষ (নথিভুক্ত code/mock batch) | `PROGRESS.md` B5–B7, B11b; `test/` | আমি |
 | Legal policy/company/retention disclosures | বাকি | `POLICY-PREPUBLICATION.md` | আইনজীবী |
@@ -100,21 +109,28 @@
 | TLS/HTTPS, headers, redirects যাচাই | বাকি | deployed response evidence নেই | client |
 | DB backup schedule ও restore পরীক্ষা | বাকি | repo evidence নেই | client |
 | Indexes—বিশেষত idempotency ও নতুন list indexes—পরীক্ষা/প্রয়োজনে তৈরি | বাকি | `PROGRESS.md` B10/B17a/B31; কোনো DB command চালানো হয়নি | client |
-| Strong admin password ও অনুমোদিত admin account | বাকি | `PROGRESS.md` known leftovers; live account এখানে যাচাই হয়নি | client |
+| Owner চিহ্নিত, অনুমোদিত admin account ও strong password | আংশিক—`isOwner`/owner-only management ও admin guard code-এ আছে; live account/password যাচাই বাকি | `src/app/lib/auth.js`, `src/app/lib/requireOwner.js`, `src/app/api/admin/users/route.js`, `src/app/admin/(protected)/users/AdminUsers.jsx` | client |
+| প্রথম login-এ temporary password বদল | শেষ—owner-created non-owner admin-এর server flag ও guard আছে; live smoke বাকি | `src/app/api/admin/users/route.js`, `src/app/lib/requireAdmin.js`, `src/app/lib/requireAdminPage.js`, `src/app/api/auth/[...all]/route.js` | আমি (code); client (live smoke) |
+| Shared popup ও popup failure feedback | code-এ শেষ; click/Cancel/Esc/failure live যাচাই বাকি | `src/Components/admin/ConfirmDialog.jsx`, সংশ্লিষ্ট admin action components | আমি (code); client (TEST/live check) |
 | TEST-only browser/flow walkthrough | বাকি | `MANUAL_TEST.md`; সব check pending | client |
 | Setup/reset-admin production-এ বন্ধ নিশ্চিত করা | code অনুযায়ী শেষ; deployed route smoke বাকি | `src/app/api/admin/setup/route.js`, `src/app/api/admin/reset-admin/route.js`—production-এ 404 | client |
 | MPGS বন্ধ রাখা, sandbox/live readiness আলাদা যাচাই | code অনুযায়ী default-off; live gateway test বাকি | `src/app/lib/paymentState.js`, `PROGRESS.md` B26b–B26d(c) | client |
 
 ## ২. Launch দিনের ধাপ
 
-1. **Vercel Environment Variables:** শুধু variable-এর নাম মিলিয়ে নিন—`MONGODB_URI`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_BASE_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, SMTP নামগুলো, `ADMIN_NOTIFY_EMAIL`, `EMAIL_INQUIRY_AUTOREPLY`, `EMAIL_NOTIFY_CUSTOMER_STAGE`, এবং দরকারি `MPGS_*` নাম। Secret মান checklist/chat-এ লিখবেন না। Vercel-এ Production scope-এ সঠিক মান আছে কি না owner নিজে secure UI-তে যাচাই করবেন।
-2. **HTTPS ও headers:** canonical domain HTTPS-এ খোলে, HTTP→HTTPS redirect, certificate, HSTS এবং security headers response-এ যাচাই করুন। CSP এখন Report-Only—report দেখে third-party/script দরকার নিশ্চিত না করে enforce করবেন না।
-3. **DB backup/restore:** launch-এর ঠিক আগে provider snapshot/backup নিন; retention ও access সীমা নিশ্চিত করুন। আলাদা TEST/staging DB-তে restore করে application/auth data ও indexes যাচাই না করে production backup-কে সফল restore ধরে নেবেন না।
-4. **Indexes:** DBA production collection-এর existing indexes দেখবেন। সমতুল্য থাকলে duplicate index বানাবেন না; না থাকলে অনুমোদিত maintenance window-তে `AUDIT.md`/`PROGRESS.md`-এর নাম ও options অনুযায়ী তৈরি করে verify করবেন। বিশেষ করে Application idempotency unique+sparse index ও B17a inquiry/audit indexes। App connection-এ Mongoose autoIndex/autoCreate default চালু হতে পারে—deploy-এর সময় খেয়াল রাখুন।
-5. **Admin password:** শক্তিশালী, অনন্য password দিয়ে অনুমোদিত admin account প্রস্তুত করুন; password এখানে বা log-এ রাখবেন না। Login ও unauthenticated guard TEST পরিবেশে যাচাই করুন।
-6. **TEST data:** শুধু synthetic `TEST` নাম/বার্তা, test-domain email, নকল ফোন এবং নিজস্ব TEST file/mailbox ব্যবহার করুন। Production customer data-তে পরীক্ষা নয়।
-7. **Setup/reset-admin:** production deployment-এ `/api/admin/setup` ও `/api/admin/reset-admin` 404/অপ্রাপ্য—deployed HTTP check করুন; এগুলো দিয়ে production account তৈরি/মুছবেন না।
-8. **MPGS:** launch-এ `MPGS_CHECKOUT_ENABLED` বন্ধ রাখুন। Flag ভুলে চালু হলেও test environment/version, সম্পূর্ণ config এবং অনুমোদিত test gateway ছাড়া code card payment দেখায় না; তবুও Vercel flag off নিশ্চিত করুন। Live merchant অনুমোদন ও sandbox→live যাচাই না হওয়া পর্যন্ত online card চালু নয়।
+নিচের ক্রমে কাজ করুন। প্রতিটি ধাপের প্রমাণ `MANUAL_TEST.md` বা secure deployment record-এ লিখুন; secret মান কোনো docs/chat/log-এ লিখবেন না।
+
+| ক্রম | production handoff ধাপ | কে করবে | সহজ যাচাই |
+|---:|---|---|---|
+| ১ | **Database backup নিন এবং restore পরীক্ষা করুন।** Provider-এর production snapshot/backup নিন; আলাদা TEST/staging DB-তে restore করুন। | client | Restore করা DB-তে প্রয়োজনীয় application/auth data পড়ে, backup timestamp ও retention দেখা যায়, এবং production DB-তে কোনো write হয়নি—এগুলো লিখিতভাবে মিলান। |
+| ২ | **দরকারি index inventory/maintenance করুন।** আগে existing indexes দেখুন; সমতুল্য থাকলে duplicate নয়। না থাকলে অনুমোদিত maintenance window-তে Application idempotency unique+sparse এবং Inquiry/AuditLog list indexes তৈরি করুন। | client/DBA | `getIndexes()`-এর ফল, unique+sparse option, নাম ও query/list smoke ফল সংরক্ষণ করুন। এই docs task-এ কোনো DB command চালানো হয়নি। |
+| ৩ | **Owner চিহ্নিত ও admin account প্রস্তুত করুন।** Stored `isOwner: true` account একটিই নির্ধারণ করুন; owner-এর Admin Users flow-তে নতুন admin বানান—server নিজে `mustChangePassword: true` বসাবে। | client | Owner দিয়ে Owner label ও management action দেখুন; নতুন admin-এর temporary password দিয়ে login করে security settings ছাড়া অন্য page/API/auth endpoint blocked দেখুন; password বদলের পরে নতুন login ও সব admin access pass করুন। |
+| ৪ | **Environment variable-এর নাম মিলান—মান নয়।** Required/optional নামগুলো secure Vercel UI-তে মিলান: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_BASE_URL`, `ADMIN_SETUP_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `DOCUMENT_RETENTION_DAYS`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, `ADMIN_NOTIFY_EMAIL`, `EMAIL_INQUIRY_AUTOREPLY`, `EMAIL_NOTIFY_CUSTOMER_STAGE`, `INQUIRY_RESPONSE_TIME`, `MPGS_CHECKOUT_ENABLED`, `MPGS_ENVIRONMENT`, `MPGS_API_BASE_URL`, `MPGS_API_VERSION`, `MPGS_MERCHANT_ID`, `MPGS_API_PASSWORD`, `MPGS_WEBHOOK_SECRET`, `NODE_ENV`। | client | Secure UI-তে Production scope ও required/optional presence মিলেছে লিখুন; কোনো value copy/export করবেন না। `ADMIN_SETUP_SECRET` development-only guard হিসেবে বিবেচনা করুন; production setup/reset route deployed HTTP check-এ 404 হতে হবে। |
+| ৫ | **TEST data সরান।** চলমান test-এর synthetic application, test-domain email/phone, TEST files/mailbox ও staging-only records আলাদা করে মুছুন; real customer record স্পর্শ করবেন না। | client | Known TEST application আর query/list/export/track-এ নেই—এই ফল এবং deletion scope নথিভুক্ত করুন। Backup/restore ধাপের আগে data মুছবেন না। |
+| ৬ | **Merge ও deploy করুন।** CI green ও review/owner approval-এর পরে `launch/fixes` থেকে অনুমোদিত `main` merge করুন; deploy শেষ হলে smoke check করুন। | client/owner | Merge commit, CI run, deployed URL, login, one safe read-only admin page এবং public home/health smoke-এর link/record রাখুন। এই docs task থেকে merge করা হবে না। |
+| ৭ | **Rollback প্রস্তুত ও প্রয়োজনে চালান।** deployment failure বা smoke regression হলে আগের known-good Vercel deployment/approved revert ব্যবহার করুন; নতুন migration থাকলে তার reverse plan আগে নিশ্চিত করুন। | client/owner | Rollback-এর পরে public/admin smoke পুনরায় pass, error state কমেছে, এবং কোন deployment/commit-এ ফিরেছেন তা record করুন। |
+
+**Popup ও ছবি handoff check:** deployment-এর আগে TEST/staging-এ delete/remove/overwrite/seed popup-এ Confirm ছাড়া action না হওয়া, Cancel/Esc-এ no-op, failure message দেখা; এবং JPEG/PNG/WebP/GIF-এ 6000px boundary ও unreadable dimensions rejection যাচাই করুন।
 
 ## ৩. Mock বনাম আসল service যাচাই
 

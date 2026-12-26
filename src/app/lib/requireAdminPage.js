@@ -9,6 +9,9 @@ export async function requireAdminPage() {
     result = null;
   }
 
+  if (result?.passwordChangeRequired) {
+    redirect("/admin/settings/security");
+  }
   if (!result?.session?.user || result.session.user.role !== "admin") {
     redirect("/admin/login");
   }

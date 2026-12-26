@@ -116,11 +116,13 @@ test("requireAdmin returns 401 without a session, 403 for a non-admin, and the a
     .replace("export async function requireAdmin()", "async function requireAdmin()");
   let session = null;
   let databaseConnections = 0;
-  const requireAdmin = new Function("headers", "auth", "connectAuthDB", "NextResponse", `${source}\nreturn requireAdmin;`)(
+  const requireAdmin = new Function("headers", "auth", "authDB", "connectAuthDB", "NextResponse", "findStoredUser", `${source}\nreturn requireAdmin;`)(
     async () => new Headers(),
     { api: { getSession: async () => session } },
+    { collection: () => ({ findOne: async () => session?.storedUser || null }) },
     async () => { databaseConnections += 1; },
     { json: (payload, options) => Response.json(payload, options) },
+    async (_collection, userId) => session?.storedUser && userId === session.user.id ? session.storedUser : null,
   );
 
   const unauthenticated = await requireAdmin();
@@ -139,4 +141,15 @@ test("requireAdmin returns 401 without a session, 403 for a non-admin, and the a
   const allowed = await requireAdmin();
   assert.equal(allowed.error, undefined);
   assert.equal(allowed.session, session);
+
+  session = {
+    user: { id: "0000000000000000000000aa", role: "admin" },
+    storedUser: { role: "admin", isOwner: false, mustChangePassword: true },
+  };
+  const required = await requireAdmin();
+  assert.equal(required.error.status, 403);
+  assert.equal(required.passwordChangeRequired, true);
+
+  session.storedUser.mustChangePassword = false;
+  assert.equal((await requireAdmin()).error, undefined);
 });
