@@ -8,6 +8,12 @@ function jsonRequest(value, malformed = false) {
 }
 function bulkBody(images) { return { images }; }
 async function body(response) { return response.json(); }
+function tinyJpeg() {
+  const bytes = Buffer.alloc(17);
+  bytes.set([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08]);
+  bytes.writeUInt16BE(1, 7); bytes.writeUInt16BE(1, 9); bytes.set([0xff, 0xd9], 15);
+  return bytes;
+}
 
 test("bulk-images rejects malformed JSON, non-array images, and over 88 items", async () => {
   globalThis.__adminProductMock = {};
@@ -88,7 +94,7 @@ test("upload preserves valid file success response using a mocked provider", asy
     return Response.json({ secure_url: "https://res.cloudinary.com/test/image/upload/demo.png" });
   };
   try {
-    const file = new File([Buffer.from([0xff, 0xd8, 0xff, 0x00])], "tiny.jpg", { type: "image/jpeg" });
+    const file = new File([tinyJpeg()], "tiny.jpg", { type: "image/jpeg" });
     const response = await uploadImage(uploadRequest(new Map([["file", file]])));
     assert.equal(response.status, 200);
     assert.deepEqual(await body(response), { url: "https://res.cloudinary.com/test/image/upload/demo.png" });

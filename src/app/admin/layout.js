@@ -11,6 +11,7 @@ const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-fk
 
 export const metadata = {
   title: "Admin — Emarvision",
+  icons: { icon: "/assets/favicon/Vector.png" },
 };
 
 export default function AdminRootLayout({ children }) {

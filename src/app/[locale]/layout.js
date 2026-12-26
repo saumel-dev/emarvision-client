@@ -16,7 +16,10 @@ import Footer from "@/Components/Footer";
 import { SITE_URL } from "@/app/lib/seo";
 import { getBranding } from "@/app/lib/branding";
 
-export const metadata = { metadataBase: new URL(SITE_URL) };
+export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  icons: { icon: "/assets/favicon/Vector.png" },
+};
 
 // English / Indonesian fonts
 const geist = Geist({
