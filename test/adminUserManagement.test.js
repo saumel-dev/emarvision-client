@@ -330,3 +330,15 @@ test("admin user listing preserves stored isOwner so the owner row can render it
   assert.equal(requestedProjection.isOwner, 1);
   assert.equal(body.users[0].isOwner, true);
 });
+
+test("admin user actions use the accessible confirmation dialog and retain item identity", async () => {
+  const source = await readFile(new URL("../src/app/admin/(protected)/users/AdminUsers.jsx", import.meta.url), "utf8");
+  const dialog = await readFile(new URL("../src/Components/admin/ConfirmDialog.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /window\.confirm/);
+  assert.match(source, /setConfirmation\(\{ action: "Remove", user \}\)/);
+  assert.match(source, /Are you sure you want to \$\{confirmation\?\.action\.toLowerCase\(\)\} \$\{confirmation\?\.user\.name \|\| confirmation\?\.user\.email\}/);
+  assert.match(dialog, /cancelRef\.current\?\.focus\(\)/);
+  assert.match(dialog, /event\.key === "Escape"/);
+  assert.match(dialog, /disabled=\{pending\}/);
+  assert.match(dialog, /bg-red-600/);
+});

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
+import ConfirmDialog from "@/Components/admin/ConfirmDialog";
 
 function userActionError(code, fallback) {
   if (code === "ADMIN_NOT_FOUND") return "That admin account could not be found. Refresh the list and try again.";
@@ -15,6 +16,8 @@ export default function AdminUsers() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isOwner, setIsOwner] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const [confirmPending, setConfirmPending] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   const loadUsers = useCallback(async () => {
@@ -50,7 +53,6 @@ export default function AdminUsers() {
   async function toggleUser(user) {
     const action = user.disabled ? "activate" : "deactivate";
     const verb = user.disabled ? "activate" : "deactivate";
-    if (!window.confirm(`Are you sure you want to ${verb} ${user.name || user.email}?`)) return;
     setBusyId(user.id);
     setMessage("");
     setError("");
@@ -72,7 +74,6 @@ export default function AdminUsers() {
   }
 
   async function removeUser(user) {
-    if (!window.confirm(`Remove ${user.name || user.email}? This permanently deletes the account and login information.`)) return;
     setBusyId(user.id); setError(""); setMessage("");
     try {
       const response = await fetch("/api/admin/users", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id }) });
@@ -85,6 +86,7 @@ export default function AdminUsers() {
 
   return (
     <div className="p-6 lg:p-8">
+      <ConfirmDialog open={Boolean(confirmation)} title={`${confirmation?.action} ${confirmation?.user.name || confirmation?.user.email}?`} message={confirmation?.action === "Remove" ? `Remove ${confirmation?.user.name || confirmation?.user.email}? This permanently deletes the account and login information.` : `Are you sure you want to ${confirmation?.action.toLowerCase()} ${confirmation?.user.name || confirmation?.user.email}?`} actionLabel={confirmation?.action} destructive={confirmation?.action !== "Activate"} pending={confirmPending} onCancel={() => setConfirmation(null)} onConfirm={async () => { if (!confirmation || confirmPending) return; setConfirmPending(true); try { if (confirmation.action === "Remove") await removeUser(confirmation.user); else await toggleUser(confirmation.user); setConfirmation(null); } finally { setConfirmPending(false); } }} />
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-normal text-white">Admin users</h1>
@@ -106,7 +108,7 @@ export default function AdminUsers() {
                   <td className="px-5 py-4 text-white">{user.name || "—"}</td>
                   <td className="px-5 py-4 text-white/60">{user.email}</td>
                   <td className="px-5 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${user.disabled ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"}`}><span className="size-1.5 rounded-full bg-current" />{user.disabled ? "Disabled" : "Active"}</span></td>
-                  <td className="px-5 py-4 text-right">{user.isOwner ? <span>Owner</span> : isOwner && <span className="inline-flex gap-2"><button type="button" onClick={() => toggleUser(user)} disabled={busyId === user.id} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/80">{user.disabled ? <ShieldCheck size={14} /> : <ShieldOff size={14} />}{user.disabled ? "Activate" : "Deactivate"}</button><button type="button" aria-label={`Remove ${user.name || user.email}`} onClick={() => removeUser(user)} disabled={busyId === user.id} className="rounded-lg border border-red-500/20 px-3 py-2 text-xs text-red-300"><Trash2 size={14} /></button></span>}</td>
+                  <td className="px-5 py-4 text-right">{user.isOwner ? <span>Owner</span> : isOwner && <span className="inline-flex gap-2"><button type="button" onClick={() => setConfirmation({ action: user.disabled ? "Activate" : "Deactivate", user })} disabled={busyId === user.id} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/80">{user.disabled ? <ShieldCheck size={14} /> : <ShieldOff size={14} />}{user.disabled ? "Activate" : "Deactivate"}</button><button type="button" aria-label={`Remove ${user.name || user.email}`} onClick={() => setConfirmation({ action: "Remove", user })} disabled={busyId === user.id} className="rounded-lg border border-red-500/20 px-3 py-2 text-xs text-red-300"><Trash2 size={14} /></button></span>}</td>
                 </tr>
               ))}</tbody>
             </table>
