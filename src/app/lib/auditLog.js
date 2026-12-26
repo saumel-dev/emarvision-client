@@ -3,7 +3,7 @@ import AuditLog from "@/app/lib/models/AuditLog";
 import { safeLog } from "@/app/lib/safeLog";
 
 const ACTIONS = new Set([
-  "application_stage_changed", "application_payment_status_changed", "application_document_deleted",
+  "application_stage_changed", "application_payment_status_changed", "application_document_deleted", "admin_removed",
   "applications_exported", "inquiries_exported", "admin_deactivated", "admin_activated", "record_deleted", "branding_logo_updated", "branding_logo_reset",
 ]);
 const RESOURCES = new Set([

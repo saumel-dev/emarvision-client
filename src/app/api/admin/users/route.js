@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth, authDB } from "@/app/lib/auth";
 import { requireAdmin } from "@/app/lib/requireAdmin";
-import { requireOwner } from "@/app/lib/requireOwner";
+import { requireOwner, isStoredOwner } from "@/app/lib/requireOwner";
 import { createAdminUserManagement } from "@/app/lib/adminUserManagement";
 import { scheduleAuditLog } from "@/app/lib/auditLog";
 
@@ -12,6 +12,8 @@ function manager() {
   return createAdminUserManagement({
     collection: authDB.collection("user"),
     lockCollection: authDB.collection("admin-control-lock"),
+    sessionCollection: authDB.collection("session"),
+    accountCollection: authDB.collection("account"),
     banUser: (input) => auth.api.banUser(input),
     unbanUser: (input) => auth.api.unbanUser(input),
   });
@@ -21,7 +23,7 @@ export async function GET() {
   const { error, session } = await requireAdmin();
   if (error) return error;
   try {
-    return NextResponse.json({ users: await manager().list(), isOwner: session.user.isOwner === true });
+    return NextResponse.json({ users: await manager().list(), isOwner: await isStoredOwner(session.user.id) });
   } catch {
     return NextResponse.json({ error: "Could not load admin users." }, { status: 500 });
   }
@@ -68,6 +70,23 @@ export async function PATCH(request) {
   }
 }
 
+export async function DELETE(request) {
+  const { error, session } = await requireOwner();
+  if (error) return error;
+  let body;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
+  if (typeof body?.userId !== "string" || !body.userId.trim()) return NextResponse.json({ error: "A valid userId is required." }, { status: 400 });
+  try {
+    await manager().remove({ userId: body.userId, actorId: session.user.id, headers: new Headers(await headers()) });
+    scheduleAuditLog({ actorId: String(session.user.id), action: "admin_removed", resourceType: "admin_user", recordId: body.userId });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("admin_remove_failed", "remove", String(error?.code || error?.message || "UNKNOWN").replace(/[^A-Z0-9_]/gi, "").slice(0, 64));
+    const status = { CANNOT_REMOVE_SELF: 400, CANNOT_REMOVE_OWNER: 403, LAST_ACTIVE_ADMIN: 409, ADMIN_NOT_FOUND: 404, ADMIN_LOCK_TIMEOUT: 503 }[error?.message] ?? 500;
+    return NextResponse.json({ error: error?.message || "Could not remove admin user." }, { status });
+  }
+}
+
 export async function POST(request) {
   const { error, session } = await requireOwner();
   if (error) return error;
@@ -78,10 +97,13 @@ export async function POST(request) {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12) {
-    return NextResponse.json({ error: "Enter a name, valid email, and temporary password of at least 12 characters." }, { status: 400 });
+  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
+    return NextResponse.json({ error: "Enter a name, valid email, and temporary password of at least 8 characters." }, { status: 400 });
   }
   try {
+    // requireOwner has already authorized this request from the stored user row.
+    // Keep this Better Auth call server-internal: forwarding the session headers
+    // applies Better Auth role permissions, which do not know our isOwner field.
     const created = await auth.api.createUser({ body: { name, email, password, role: "admin", data: { isOwner: false } } });
     const userId = String(created.user.id);
     scheduleAuditLog({ actorId: String(session.user.id), action: "admin_created", resourceType: "admin_user", recordId: userId });

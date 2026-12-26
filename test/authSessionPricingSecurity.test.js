@@ -41,11 +41,16 @@ test("auth sign-in has an 8-per-minute mock rate limit scoped only to email sign
 
 test("all Better Auth admin HTTP endpoints are blocked before auth/database handling", async () => {
   resetMocks();
-  const endpoints = ["ban-user", "unban-user", "set-role", "remove-user", "admin-update-user", "set-user-password", "impersonate-user", "list-users"];
+  const endpoints = ["ban-user", "unban-user", "set-role", "remove-user", "admin-update-user", "set-user-password", "impersonate-user", "list-users", "create-user"];
   for (const endpoint of endpoints) {
     for (const [method, call] of [["GET", authGet], ["POST", authPost], ["PUT", authPut], ["PATCH", authPatch], ["DELETE", authDelete], ["OPTIONS", authOptions]]) {
       const response = await call(request(`https://www.emarvision.com/api/auth/admin/${endpoint}`));
       assert.equal(response.status, 403, `${method} ${endpoint} is blocked`);
+    }
+  }
+  for (const endpoint of ["set-user-password", "create-user", "set-role", "ban-user", "remove-user", "impersonate-user"]) {
+    for (const pathname of [`/api/auth/admin/${endpoint}/`, `/api/auth/admin/${endpoint}`]) {
+      for (const call of [authGet, authPost]) assert.equal((await call(request(`https://www.emarvision.com${pathname}`))).status, 403, `${pathname} is blocked`);
     }
   }
   for (const pathname of ["/api/auth/admin", "/api/auth/admin/", "/API/AUTH/ADMIN/ban-user", "/api/auth/admin%2fban-user", "/api/auth/%61dmin/list-users", "/api/auth/admin%252fban-user"]) {

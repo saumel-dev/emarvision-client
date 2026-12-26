@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, ShieldCheck, ShieldOff } from "lucide-react";
+import { RefreshCw, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
+
+function userActionError(code, fallback) {
+  if (code === "ADMIN_NOT_FOUND") return "That admin account could not be found. Refresh the list and try again.";
+  return code || fallback;
+}
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
@@ -56,14 +61,26 @@ export default function AdminUsers() {
         body: JSON.stringify({ userId: user.id, action }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not update admin user.");
+      if (!response.ok) throw new Error(userActionError(result.error, "Could not update admin user."));
       setMessage(`${user.name || user.email} was ${user.disabled ? "activated" : "deactivated"}.`);
       await loadUsers();
     } catch (actionError) {
-      setError(actionError.message);
+      setError(userActionError(actionError.message, "Could not update admin user."));
     } finally {
       setBusyId("");
     }
+  }
+
+  async function removeUser(user) {
+    if (!window.confirm(`Remove ${user.name || user.email}? This permanently deletes the account and login information.`)) return;
+    setBusyId(user.id); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(userActionError(result.error, "Could not remove admin user."));
+      setMessage(`${user.name || user.email} was removed.`); await loadUsers();
+    } catch (actionError) { setError(userActionError(actionError.message, "Could not remove admin user.")); }
+    finally { setBusyId(""); }
   }
 
   return (
@@ -77,8 +94,8 @@ export default function AdminUsers() {
           <RefreshCw size={15} /> Refresh
         </button>
       </div>
-      {(message || error) && <p role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${error ? "border-red-500/20 bg-red-500/10 text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"}`}>{error || message}</p>}
-      {isOwner && <form onSubmit={createAdmin} className="mb-6 grid gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-5 sm:grid-cols-2"><h2 className="sm:col-span-2 text-sm font-medium text-white">Create admin account</h2>{["name", "email", "password"].map((field) => <label key={field} className="text-xs text-white/60">{field === "password" ? "Temporary password (12+ characters)" : field[0].toUpperCase() + field.slice(1)}<input required minLength={field === "password" ? 12 : undefined} type={field === "password" ? "password" : field === "email" ? "email" : "text"} value={form[field]} onChange={(e) => setForm({ ...form, [field]: e.target.value })} className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-white" /></label>)}<button className="rounded-lg bg-brand px-4 py-2 text-sm text-white">Create admin</button></form>}
+      {(message || error) && <p role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${error ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"}`}>{error || message}</p>}
+      {isOwner && <form onSubmit={createAdmin} className="mb-6 grid w-full max-w-xl gap-3 rounded-2xl border border-white/10 bg-[#1D1929] p-5"><h2 className="text-sm font-medium text-white">Create admin account</h2>{["name", "email", "password"].map((field) => <label key={field} className="text-xs text-white/60">{field === "password" ? "Temporary password (8+ characters)" : field[0].toUpperCase() + field.slice(1)}<input required minLength={field === "password" ? 8 : undefined} type={field === "password" ? "password" : field === "email" ? "email" : "text"} value={form[field]} onChange={(e) => setForm({ ...form, [field]: e.target.value })} className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-white" /></label>)}<button className="w-full rounded-lg bg-brand px-4 py-2 text-sm text-white">Create admin</button></form>}
       {loading ? <p className="text-sm text-white/50">Loading admin users…</p> : users.length === 0 ? <p className="rounded-2xl border border-white/10 bg-[#1D1929] p-8 text-center text-white/50">No admin users found.</p> : (
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#1D1929]">
           <div className="overflow-x-auto">
@@ -88,8 +105,8 @@ export default function AdminUsers() {
                 <tr key={user.id} className="hover:bg-white/[0.02]">
                   <td className="px-5 py-4 text-white">{user.name || "—"}</td>
                   <td className="px-5 py-4 text-white/60">{user.email}</td>
-                  <td className="px-5 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${user.disabled ? "border-red-500/20 bg-red-500/10 text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"}`}><span className="size-1.5 rounded-full bg-current" />{user.disabled ? "Disabled" : "Active"}</span></td>
-                  <td className="px-5 py-4 text-right"><button type="button" onClick={() => toggleUser(user)} disabled={busyId === user.id} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/80 hover:bg-white/5 disabled:opacity-50">{user.disabled ? <ShieldCheck size={14} /> : <ShieldOff size={14} />}{busyId === user.id ? "Saving…" : user.disabled ? "Activate" : "Deactivate"}</button></td>
+                  <td className="px-5 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${user.disabled ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"}`}><span className="size-1.5 rounded-full bg-current" />{user.disabled ? "Disabled" : "Active"}</span></td>
+                  <td className="px-5 py-4 text-right">{user.isOwner ? <span>Owner</span> : isOwner && <span className="inline-flex gap-2"><button type="button" onClick={() => toggleUser(user)} disabled={busyId === user.id} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/80">{user.disabled ? <ShieldCheck size={14} /> : <ShieldOff size={14} />}{user.disabled ? "Activate" : "Deactivate"}</button><button type="button" aria-label={`Remove ${user.name || user.email}`} onClick={() => removeUser(user)} disabled={busyId === user.id} className="rounded-lg border border-red-500/20 px-3 py-2 text-xs text-red-300"><Trash2 size={14} /></button></span>}</td>
                 </tr>
               ))}</tbody>
             </table>
