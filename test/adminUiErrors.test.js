@@ -93,8 +93,23 @@ test("policy and service editor removal actions are guarded by confirmation", as
   assert.match(policy, /maxLength=\{1000\}/);
   assert.match(policy, /maxLength=\{12000\}/);
   assert.match(policy, /No policies are configured yet/);
-  const offer = await readFile(new URL("../src/app/admin/(protected)/products/OfferButton.jsx", import.meta.url), "utf8");
-  assert.match(offer, /confirm\("Remove this offer/);
+});
+
+test("destructive admin controls use the shared dialog instead of native popups", async () => {
+  for (const file of [
+    "../src/app/admin/(protected)/clients/ClientActions.jsx",
+    "../src/app/admin/(protected)/clients/[id]/ProjectDeleteButton.jsx",
+    "../src/app/admin/(protected)/inquiries/[id]/InquiryDeleteButton.jsx",
+    "../src/app/admin/(protected)/products/ProductActions.jsx",
+    "../src/app/admin/(protected)/products/OfferButton.jsx",
+    "../src/app/admin/(protected)/products/BulkCoverUpload.jsx",
+    "../src/app/admin/(protected)/SeedButton.jsx",
+  ]) {
+    const source = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.match(source, /ConfirmDialog/);
+    assert.doesNotMatch(source, /(?:window\.)?confirm\s*\(/);
+    assert.doesNotMatch(source, /(?:window\.)?alert\s*\(/);
+  }
 });
 
 test("client-side protected data loads offer a retry path", async () => {

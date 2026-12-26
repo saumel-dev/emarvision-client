@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Tag, X, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { adminUiException } from "@/app/lib/adminUiErrors";
+import ConfirmDialog from "@/Components/admin/ConfirmDialog";
 
 export default function OfferButton({ id, discountType = "none", discountValue = 0 }) {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function OfferButton({ id, discountType = "none", discountValue =
   const [value, setValue] = useState(discountValue > 0 ? String(discountValue) : "");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const panelRef = useRef(null);
   const hasOffer = discountType !== "none" && discountValue > 0;
 
@@ -49,7 +51,11 @@ export default function OfferButton({ id, discountType = "none", discountValue =
 
   const removeOffer = (e) => {
     e.stopPropagation();
-    if (!window.confirm("Remove this offer? This cannot be undone.")) return;
+    setConfirmOpen(true);
+  };
+
+  const confirmRemoveOffer = () => {
+    setConfirmOpen(false);
     save("none", 0);
   };
 
@@ -61,6 +67,16 @@ export default function OfferButton({ id, discountType = "none", discountValue =
 
   return (
     <div className="relative inline-flex flex-col items-start gap-1" ref={panelRef}>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Remove offer?"
+        message="Remove this offer? This cannot be undone."
+        actionLabel="Remove"
+        destructive
+        pending={saving}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={confirmRemoveOffer}
+      />
       {/* Main offer button */}
       <button
         type="button"

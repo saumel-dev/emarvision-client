@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus } from "lucide-react";
 import { adminUiException } from "@/app/lib/adminUiErrors";
+import ConfirmDialog from "@/Components/admin/ConfirmDialog";
 
 function productIdFromFilename(filename) {
   const match = filename.match(/^(?:product[-_\s]*)?(\d{1,2})(?=$|[-_.\s])/i);
@@ -17,6 +18,7 @@ export default function BulkCoverUpload({ products }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const selectFiles = (event) => {
     const files = Array.from(event.target.files ?? []);
@@ -40,7 +42,7 @@ export default function BulkCoverUpload({ products }) {
     );
   };
 
-  const uploadAll = async () => {
+  const uploadAll = async (confirmedOverwrite = false) => {
     setError("");
     setMessage("");
 
@@ -65,12 +67,8 @@ export default function BulkCoverUpload({ products }) {
     const overwrites = items.filter(
       (item) => products.find((product) => product.productId === item.productId)?.coverImage
     );
-    if (
-      overwrites.length &&
-      !window.confirm(
-        `${overwrites.length} selected product image(s) already exist and will be replaced. Continue?`
-      )
-    ) {
+    if (overwrites.length && !confirmedOverwrite) {
+      setConfirmOpen(true);
       return;
     }
 
@@ -135,6 +133,15 @@ export default function BulkCoverUpload({ products }) {
 
   return (
     <section className="mb-6 rounded-2xl border border-white/10 bg-[#1D1929] p-5">
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Replace existing product images?"
+        message={`${items.filter((item) => products.find((product) => product.productId === item.productId)?.coverImage).length} selected product image(s) already exist and will be replaced. Continue?`}
+        actionLabel="Continue"
+        pending={busy}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => { setConfirmOpen(false); uploadAll(true); }}
+      />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-sm font-medium text-white">Bulk upload cover images</h2>

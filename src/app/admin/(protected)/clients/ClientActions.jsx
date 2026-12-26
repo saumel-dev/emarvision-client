@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { adminUiException } from "@/app/lib/adminUiErrors";
+import ConfirmDialog from "@/Components/admin/ConfirmDialog";
 
 export default function ClientActions({ id, fallbackHref = "" }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const handleDelete = async () => {
-    if (!confirm("Delete this client and all their projects? This cannot be undone.")) return;
+    setConfirmOpen(false);
     setDeleting(true);
     setError("");
     try {
@@ -29,6 +31,16 @@ export default function ClientActions({ id, fallbackHref = "" }) {
 
   return (
     <div className="inline-flex flex-col items-end gap-1">
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete client?"
+        message="Delete this client and all their projects? This cannot be undone."
+        actionLabel="Delete"
+        destructive
+        pending={deleting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={handleDelete}
+      />
       {error && <span role="alert" className="text-[10px] text-red-300">{error}</span>}
       <Link
         href={`/admin/clients/${id}/edit`}
@@ -38,7 +50,7 @@ export default function ClientActions({ id, fallbackHref = "" }) {
         <Pencil size={14} />
       </Link>
       <button
-        onClick={handleDelete}
+        onClick={() => setConfirmOpen(true)}
         disabled={deleting}
         className="inline-flex size-8 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
         title="Delete"
